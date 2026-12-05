@@ -618,8 +618,7 @@ This is a starting architecture, not a universal blueprint. Actual service bound
 
 ## 18. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a distributed system?**  
 A collection of independent computing components that communicate over a network and cooperate to provide a system capability.
 
@@ -644,8 +643,7 @@ Replicas may temporarily disagree but are expected to converge after updates sto
 **8. What is a message broker?**  
 Infrastructure that accepts messages from producers and delivers them to consumers according to its delivery and ordering model.
 
-### Intermediate
-
+### Applied understanding questions
 **9. Why are sticky sessions less flexible than stateless request handling?**  
 They couple a user's traffic to a particular instance, complicating failover, scaling, and deployment.
 
@@ -682,8 +680,7 @@ Isolation of resource pools or workloads to prevent one failure from consuming a
 **20. What is a dead-letter queue?**  
 A destination for messages that cannot be processed successfully after configured attempts or policy checks.
 
-### Advanced
-
+### Protocol and internals questions
 **21. Explain CAP theorem in the context of a network partition.**  
 During a partition, a distributed data system cannot guarantee both linearizable consistency and a successful response to every request at every non-failing node. The system's policy determines which operations reject, wait, or return potentially stale data.
 
@@ -720,8 +717,7 @@ More application instances can create more connections and concurrent queries ag
 **32. How do you prevent stale reads immediately after a write?**  
 Route the session to the primary or a sufficiently current replica, or use a consistency token/replication position to ensure the read observes the write.
 
-### Expert
-
+### Architecture and scenario questions
 **33. Design a globally distributed shopping application. What are the major architectural decisions?**  
 Define regional traffic routing, service boundaries, data ownership, catalog caching, cart persistence, inventory reservation, payment idempotency, asynchronous order events, regional recovery, and explicit consistency requirements for checkout.
 
