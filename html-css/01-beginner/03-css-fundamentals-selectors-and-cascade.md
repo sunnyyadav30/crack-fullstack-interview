@@ -1021,8 +1021,7 @@ Cascade layers let authors define explicit precedence groups using `@layer`. For
 
 `inherit` uses the parent's computed value. `initial` uses the property's initial value. `unset` behaves like `inherit` for inherited properties and `initial` for non-inherited properties.
 
-### Expert and Scenario-Based
-
+### Architecture and scenario questions
 **18. Why is using IDs for all CSS selectors discouraged?**
 
 IDs have high specificity and are intended to identify a unique element. Repeated ID-based styling creates difficult override relationships and reduces reuse. Classes are generally easier to compose and maintain.
