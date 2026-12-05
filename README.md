@@ -182,16 +182,12 @@ Each developed subject organizes its chapters into four difficulty-based folders
 - Multi-Account, Hybrid Cloud, System Design and Well-Architected Architecture
 
 ### 14. Microservices
-- Monolithic vs Microservices Architecture
-- Service Communication
-- API Gateway
-- Service Discovery
-- Load Balancing
-- Distributed Transactions
-- Saga Pattern
-- Circuit Breaker Pattern
-- Event-Driven Architecture
-- Observability and Resilience
+- [Microservices learning roadmap](microservices/README.md) — 24 chapters across Beginner, Intermediate, Advanced and Expert levels.
+- Architecture foundations: monoliths, modular monoliths, decomposition, domain-driven design, bounded contexts and service ownership.
+- Communication: REST, gRPC, GraphQL, API Gateway, BFF, discovery, load balancing and traffic management.
+- Data and workflows: database per service, polyglot persistence, messaging, event contracts, Saga, outbox and distributed consistency.
+- Production engineering: resilience, security, observability, testing, deployment, scalability, SLOs and disaster recovery.
+- Expert architecture: CQRS, event sourcing, multi-tenancy, platform governance, strangler migrations and system design.
 
 ### 15. System Design
 - System Design Fundamentals
