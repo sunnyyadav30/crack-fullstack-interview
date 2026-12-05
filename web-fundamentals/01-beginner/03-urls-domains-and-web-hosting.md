@@ -542,8 +542,7 @@ DNS caching means not every client will necessarily switch at the same moment.
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a URL?**  
 A Uniform Resource Locator identifies a resource and provides information about how to locate or access it, commonly through a scheme, host, and optional path, query, and fragment.
 
@@ -568,8 +567,7 @@ A port identifies an application endpoint associated with a transport protocol s
 **8. What is web hosting?**  
 Infrastructure and services that make a website or application available over a network.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What is the difference between URI and URL?**  
 A URI is a general identifier for a resource. A URL is a URI that identifies a resource by describing how to locate or access it.
 
@@ -600,8 +598,7 @@ No. Port numbers are conventions, not proof of protocol. Services can use other 
 **18. What is the difference between a path and a query string?**  
 The path identifies a resource or route. The query string carries parameters associated with the request. Their exact interpretation depends on the application.
 
-### Advanced
-
+### Protocol and internals questions
 **19. Is the URL fragment sent to the server?**  
 Normally no. The fragment is processed by the client and is not included in the HTTP request target.
 
@@ -623,8 +620,7 @@ Yes. It can be accessed using an IP address or another configured name, although
 **25. What is the difference between DNS hosting and web hosting?**  
 DNS hosting manages DNS records and name service. Web hosting serves website files or runs application infrastructure.
 
-### Expert
-
+### Architecture and scenario questions
 **26. Why might a DNS change not affect every user immediately?**  
 Resolvers and clients cache answers according to TTLs and implementation behavior. Different users may continue using different cached answers until those entries expire or are refreshed.
 
