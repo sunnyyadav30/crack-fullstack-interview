@@ -116,3 +116,44 @@ EFS is not a block device and is not interchangeable with S3 or EBS. Evaluate fi
 - [S3 consistency model](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#ConsistencyModel)
 - [Amazon EBS](https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html)
 - [Amazon EFS](https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html)
+
+
+## Deep dive: Storage semantics, consistency and recovery
+
+Storage selection starts with the way an application reads and writes data, not with a service name. Ask whether the application needs objects addressed by keys, a mounted filesystem, or a block device; whether many clients write concurrently; what latency and throughput are required; and what recovery point and recovery time are acceptable.
+
+### Object, block and file interfaces
+
+- **Object storage (S3):** an application sends API requests for objects identified by bucket and key. It is ideal for uploads, media, backups, static assets and data lakes. It is not a POSIX filesystem; applications should not assume directory rename or file-lock semantics.
+- **Block storage (EBS):** a volume presents block devices to an EC2 instance. A filesystem or database manages the blocks. It is appropriate for boot volumes, transactional databases and applications requiring low-latency block access. EBS volumes are AZ-scoped; snapshots support backup and volume creation.
+- **File storage (EFS):** a managed NFS filesystem can be mounted by multiple supported clients. It is useful when applications need shared directories and filesystem semantics. Throughput mode, performance mode, access points and lifecycle behavior affect performance and cost.
+
+### S3 object model and safe access
+
+An S3 object is identified by a bucket and key and includes data plus metadata. A prefix such as uploads/2026/ is a naming convention, not a physical directory. Strong read-after-write consistency for object PUT and DELETE operations simplifies many workflows, but application-level coordination is still needed for multi-object transactions.
+
+For browser uploads, consider pre-signed URLs so the browser can upload directly to S3 without receiving AWS credentials. Restrict the key, method, expiry and expected content constraints. Validate the uploaded object after receipt; a file extension or client-supplied Content-Type is not proof of file safety.
+
+### Versioning, lifecycle and replication
+
+Versioning preserves multiple object versions and helps recover from accidental overwrite or deletion. It does not prevent an authorized actor from deleting versions, so consider MFA Delete where supported, restrictive permissions, Object Lock for retention requirements and independent backup/replication strategy. Lifecycle policies can transition or expire current and noncurrent versions. Model minimum storage duration and retrieval charges before moving data to archival classes.
+
+Replication can support cross-Region or same-Region requirements, but it is asynchronous and configuration-dependent. Replication is not a backup against every logical deletion or corruption scenario: deletion-marker behavior, versioning and retention settings matter.
+
+### EBS snapshots and restore testing
+
+Snapshots are point-in-time backups managed by AWS. For application-consistent backups, coordinate writes or use database-native backup mechanisms where needed. A successful snapshot operation does not prove that the application can recover. Periodically restore into an isolated environment, start the service, validate data and measure recovery time.
+
+### Storage decision matrix
+
+| Requirement | Likely starting point | Important caveat |
+|---|---|---|
+| User images and downloadable documents | S3 | Key design, access policy, lifecycle and versioning |
+| EC2 boot and database volume | EBS | AZ scope, IOPS/throughput and snapshot restore |
+| Shared POSIX directory | EFS | NFS behavior, throughput mode and cost |
+| Long-term archive | S3 archival class | Retrieval latency and retrieval/minimum-duration charges |
+| Cross-AZ shared application files | EFS or S3 | Choose based on filesystem versus object API semantics |
+
+## Additional practical exercise
+
+Design a document-upload flow using pre-signed S3 URLs, quarantine scanning, metadata persistence and lifecycle transitions. Explain how you prevent public access, handle duplicate uploads, recover deleted objects and validate a restore.
