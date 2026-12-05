@@ -699,8 +699,7 @@ Do not put real proxy credentials in shell history or shared logs.
 
 ## 18. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a proxy?**  
 An intermediary that forwards requests or traffic on behalf of a client or server.
 
@@ -725,8 +724,7 @@ Translation of network addresses, and often transport ports, as packets pass thr
 **8. What is an API gateway?**  
 An API-aware entry point that can route requests and enforce policies such as authentication, quotas, and validation.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What is the difference between L4 and L7 load balancing?**  
 L4 decisions use transport/network metadata; L7 decisions understand application protocols and can route using HTTP fields and paths.
 
@@ -769,8 +767,7 @@ DNS steering selects an endpoint during name resolution; a load balancer selects
 **22. What is a 502 versus a 504?**  
 502 indicates a gateway received an invalid response or encountered an upstream error; 504 indicates it did not receive a timely upstream response.
 
-### Advanced
-
+### Protocol and internals questions
 **23. How does a reverse proxy support virtual hosting?**  
 It inspects the requested hostname/authority and selects the corresponding configured backend or site.
 
@@ -801,8 +798,7 @@ A gateway commonly manages API access at a system boundary; a service mesh manag
 **32. Why is an API gateway not the right place for all business logic?**  
 It creates a centralized bottleneck and couples domain behaviour to infrastructure, making independent service evolution harder.
 
-### Expert
-
+### Architecture and scenario questions
 **33. Design a multi-region web entry architecture.**  
 Use global DNS or anycast to direct users to regional edges, regional reverse proxies/load balancers to select healthy services, and explicit data consistency and failover policies. Validate health, capacity, session strategy, and recovery objectives.
 
