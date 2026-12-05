@@ -122,3 +122,45 @@ Place databases in private network paths where appropriate. Use security groups,
 - [Amazon Aurora](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html)
 - [DynamoDB Developer Guide](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html)
 - [DynamoDB partition key design](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html)
+
+
+## Deep dive: Selecting a database from workload behavior
+
+Database selection should begin with access patterns, consistency requirements, transaction boundaries, data relationships, query flexibility, operational skills and recovery objectives. Choosing a database because it is popular, or because a team already knows its name, can create expensive redesigns later.
+
+### Relational databases: transactions and query flexibility
+
+Amazon RDS manages relational database engines such as PostgreSQL and MySQL. The engine provides schemas, indexes, joins, constraints and transactions. A relational design is useful when data has meaningful relationships and the application needs ad hoc queries or multi-row transactional invariants. RDS Multi-AZ deployment options improve availability, but distinguish a standby/failover design from read replicas: a standby is primarily for availability, while read replicas are commonly used for read scaling and may have replication lag.
+
+### Aurora architecture
+
+Aurora is a relational database compatible with supported MySQL and PostgreSQL versions. Its storage architecture separates the database compute instances from a distributed, replicated storage volume managed by the service. This can improve availability and storage scaling characteristics, but applications still need connection management, query tuning, backup policy, failover handling and capacity planning. Aurora Serverless v2 adjusts database capacity within configured bounds; it does not remove the need to understand connection bursts and workload behavior.
+
+### DynamoDB: partitioned key-value and document access
+
+DynamoDB is a managed NoSQL database designed around partition keys, optional sort keys and predictable access patterns. Data modeling starts by asking how the application retrieves items. A well-designed partition key distributes traffic and avoids hot partitions. Secondary indexes support additional query patterns, but each index adds storage and write cost and must be modeled intentionally.
+
+DynamoDB offers eventually consistent reads by default for many read operations, with strongly consistent reads supported in specified cases. Global tables provide multi-Region replication with conflict behavior that must be understood. Transactions are available, but should not be used as a substitute for a thoughtful aggregate and item design.
+
+### Capacity, throttling and connection pressure
+
+For RDS/Aurora, watch CPU, memory pressure, storage latency, IOPS, connections, locks, slow queries and replication lag. A connection pool prevents every request from creating a new database connection. For DynamoDB, watch consumed capacity, throttling, latency, hot keys, item size and index usage. Exponential backoff with jitter helps clients recover from transient throttling, but repeated throttling may indicate a data-model or capacity issue.
+
+### Decision matrix
+
+| Workload characteristic | Likely starting point |
+|---|---|
+| Complex joins, constraints and multi-row transactions | RDS or Aurora |
+| Existing PostgreSQL/MySQL application needing managed operations | RDS |
+| Relational workload requiring Aurora-specific availability/scaling features | Aurora |
+| High-scale key-value access with known query patterns | DynamoDB |
+| Flexible item attributes and serverless operational model | DynamoDB |
+| Reporting and analytical scans | Evaluate an analytical store rather than overloading OLTP |
+
+### Database recovery is an application concern too
+
+Backups and point-in-time recovery are valuable only if operators know how to restore, validate and reconnect applications. Define recovery point objective (maximum tolerable data loss) and recovery time objective (maximum tolerable outage). Test restoration into an isolated environment, validate schema and data, verify secrets and networking, and rehearse DNS or endpoint changes. A replica is not a backup against logical corruption that is replicated.
+
+## Additional practical exercise
+
+Model an order system twice: first with PostgreSQL tables and transactions, then with DynamoDB partition/sort keys and indexes. State the access patterns, consistency requirements, write amplification, hot-key risks and operational signals. Explain which design you would choose and why.
