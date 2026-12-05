@@ -2,63 +2,132 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Choose relational, key-value, document, analytical and time-series data services by access pattern.
+- Understand managed database responsibilities, consistency, replication, backup and connection limits.
+- Compare queues, publish/subscribe messaging and event streams.
+- Design asynchronous workflows with idempotency, retries, dead-letter handling and observability.
 
-- Choose managed data and messaging services while accounting for consistency, durability, throughput and operational responsibilities.
-- Explain the core components and how they interact.
-- Apply the concepts to a realistic application architecture.
-- Identify failure modes, security concerns and operational trade-offs.
+## 1. Managed data services
 
-## 1. Core concepts
+A managed database reduces infrastructure operations such as hardware provisioning, patching or automated backups, depending on the service. It does not remove application and data responsibilities: schema design, indexing, query performance, access control, retention, recovery objectives and cost remain yours.
 
-Managed relational databases provide SQL and transactional semantics while the provider handles some infrastructure tasks. NoSQL systems optimize particular access patterns. Warehouses/lakes support analytical workloads. Queues and event streams decouple producers and consumers.
+| Data system | Strength | Typical use |
+|---|---|---|
+| Relational (SQL) | Transactions, constraints, joins and rich queries | Orders, payments, user/account data |
+| Key-value | Fast lookup by key and predictable access | Sessions, carts, counters, caching |
+| Document | Flexible nested records and document-oriented queries | Catalogs, profiles, content metadata |
+| Wide-column | High write/read throughput for known partitioned access patterns | Telemetry, large-scale event records |
+| Analytical warehouse/lake | Scans and aggregates across large datasets | BI, reporting, data science |
+| Time-series | Time-indexed writes and retention/aggregation features | Metrics, sensor and operational data |
 
-Managed does not mean responsibility-free: schema design, indexes, access control, backups, restore tests, connection limits and data lifecycle remain important. Queues commonly provide at-least-once delivery, so consumers should be idempotent. Event streams retain ordered partitions or logs according to service semantics.
+Do not choose NoSQL simply because an application is large or because SQL is assumed to be slow. Model actual query patterns, transactional boundaries, data volume and operational constraints.
 
-## 2. Architecture and practical application
+## 2. Availability, consistency and recovery
+
+Understand the service's guarantees:
+- **Replication:** copies data across nodes or zones.
+- **Synchronous replication:** acknowledgment waits for replica participation, often trading latency/availability for stronger durability.
+- **Asynchronous replication:** lower write latency may introduce replication lag and a non-zero recovery point.
+- **Read replica:** can scale reads or support recovery, but may be stale and is not automatically a failover-ready backup.
+- **Backup / point-in-time recovery:** restores from a protected recovery point; validate retention and restore duration.
+
+Connection pools matter. If every application instance opens hundreds of database connections during a scale-out event, the database can be overwhelmed even when compute has ample capacity. Use bounded pools, proxies where appropriate, and admission control.
+
+## 3. Queues, pub/sub and event streams
+
+| Pattern | Core model | Use when |
+|---|---|---|
+| Queue | A message is made available to one competing consumer (subject to service semantics) | Work distribution and background jobs |
+| Pub/sub | A publisher fans an event out to independent subscribers | Notifications and event-driven integration |
+| Event stream | Ordered append log partitioned by key, with consumer offsets and retention | Replay, multiple consumers and event history |
+
+Delivery semantics vary. At-most-once can lose work; at-least-once can redeliver; exactly-once claims are scoped to specific platform operations and do not automatically make external side effects exactly once.
+
+Design consumers to be idempotent. A common approach stores a processed event ID or uses a unique business key within the same transaction as the side effect.
+
+## 4. Asynchronous workflow architecture
 
 ```mermaid
 flowchart LR
-  API[API service] --> DB[(Transactional DB)]
-  API --> Q[Queue / Event stream]
-  Q --> W[Workers]
-  W --> D[(Analytics store)]
+  API[Order API] --> DB[(Orders DB)]
+  DB --> OUT[Outbox publisher]
+  OUT --> Q[Queue / event broker]
+  Q --> W[Worker]
+  W --> EXT[External fulfillment]
+  Q -. repeated failures .-> DLQ[Dead-letter queue]
+  W --> OBS[Metrics and tracing]
 ```
 
-## 3. Design considerations and trade-offs
+The transactional outbox pattern addresses the dual-write problem: the application writes business state and an outbox record in one database transaction; a publisher later forwards the event. Consumers still need idempotency because publication and delivery may repeat.
 
-Relational databases favor rich transactions and joins; NoSQL requires access-pattern-led modeling. Queues smooth bursts but add eventual processing and duplicate delivery. Streams support replay and multiple consumers but require partition/key planning.
+## 5. Retry, ordering and poison messages
 
-A useful engineering decision should make its assumptions explicit: workload shape, latency target, availability objective, data sensitivity, operating capability and budget. Revisit the decision when those assumptions change.
+A robust consumer:
+1. Validates the message schema and version.
+2. Checks idempotency or deduplication state.
+3. Executes a bounded unit of work.
+4. Commits the business effect and acknowledgment in a safe order.
+5. Retries transient failures with exponential backoff and jitter.
+6. Sends repeatedly failing messages to a dead-letter queue for inspection and controlled replay.
 
-## 4. Best practices
+Avoid infinite immediate retries. They can create hot loops, increase costs and overload a failing dependency. Ordering is usually scoped to a partition, key or message group; global ordering can limit throughput.
 
-- Start from workload and business requirements rather than selecting a service by popularity.
-- Prefer automation and repeatable configuration over manual console-only changes.
-- Apply least privilege and encrypt data in transit and at rest where appropriate.
-- Define health signals, ownership, backup/recovery and cost visibility before production.
-- Test failure and recovery paths; a documented design is not proof that recovery works.
+## 6. Data processing patterns
 
-## 5. Interview questions
+- **Batch:** process a bounded set on a schedule; optimize throughput and repeatability.
+- **Stream processing:** continuously process events; manage event time, late arrivals, checkpoints and replay.
+- **Change data capture (CDC):** publish database changes from a transaction log or managed capture mechanism.
+- **ETL/ELT:** extract, transform and load data into analytical systems.
 
-1. **When choose relational vs NoSQL?** Explain the underlying concept, the decision criteria and one production example.
-2. **What are the main trade-offs?** Discuss performance, cost, reliability, security and operational complexity rather than giving a one-sided answer.
-3. **How would you design this for production?** State assumptions, identify dependencies and failure domains, then explain monitoring and recovery.
+Track schema evolution and data quality. A consumer should handle compatible additions and have a deliberate strategy for incompatible event versions.
 
-## 6. Practical exercises
+## 7. Security, reliability and cost
 
-1. Design order processing with a transactional database, outbox/event publication, queue consumers and analytics sink. Explain duplicate and poison-message handling.
-2. Draw the architecture and mark trust boundaries, dependencies and likely failure points.
-3. Write down two alternatives and explain why your selected design is appropriate for the stated workload.
+- Encrypt data and messages in transit and at rest.
+- Use separate identities and least-privilege access for producers, consumers and operators.
+- Restrict network paths and protect credentials.
+- Monitor queue age, depth, publish/consume rate, retries, DLQ count and consumer lag.
+- Monitor database connections, lock waits, replication lag, storage, slow queries and backup status.
+- Estimate costs for provisioned capacity, storage, I/O, requests, retention, cross-zone transfer and data scans.
 
-## 7. Key takeaways
+A growing queue can mean a consumer outage, insufficient capacity, downstream throttling or simply a traffic burst. Alert on age and business impact, not only raw depth.
 
-- Choose managed data and messaging services while accounting for consistency, durability, throughput and operational responsibilities.
-- The correct design depends on workload characteristics and explicit service objectives.
-- Reliability, security, operations and cost must be considered together.
+## 8. Common mistakes
+
+- Assuming managed database means schema, indexing and backups are someone else's responsibility.
+- Treating a read replica as a backup.
+- Scaling API instances without bounding database connections.
+- Assuming exactly-once delivery across a database and external API.
+- Retrying poison messages forever.
+- Ignoring event schema evolution and consumer lag.
+- Publishing an event before the transaction that creates its business state is committed.
+
+## 9. Interview questions and answers
+
+1. **When choose SQL vs NoSQL?** Choose from consistency, relationships, transaction boundaries, access patterns, scale and operational needs—not from a generic scalability claim.
+2. **Queue vs event stream?** A queue distributes work; a stream retains an ordered log with offsets and replay semantics, often supporting multiple independent consumers.
+3. **What is idempotency?** Repeating the same operation produces the same business outcome, preventing duplicate delivery from duplicating side effects.
+4. **What is the transactional outbox?** A pattern that commits business state and an event record atomically, then publishes the event asynchronously.
+5. **Why use a dead-letter queue?** To isolate messages that repeatedly fail so they can be diagnosed and safely replayed or discarded.
+6. **How do you scale database reads?** Optimize queries and indexes, cache carefully, use replicas where staleness is acceptable, and validate connection and replication limits.
+
+## 10. Practical exercises
+
+1. Design an order workflow with SQL transaction, outbox, broker, fulfillment worker and analytics consumer. Explain duplicate and failure behavior.
+2. Implement a conceptual idempotency table keyed by event ID. Define transaction boundaries and retention.
+3. Define retry, backoff, visibility/lease timeout and DLQ policies for a worker calling an unreliable external API.
+4. Create a dashboard for database health and messaging health. Include queue age, consumer lag, connection saturation and business completion latency.
+
+## Key takeaways
+
+- Select data systems from access patterns and consistency requirements.
+- Managed services reduce some infrastructure work but do not remove data ownership.
+- Asynchronous messaging requires idempotency, bounded retries, dead-letter handling and schema evolution.
+- Observe business completion and queue age, not only infrastructure utilization.
 
 ## Further reading
 
-- PostgreSQL documentation; CNCF Cloud Native Glossary; transactional outbox pattern references
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [PostgreSQL documentation](https://www.postgresql.org/docs/)
+- [Martin Fowler — Transactional Outbox](https://microservices.io/patterns/data/transactional-outbox.html)
+- [Apache Kafka documentation](https://kafka.apache.org/documentation/)
+- [Google Cloud Architecture Framework](https://cloud.google.com/architecture/framework)
