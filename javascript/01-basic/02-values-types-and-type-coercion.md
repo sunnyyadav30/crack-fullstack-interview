@@ -4,7 +4,7 @@
 
 Understand JavaScript's value categories, distinguish primitives from objects, reason about equality and conversion, and predict coercion without relying on memorized surprises.
 
-## 1. Beginner: Values and Types
+## 1. Values and Types
 
 ### 1.1 The two broad categories
 
@@ -85,7 +85,7 @@ typeof null;          // "object" (legacy quirk)
 
 Use `Array.isArray(value)` to identify arrays. Use explicit null checks for null.
 
-## 2. Intermediate: Equality and Conversion
+## 2. Equality and Conversion
 
 ### 2.1 Strict equality
 
@@ -178,7 +178,7 @@ null == undefined; // true
 
 Prefer `===` and `!==` in application code. The common `value == null` idiom intentionally matches both null and undefined, but use it only when that behavior is explicit and understood.
 
-## 3. Advanced: Conversion Algorithms and Numeric Edge Cases
+## 3. Conversion Algorithms and Numeric Edge Cases
 
 ### 3.1 ToPrimitive
 
@@ -257,7 +257,7 @@ console.log(Object.keys(record)); // ["name"]
 
 Symbol-keyed properties are not returned by `Object.keys`, but can be inspected with `Object.getOwnPropertySymbols` or `Reflect.ownKeys`.
 
-## 4. Expert: Predicting Coercion Safely
+## 4. Predicting Coercion Safely
 
 ### 4.1 A reliable reasoning process
 
