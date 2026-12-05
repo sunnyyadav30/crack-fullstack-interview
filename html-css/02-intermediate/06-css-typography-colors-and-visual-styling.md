@@ -1089,8 +1089,7 @@ The example uses semantic custom properties, fluid sizing, readable line-height,
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is typography in web design?**  
 Typography is the system of selecting and arranging type, including font family, size, weight, line height, spacing, and alignment, to make content readable and establish hierarchy.
 
@@ -1112,8 +1111,7 @@ CSS supports named colors, hexadecimal, RGB, HSL, HWB, Lab, LCH, OKLab, OKLCH, a
 **7. What does alpha mean in a CSS color?**  
 Alpha represents the color's transparency. An alpha value of zero is fully transparent and one (or 100%) is fully opaque.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What is a fallback font stack?**  
 It is an ordered list of font families. The browser uses the first available family that can render the needed glyphs and falls back through the list.
 
