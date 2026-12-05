@@ -249,8 +249,7 @@ Test public behavior and important boundaries. Mock or inject external dependenc
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is an ES module?**  
 A JavaScript code unit with its own scope and explicit import/export interface.
 
@@ -266,8 +265,7 @@ Yes. ES modules are always strict mode.
 **5. Do module declarations become global properties?**  
 No. They remain in module scope.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is a live binding?**  
 An import reflects the current exported binding value rather than a one-time copied snapshot.
 
@@ -283,8 +281,7 @@ A cycle in the module dependency graph where modules depend on each other direct
 **10. Can circular dependencies work?**  
 Yes, but evaluation order and early reads can expose uninitialized bindings.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What does finally do in try/catch?**  
 It runs during completion of the try/catch construct, usually for cleanup.
 
@@ -300,8 +297,7 @@ Only when the failure is intentionally handled and the caller's contract defines
 **15. Why avoid module import side effects?**  
 They make imports order-dependent, harder to test, and potentially environment-sensitive.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you structure module dependencies?**  
 Keep modules cohesive, direct dependencies inward toward domain logic where useful, and isolate infrastructure behind interfaces or adapters.
 
