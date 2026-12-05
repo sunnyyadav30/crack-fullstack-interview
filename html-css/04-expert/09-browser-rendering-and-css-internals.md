@@ -893,8 +893,7 @@ Use appropriate loading behavior for each script's dependencies and execution re
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What happens after a browser receives HTML?**  
 The browser decodes and parses the HTML, builds the DOM, discovers resources, parses CSS, calculates styles, performs layout, paints, rasterizes, and composites the result. Work can be incremental and parallel.
 
@@ -919,8 +918,7 @@ Compositing combines rendered surfaces or layers into the frame presented to the
 **8. What is the difference between reflow and repaint?**  
 Reflow is another term commonly used for layout recalculation. Repaint redraws visual output. Layout changes often lead to repainting, but paint-only changes may avoid layout.
 
-### Intermediate
-
+### Applied understanding questions
 **9. Why can a stylesheet delay rendering?**  
 The browser needs applicable styles to render correctly. A stylesheet can delay the first styled rendering and may also delay scripts that need style information.
 
