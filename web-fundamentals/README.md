@@ -21,7 +21,7 @@ Build a clear mental model of the Internet and the Web before exploring the prot
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 01 | [Introduction to the Internet and World Wide Web](01-basic/01-introduction-to-the-internet-and-world-wide-web.md) | Internet vs Web, history, websites and web applications, static vs dynamic websites |
+| 01 | [Introduction to the Internet and World Wide Web](01-basic/01-internet-and-world-wide-web.md) | Internet vs Web, history, websites and web applications, static vs dynamic websites |
 | 02 | [How the Web Works](01-basic/02-how-the-web-works.md) | Client-server architecture, request-response model, browsers, web servers, hosting |
 | 03 | [URLs, Domains and Web Hosting](01-basic/03-urls-domains-and-web-hosting.md) | URL structure, URI vs URL vs URN, domains, IP addresses, ports, hosting fundamentals |
 
@@ -31,10 +31,10 @@ Understand how devices and services discover each other and exchange information
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 04 | [HTTP and HTTPS Fundamentals](02-intermediate/04-http-and-https-fundamentals.md) | HTTP messages, methods, status codes, headers, versions, HTTPS |
-| 05 | [DNS — Domain Name System](02-intermediate/05-dns-domain-name-system.md) | DNS hierarchy, resolution, record types, caching, TTL, DoH and DoT |
-| 06 | [Network Communication Fundamentals](02-intermediate/06-network-communication-fundamentals.md) | OSI and TCP/IP models, TCP vs UDP, addressing, ARP, routing, latency |
-| 07 | [Web Transport and Connection Security](02-intermediate/07-web-transport-and-connection-security.md) | TCP and TLS, TLS handshake, certificates, encryption, certificate validation |
+| 04 | [HTTP and HTTPS Fundamentals](02-intermediate/01-http-and-https.md) | HTTP messages, methods, status codes, headers, versions, HTTPS |
+| 05 | [DNS — Domain Name System](02-intermediate/02-dns.md) | DNS hierarchy, resolution, record types, caching, TTL, DoH and DoT |
+| 06 | [Network Communication Fundamentals](02-intermediate/03-network-communication.md) | OSI and TCP/IP models, TCP vs UDP, addressing, ARP, routing, latency |
+| 07 | [Web Transport and Connection Security](02-intermediate/04-web-transport-and-connection-security.md) | TCP and TLS, TLS handshake, certificates, encryption, certificate validation |
 
 ## 3. Advanced
 
@@ -42,10 +42,10 @@ Trace web communication end to end and understand the mechanisms that influence 
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 08 | [Browser-to-Server Communication Lifecycle](03-advanced/08-browser-to-server-communication-lifecycle.md) | Navigation lifecycle, DNS lookup, connection setup, TLS, requests, responses, redirects |
-| 09 | [HTTP Internals and Advanced Concepts](03-advanced/09-http-internals-and-advanced-concepts.md) | HTTP caching, validators, conditional and range requests, cookies, HTTP/2, HTTP/3, WebSockets, SSE |
-| 10 | [Proxies, Gateways and Traffic Routing](03-advanced/10-proxies-gateways-and-traffic-routing.md) | Forward and reverse proxies, load balancers, API gateways, CDNs, routing strategies |
-| 11 | [Web Performance and Reliability Fundamentals](03-advanced/11-web-performance-and-reliability-fundamentals.md) | DNS and connection overhead, TTFB, RTT, congestion, compression, connection reuse, reliability |
+| 08 | [Browser-to-Server Communication Lifecycle](03-advanced/01-browser-to-server-lifecycle.md) | Navigation lifecycle, DNS lookup, connection setup, TLS, requests, responses, redirects |
+| 09 | [HTTP Internals and Advanced Concepts](03-advanced/02-http-internals.md) | HTTP caching, validators, conditional and range requests, cookies, HTTP/2, HTTP/3, WebSockets, SSE |
+| 10 | [Proxies, Gateways and Traffic Routing](03-advanced/03-proxies-gateways-and-routing.md) | Forward and reverse proxies, load balancers, API gateways, CDNs, routing strategies |
+| 11 | [Web Performance and Reliability Fundamentals](03-advanced/04-web-performance-and-reliability.md) | DNS and connection overhead, TTFB, RTT, congestion, compression, connection reuse, reliability |
 
 ## 4. Expert
 
@@ -53,15 +53,15 @@ Connect protocol-level knowledge with large-scale architecture, engineering trad
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 12 | [Distributed Web Architecture](04-expert/12-distributed-web-architecture.md) | Multi-tier systems, scaling, statelessness, distributed request handling, edge computing, availability |
-| 13 | [Advanced Network and Web Protocol Engineering](04-expert/13-advanced-network-and-web-protocol-engineering.md) | Congestion control, retransmission, flow control, head-of-line blocking, QUIC, TLS resumption |
-| 14 | [Web Architecture — Real-World Scenarios](04-expert/14-web-architecture-real-world-scenarios.md) | Global websites, traffic spikes, service and DNS failures, resilience, retries, end-to-end troubleshooting |
+| 12 | [Distributed Web Architecture](04-expert/01-distributed-web-architecture.md) | Multi-tier systems, scaling, statelessness, distributed request handling, edge computing, availability |
+| 13 | [Advanced Network and Web Protocol Engineering](04-expert/02-advanced-network-and-web-protocol-engineering.md) | Congestion control, retransmission, flow control, head-of-line blocking, QUIC, TLS resumption |
+| 14 | [Web Architecture — Real-World Scenarios](04-expert/03-web-architecture-real-world-scenarios.md) | Global websites, traffic spikes, service and DNS failures, resilience, retries, end-to-end troubleshooting |
 
 ---
 
 ## Chapter Format
 
-Every chapter uses a consistent learning structure:
+Chapters are grouped into four difficulty-based folders. Each chapter focuses on its assigned subject rather than repeating all four difficulty levels. Every chapter uses a consistent learning structure:
 
 1. **Introduction and learning objectives** — what the chapter covers and why it matters.
 2. **Conceptual explanations** — clear, progressively developed explanations.
