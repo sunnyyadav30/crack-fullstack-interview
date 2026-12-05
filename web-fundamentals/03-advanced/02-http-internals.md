@@ -665,8 +665,7 @@ Check Content-Encoding and Vary. The exact encoding depends on server configurat
 
 ## 16. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the difference between HTTP semantics and HTTP framing?**  
 Semantics define what methods, statuses, fields, and representations mean. Framing defines how messages or frames are encoded and delimited on the wire.
 
@@ -691,8 +690,7 @@ Not Modified. It tells a cache that its stored representation can be reused afte
 **8. What does Vary do?**  
 It identifies request fields that influenced representation selection so caches can keep variants separate.
 
-### Intermediate
-
+### Applied understanding questions
 **9. Explain safe and idempotent methods.**  
 Safe methods do not request a state change. Idempotent methods have the same intended effect when repeated. PUT and DELETE are idempotent but not safe.
 
@@ -729,8 +727,7 @@ A request for part of a representation, often used for resumable downloads or me
 **20. What is the difference between 206 and 416?**  
 206 returns requested partial content. 416 indicates that the requested range cannot be satisfied.
 
-### Advanced
-
+### Protocol and internals questions
 **21. How does HTTP/2 multiplex requests?**  
 It assigns independent stream identifiers and interleaves HEADERS, DATA, and other frames from multiple streams over one connection.
 
@@ -767,8 +764,7 @@ Early data can be replayed under some attack conditions, so applications should 
 **32. What is the difference between origin and proxy authentication?**  
 Origin authentication uses 401, WWW-Authenticate, and Authorization. Proxy authentication uses 407, Proxy-Authenticate, and Proxy-Authorization.
 
-### Expert
-
+### Architecture and scenario questions
 **33. How would you investigate a request-smuggling incident?**  
 Map every proxy and origin hop, compare parser versions and framing decisions, inspect sanitized request traces, reproduce in an authorized test environment, and enforce one unambiguous parsing policy across the chain.
 
