@@ -4,7 +4,7 @@
 
 Explain closures precisely, understand lexical capture and lifetime, build private state and function factories, and recognize common closure-related bugs and memory implications.
 
-## 1. Beginner: What Is a Closure?
+## 1. What Is a Closure?
 
 A closure is the combination of a function and the lexical environment in which that function was created. The function can access bindings from that outer environment even after the outer function has finished executing.
 
@@ -35,7 +35,7 @@ function outer() {
 
 The function's source location determines its outer lexical environment. Calling it from a different function does not change that lexical relationship.
 
-## 2. Intermediate: Closures in Practice
+## 2. Closures in Practice
 
 ### 2.1 Function factory
 
@@ -116,7 +116,7 @@ for (let index = 0; index < 3; index += 1) {
 callbacks.map(callback => callback()); // [0, 1, 2]
 ```
 
-## 3. Advanced: Capture, Mutation and Lifetime
+## 3. Capture, Mutation and Lifetime
 
 ### 3.1 Closures capture bindings, not frozen snapshots
 
@@ -182,7 +182,7 @@ function attachHandler(element, largeData) {
 
 If the element and handler remain reachable, captured data may also remain reachable. Remove listeners and references when a component or resource is disposed.
 
-## 4. Expert: Closures as a Design Tool
+## 4. Closures as a Design Tool
 
 ### 4.1 Module pattern
 
