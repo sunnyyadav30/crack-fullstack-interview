@@ -6,7 +6,7 @@
 - Apply `infer` and distributive conditional types.
 - Recognize the limits of type-level computation.
 
-## 1. Beginner: Type Operators
+## 1. Type Operators
 
 ### keyof, typeof, indexed access
 ```ts
@@ -20,7 +20,7 @@ type ConfigValue = Config[keyof Config]; // string | number | boolean
 - `keyof T` produces a union of property keys.
 - `T[K]` obtains the type of a property or set of properties.
 
-## 2. Intermediate: Conditional and Mapped Types
+## 2. Conditional and Mapped Types
 
 ### Conditional types
 ```ts
@@ -47,7 +47,7 @@ type EventKey = `${EventName}:created`; // "user:created" | "order:created"
 ```
 Template literal types combine literal unions into new string unions.
 
-## 3. Advanced: infer and Distribution
+## 3. infer and Distribution
 
 ### infer
 ```ts
@@ -76,7 +76,7 @@ type DeepReadonly<T> =
 ```
 Recursive utility types need careful treatment of functions, arrays, maps, sets, dates, cycles, and compiler recursion limits. The example is educational, not a universal production implementation.
 
-## 4. Expert: Type-Level Design
+## 4. Type-Level Design
 - Keep type computation bounded and understandable.
 - Prefer runtime functions plus simple types over elaborate compile-time algorithms when the latter obscure intent.
 - Add test cases for inferred types using tools such as `tsd` or compile-time assertion helpers.
