@@ -853,4 +853,4 @@ This chapter completes the planned Advanced Web Fundamentals sequence:
 
 ---
 
-[← Previous chapter](../03-proxies-gateways-and-routing.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../../04-expert/01-distributed-web-architecture.md)
+[← Previous chapter](03-proxies-gateways-and-routing.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../04-expert/01-distributed-web-architecture.md)
