@@ -4,7 +4,7 @@
 
 Explain lexical scope, identify where identifiers are available, distinguish var, let, and const, and reason accurately about declaration instantiation, hoisting, and the temporal dead zone.
 
-## 1. Beginner: Scope
+## 1. Scope
 
 ### 1.1 What is scope?
 
@@ -61,7 +61,7 @@ function buildMessage() {
 
 The returned function's lexical location determines where it searches for names.
 
-## 2. Intermediate: var, let and const
+## 2. var, let and const
 
 ### 2.1 var
 
@@ -136,7 +136,7 @@ const status = "outer";
 }
 ```
 
-## 3. Advanced: Environments and Name Resolution
+## 3. Environments and Name Resolution
 
 ### 3.1 Lexical environments
 
@@ -177,7 +177,7 @@ Function declaration behavior differs between scripts, modules, and strict-mode 
 
 Top-level declarations in classic browser scripts, modules, and Node.js modules do not have identical global behavior. ES modules have module scope. Do not assume a top-level `let` or `const` becomes a property on `globalThis`.
 
-## 4. Expert: Predicting Declaration Behavior
+## 4. Predicting Declaration Behavior
 
 ### 4.1 Output tracing
 
