@@ -166,6 +166,60 @@ Create an update DTO with only editable fields, for example `type UpdateUser = P
 4. Model a command tuple with a rest element.
 5. Write a generic helper that accepts a constructor and returns an instance.
 
+## 10. Implementation Walkthrough: Derive Safe Update Contracts
+
+A common API needs to accept only a subset of an entity's fields for updates. Utility types help derive that contract from one source of truth:
+
+```ts
+type User = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: 'member' | 'admin';
+  createdAt: Date;
+};
+
+type UserCreateInput = Pick<User, 'email' | 'displayName'>;
+type UserUpdateInput = Partial<Pick<User, 'email' | 'displayName'>>;
+type PublicUser = Omit<User, 'createdAt'>;
+type UserById = Record<string, PublicUser>;
+```
+
+The API should still validate the incoming payload at runtime. Utility types prevent accidental compile-time misuse inside typed code; they do not sanitize JSON received over HTTP.
+
+### Tuple types preserve parameter relationships
+
+```ts
+type Coordinates = readonly [latitude: number, longitude: number];
+
+function distanceFromOrigin([latitude, longitude]: Coordinates) {
+  return Math.hypot(latitude, longitude);
+}
+
+const point: Coordinates = [12.97, 77.59];
+distanceFromOrigin(point);
+```
+
+A tuple expresses a fixed sequence with position-specific types. A normal `number[]` would allow any length and would not communicate which coordinate appears first.
+
+### Overloads versus union parameters
+
+Use overloads when the return type depends on the specific input form:
+
+```ts
+function parseValue(value: string): string[];
+function parseValue(value: number): number;
+function parseValue(value: string | number): string[] | number {
+  if (typeof value === 'string') return value.split(',');
+  return value * 2;
+}
+
+const parts = parseValue('a,b'); // string[]
+const doubled = parseValue(4);   // number
+```
+
+Do not add overloads when a single union signature communicates the contract clearly. Overloads are useful when they preserve a meaningful input/output relationship that a broad union return type would lose.
+
 ## 11. Key Takeaways
 - Utility types let contracts be composed instead of copied.
 - Tuple types model fixed positional relationships.
