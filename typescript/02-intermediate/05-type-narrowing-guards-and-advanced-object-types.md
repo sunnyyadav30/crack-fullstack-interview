@@ -6,7 +6,7 @@
 - Use assertions carefully and model exhaustive branches.
 - Apply enums, index signatures, readonly collections, and mapped types.
 
-## 1. Beginner: Narrowing Fundamentals
+## 1. Narrowing Fundamentals
 
 A union value exposes only operations valid for every member until code narrows it.
 
@@ -31,7 +31,7 @@ function format(input: Date | string) {
 }
 ```
 
-## 2. Intermediate: Type Guards and Assertions
+## 2. Type Guards and Assertions
 
 ### User-defined type predicates
 ```ts
@@ -59,7 +59,7 @@ const node = document.querySelector("#app")!;
 ```
 The postfix `!` removes null/undefined from the static type but adds no runtime check. Prefer an explicit check when absence is possible.
 
-## 3. Advanced: Object Type Tools
+## 3. Object Type Tools
 
 ### Index signatures
 ```ts
@@ -91,7 +91,7 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 ```
 Mapped types iterate over keys and transform property modifiers or value types.
 
-## 4. Expert: Control-Flow Modeling
+## 4. Control-Flow Modeling
 The checker tracks reachability and assignments across branches. Narrowing is invalidated in some cases when mutable values can change or when aliases make assumptions unsafe.
 
 ```ts
