@@ -1,7 +1,6 @@
 # Chapter 01: Introduction to the Internet and World Wide Web
 
 > **Level:** Basic  
-> **Learning progression:** Beginner → Intermediate → Advanced → Expert  
 > **Estimated study time:** 60–90 minutes
 
 ## 1. Learning Objectives
@@ -594,4 +593,6 @@ Next, we will follow a browser request in more detail and study the client–ser
 
 ---
 
-[← Back to Web Fundamentals](../README.md)
+---
+
+[Web Fundamentals roadmap](../README.md) · [Next chapter →](02-how-the-web-works.md)
