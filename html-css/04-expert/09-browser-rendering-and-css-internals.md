@@ -20,7 +20,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — How browsers render a page
+## 1. How browsers render a page
 
 ### 1.1 The browser rendering pipeline
 
@@ -208,7 +208,7 @@ These are typical outcomes, not absolute guarantees. Browser optimizations and s
 
 ---
 
-## 2. Intermediate — Parsing, dependencies, and rendering behavior
+## 2. Parsing, dependencies, and rendering behavior
 
 ### 2.1 HTML parsing is incremental
 
@@ -377,7 +377,7 @@ These are useful categories for reasoning, but DevTools traces are the authority
 
 ---
 
-## 3. Advanced — JavaScript, scheduling, and layout performance
+## 3. JavaScript, scheduling, and layout performance
 
 ### 3.1 Layout thrashing
 
@@ -612,7 +612,7 @@ These metrics represent user experience, not just raw rendering-stage timings. D
 
 ---
 
-## 4. Expert — Browser internals and performance diagnosis
+## 4. Browser internals and performance diagnosis
 
 ### 4.1 Browser process architecture
 
