@@ -125,3 +125,73 @@ Use multiple AZs for resilient ASGs, load balancer health checks, immutable or v
 - [Launch templates](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html)
 - [EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
 - [EC2 pricing](https://aws.amazon.com/ec2/pricing/)
+
+
+## Deep dive: EC2 lifecycle, placement and scaling behavior
+
+An EC2 instance is a virtual server launched from an Amazon Machine Image (AMI) with an instance type, storage configuration, network interfaces, security groups, IAM instance profile and optional user data. The AMI supplies the bootable operating-system image and may include preinstalled software. The instance type determines a hardware profile such as vCPU, memory, network and storage capabilities.
+
+### Instance lifecycle
+
+~~~mermaid
+stateDiagram-v2
+  [*] --> Pending
+  Pending --> Running: Instance starts
+  Running --> Stopping: Stop requested
+  Stopping --> Stopped: Stop completes
+  Stopped --> Pending: Start requested
+  Running --> ShuttingDown: Terminate requested
+  ShuttingDown --> Terminated
+  Terminated --> [*]
+~~~
+
+A stopped instance normally retains its EBS-backed root volume, while instance-store data is ephemeral. Public IPv4 assignment behavior, attached resources and billing depend on configuration and current AWS pricing. Termination protection is a safeguard, not a backup.
+
+### What happens during launch?
+
+The EC2 control plane validates the request, selects capacity that satisfies instance type and placement requirements, creates or attaches networking and storage resources, and starts the virtual machine. The guest operating system then boots. Cloud-init or user data may initialize the machine, but scripts should be idempotent and should not become an unmaintainable substitute for configuration management.
+
+### Secure administration and AWS access
+
+Prefer Systems Manager Session Manager for administration when instance and IAM/network prerequisites are satisfied. It can avoid exposing SSH to the internet and provides auditable session controls. If SSH is required, restrict source CIDRs and patch the operating system. Attach an instance role for AWS API access; never bake access keys into an AMI or user-data script.
+
+### Auto Scaling as a feedback-control system
+
+An Auto Scaling group maintains desired capacity within minimum and maximum bounds. Scaling policies change desired capacity based on signals such as average CPU utilization, requests per target or custom CloudWatch metrics. EC2 Auto Scaling then launches or terminates instances to converge toward the desired capacity.
+
+A target-tracking policy resembles a thermostat: it observes a metric and adjusts capacity toward a target. It is not instantaneous. Boot time, health checks, warm-up periods and application initialization introduce delay. If traffic rises faster than new capacity becomes healthy, queues and latency can increase before scaling catches up.
+
+### Designing a safe scaling policy
+
+- Choose a metric that correlates with demand and saturation. CPU is not always a good proxy for request load.
+- Set realistic minimum and maximum capacity.
+- Configure health checks and grace periods to match application startup.
+- Use multiple AZs and a load balancer for resilient traffic distribution.
+- Keep durable state outside instances so replacement is safe.
+- Configure instance refresh and deployment behavior so rollout does not remove too much healthy capacity.
+- Load-test scale-out and scale-in, including warm-up time.
+
+### Example: target tracking policy
+
+~~~bash
+aws autoscaling put-scaling-policy \
+  --auto-scaling-group-name web-asg \
+  --policy-name keep-average-cpu-at-50 \
+  --policy-type TargetTrackingScaling \
+  --target-tracking-configuration '{
+    "PredefinedMetricSpecification": {
+      "PredefinedMetricType": "ASGAverageCPUUtilization"
+    },
+    "TargetValue": 50.0
+  }'
+~~~
+
+This is illustrative. A production group also needs launch template configuration, subnets, health checks, capacity bounds, IAM, alarms and a deployment strategy. A 50% target is not universally correct; choose it from measured workload behavior.
+
+### Stateful versus stateless compute
+
+Treat instances in an Auto Scaling group as replaceable. Store durable files in S3 or EFS when their access semantics fit, and transactional state in a database. If a session exists only in process memory, scale-in or instance failure can lose work. Prefer stateless application instances, an external session store or signed client-side session tokens.
+
+## Additional practical exercise
+
+Design an EC2 Auto Scaling architecture for a variable-traffic API. Specify AMI strategy, instance family, launch template, role permissions, subnet placement, health checks, scaling metric, warm-up, scale-in protection and deployment approach. Explain how the system behaves during a sudden five-fold traffic increase.
