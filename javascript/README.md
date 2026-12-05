@@ -8,7 +8,7 @@ The track contains **14 chapters** across four progressive learning levels. Each
 
 | Level | Focus | Chapters |
 |---|---|---:|
-| [01. Basic](#1-basic) | Language foundations, values, expressions, control flow, and functions | 4 |
+| [01. Beginner](#1-beginner) | Language foundations, values, expressions, control flow, and functions | 4 |
 | [02. Intermediate](#2-intermediate) | Scope, execution, closures, objects, prototypes, and this | 4 |
 | [03. Advanced](#3-advanced) | Asynchronous JavaScript, event loop, modules, and error handling | 4 |
 | [04. Expert](#4-expert) | Memory, performance, metaprogramming, and language-level design | 2 |
@@ -16,7 +16,7 @@ The track contains **14 chapters** across four progressive learning levels. Each
 
 ---
 
-## 1. Basic
+## 1. Beginner
 
 Build a strong mental model of JavaScript syntax, values, expressions, control flow, and reusable functions.
 
@@ -62,17 +62,7 @@ Connect language semantics with runtime constraints, performance engineering, an
 
 ## Chapter Format
 
-Each chapter follows a consistent learning structure:
-
-1. **Learning objectives and prerequisites** — what the chapter covers and how it connects to earlier material.
-2. **Beginner foundations** — terminology, mental models, and small examples.
-3. **Intermediate application** — practical patterns, implementation, and common use cases.
-4. **Advanced internals** — specification concepts, runtime behavior, edge cases, and debugging.
-5. **Expert perspective** — design trade-offs, performance, portability, and production implications.
-6. **Diagrams and walkthroughs** — Mermaid diagrams or step-by-step traces where they improve understanding.
-7. **Practical examples** — runnable JavaScript snippets with expected behavior.
-8. **Interview questions and answers** — conceptual, output-prediction, coding, and scenario-based questions.
-9. **Exercises and key takeaways** — hands-on tasks and a concise recap.
+Chapters are grouped into Beginner, Intermediate, Advanced, and Expert folders. Each chapter focuses on its assigned language concept and uses a consistent structure: learning objectives, conceptual explanation, relevant language/runtime internals, runnable examples, diagrams where useful, trade-offs, best practices, common mistakes, interview questions with answers, exercises, and key takeaways.
 
 ## Scope and Boundaries
 
@@ -91,7 +81,7 @@ This section focuses on the language itself and distinguishes ECMAScript guarant
 
 ## Recommended Learning Order
 
-Follow **Basic → Intermediate → Advanced → Expert**. Do not skip execution context and lexical scope before closures, or promises before the event loop. Practice by predicting outputs, then running snippets in a modern JavaScript runtime and explaining why the result occurs.
+Follow **Beginner → Intermediate → Advanced → Expert**. Do not skip execution context and lexical scope before closures, or promises before the event loop. Practice by predicting outputs, then running snippets in a modern JavaScript runtime and explaining why the result occurs.
 
 ---
 
