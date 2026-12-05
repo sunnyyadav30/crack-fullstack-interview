@@ -18,7 +18,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-# 1. Basic — DNS foundations
+## 1. DNS foundations
 
 ## 1.1 What is DNS?
 
@@ -166,7 +166,7 @@ This is why DNS changes are not always visible everywhere immediately. The TTL a
 
 ---
 
-# 2. Intermediate — Resolution, records, and caching
+## 2. Resolution, records, and caching
 
 ## 2.1 Recursive and iterative queries
 
@@ -473,7 +473,7 @@ host -t NS example.com
 
 ---
 
-# 3. Advanced — DNS security and operations
+## 3. DNS security and operations
 
 ## 3.1 Authoritative DNS vs recursive DNS
 
@@ -700,7 +700,7 @@ Replace `ns1.example-dns.com` with an authoritative server actually listed for t
 
 ---
 
-# 4. Expert — DNS architecture and design
+## 4. DNS architecture and design
 
 ## 4.1 Designing a resilient DNS architecture
 
@@ -811,7 +811,7 @@ DNS is specified across multiple RFCs. A few foundational references:
 
 # 5. Interview questions and answers
 
-## Basic
+## Foundational interview questions
 
 ### 1. What is DNS?
 
@@ -845,7 +845,7 @@ An MX record identifies mail exchangers for a domain and assigns preference valu
 
 TTL is the number of seconds a DNS record may be cached. It balances cache efficiency against how quickly changes can become visible after cached copies expire.
 
-## Intermediate
+## Applied interview questions
 
 ### 9. What is the difference between recursive and iterative DNS queries?
 
@@ -887,7 +887,7 @@ Reverse DNS maps an IP address to a domain name using PTR records in the `in-add
 
 An SRV record advertises the target host and port for a service, with priority and weight fields to support service selection.
 
-## Advanced
+## Protocol and internals interview questions
 
 ### 19. What is DNSSEC?
 
@@ -921,7 +921,7 @@ Resolvers may already have cached the old record using its previous TTL. Other l
 
 CAA records let a domain owner declare which certificate authorities are authorized to issue certificates for that domain.
 
-## Expert
+## Architecture and scenario interview questions
 
 ### 27. Why should authoritative and recursive DNS roles usually be separated?
 
