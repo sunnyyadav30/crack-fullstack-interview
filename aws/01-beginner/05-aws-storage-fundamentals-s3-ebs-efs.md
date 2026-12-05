@@ -157,3 +157,21 @@ Snapshots are point-in-time backups managed by AWS. For application-consistent b
 ## Additional practical exercise
 
 Design a document-upload flow using pre-signed S3 URLs, quarantine scanning, metadata persistence and lifecycle transitions. Explain how you prevent public access, handle duplicate uploads, recover deleted objects and validate a restore.
+
+
+### Visual comparison: how applications interact with each storage type
+
+~~~mermaid
+flowchart TD
+  App[Application] --> S3API[S3 object API]
+  S3API --> Object[(Bucket and object keys)]
+  App --> Block[Mounted block device]
+  Block --> EBS[(EBS volume attached to EC2)]
+  App --> NFS[NFS filesystem mount]
+  NFS --> EFS[(EFS shared filesystem)]
+  Object -. object operations .-> S3Use[PUT / GET / DELETE]
+  EBS -. block reads and writes .-> BlockUse[Filesystem or database manages blocks]
+  EFS -. file operations .-> EFSUse[Shared directory and file semantics]
+~~~
+
+The application interface is the key distinction: S3 uses object API operations, EBS exposes block storage to a host, and EFS exposes a shared filesystem. A service should not be selected solely because all three can ultimately persist bytes.
