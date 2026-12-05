@@ -73,19 +73,7 @@ Related APIs are also covered:
 
 ## Chapter Documentation Standard
 
-Every chapter contains:
-1. Learning objectives
-2. Beginner, Intermediate, Advanced, and Expert explanations
-3. Internal workings and implementation details where relevant
-4. Practical React examples
-5. Real-world applications
-6. Advantages, disadvantages, and trade-offs
-7. Best practices aligned with react.dev
-8. Common mistakes and anti-patterns
-9. Commonly asked interview questions with detailed answers
-10. Practical exercises
-11. Key takeaways
-12. Further reading with official documentation links
+Chapters are grouped into difficulty-based folders. Each chapter focuses on its own React topic and includes learning objectives, conceptual explanations, internal workings where relevant, practical React examples, real-world applications, trade-offs, best practices, common mistakes, interview questions with detailed answers, practical exercises, key takeaways, and further reading.
 
 ## Interview Preparation
 
