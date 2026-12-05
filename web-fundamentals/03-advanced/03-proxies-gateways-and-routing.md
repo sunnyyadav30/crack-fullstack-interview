@@ -855,4 +855,6 @@ Key takeaways:
 - Health checks, deadlines, retries, circuit breakers, and load shedding must be designed as one resilience strategy.
 - Observability must correlate requests across every intermediary.
 
-**Next chapter:** Chapter 11 — Web Performance and Reliability.
+---
+
+[← Previous chapter](../02-http-internals.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../04-web-performance-and-reliability.md)
