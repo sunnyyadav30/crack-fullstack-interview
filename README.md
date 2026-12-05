@@ -4,6 +4,38 @@ A comprehensive, Q&A-based knowledge repository covering Software Engineering, C
 
 This repository is intended to serve as a structured learning resource and interview preparation handbook for software engineers who want to strengthen their fundamentals, deepen their technical knowledge, and prepare for technical interviews.
 
+## 📚 Master Index
+
+Navigate through the topics covered in this repository. Each subject focuses on interview questions and answers, progressing from fundamental concepts to advanced technical discussions.
+
+| # | Topic | Coverage |
+|---|---|---|
+| 01 | [Web Fundamentals](#1-web-fundamentals) | Internet, HTTP/HTTPS, DNS, Networking, Browsers |
+| 02 | [HTML & CSS](#2-html--css) | HTML5, Semantic HTML, CSS, Flexbox, Grid, Responsive Design |
+| 03 | [JavaScript](#3-javascript) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
+| 04 | [TypeScript](#4-typescript) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
+| 05 | [React.js](#5-reactjs) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
+| 06 | [Next.js](#6-nextjs) | App Router, SSR, SSG, ISR, Server Components, Caching |
+| 07 | [Node.js](#7-nodejs) | Architecture, Event Loop, Streams, Modules, Asynchronous Programming |
+| 08 | [Web Accessibility](#8-web-accessibility) | WCAG, ARIA, Keyboard Navigation, Screen Readers |
+| 09 | [Web Optimization](#9-web-optimization) | Core Web Vitals, Caching, Lazy Loading, Performance |
+| 10 | [Web Security](#10-web-security) | XSS, CSRF, CORS, CSP, Authentication, OWASP |
+| 11 | [PostgreSQL & SQL](#11-postgresql--sql) | SQL, Joins, Indexing, Transactions, Query Optimization |
+| 12 | [Cloud Computing](#12-cloud-computing) | Cloud Models, Scalability, Availability, Fault Tolerance |
+| 13 | [Amazon Web Services (AWS)](#13-amazon-web-services-aws) | IAM, EC2, S3, Lambda, VPC, RDS, CloudFront |
+| 14 | [Microservices](#14-microservices) | Service Communication, API Gateway, Saga, Resilience |
+| 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
+| 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
+
+### Learning Levels
+
+Every topic is organized progressively:
+
+- **Beginner:** Fundamentals and core concepts.
+- **Intermediate:** Practical implementation and common use cases.
+- **Advanced:** Internal workings, optimization, and complex scenarios.
+- **Expert:** Architecture, trade-offs, edge cases, and deep technical discussions.
+
 ## 📚 Topics Covered
 
 ### 1. Web Fundamentals
