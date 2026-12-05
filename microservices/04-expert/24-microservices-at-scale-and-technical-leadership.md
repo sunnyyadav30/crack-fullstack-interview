@@ -142,3 +142,49 @@ Use an architecture review to ask: which invariant is protected, which coupling 
 - https://microservices.io/patterns/index.html
 - https://teamtopologies.com/key-concepts-content/team-topologies
 - https://sre.google/sre-book/table-of-contents/
+
+
+## Deep dive: architecture is also a team and operating model
+
+### Cost curve of service count
+
+Each service adds artifact, API/event contracts, workload identity, dashboards, alerts, dependencies, runtime capacity, pipelines, ownership and incident surface. More services help when teams own meaningful capabilities; they increase cognitive load when boundaries are tiny or platform tooling is weak. Optimize independent change and operating burden, not service count.
+
+### Team ownership and platform
+
+Domain-aligned stream teams should own service lifecycle and user outcome. Platform team provides paved roads—deployment, identity, secrets, telemetry, provisioning and policy automation. Enabling teams help adoption without becoming permanent approval bottlenecks. Ownership metadata/on-call contact is part of every service's organizational interface.
+
+### Architecture fitness functions
+
+Automate stable rules:
+- Production service has owner and on-call route.
+- API/events have schemas and compatibility checks.
+- Service calls use approved identity/encryption.
+- Telemetry and SLO metadata are present.
+- Dependencies respect allowed domain directions.
+- Stores have tenant/retention/cost ownership tags.
+- Deprecated APIs have consumer/removal evidence.
+
+Fitness functions should encode real constraints, not preferences. Provide exceptions with expiry/review rather than force unsafe workarounds.
+
+### Metrics for evolution
+
+Combine delivery metrics (lead time, deployment frequency, change failure rate, recovery time) with toil, incident volume, dependency fan-out, ownership gaps, platform adoption, cost per workload and cognitive load. Service count/LOC are not success metrics.
+
+### Architecture decision records
+
+An ADR records context, decision, alternatives, consequences, assumptions and revisit triggers. A decision such as adopting a service mesh should state repeated problem, operator, added cost and evidence that would justify removal.
+
+### Consolidation is valid evolution
+
+A service may no longer need independent scale/deploy. Two services may share invariants and require constant synchronous coordination. Merging can improve latency, ownership and reliability. Evolution is not always extraction.
+
+### Interview deep dive
+
+**Q11. How know organization has too many services?** Ownership unclear, features span many services, deployment coordination rises, on-call becomes unmanageable and platform toil grows faster than delivery. Count alone is not diagnostic.
+
+**Q12. What should platform team provide?** Self-service build/deploy, identity/secrets, observability, provisioning and policy checks. Product teams retain domain decisions, data ownership and SLOs.
+
+**Q13. When merge services?** When boundaries split one invariant, create repeated synchronous calls, need coordinated releases and offer no independent scaling/ownership advantage.
+
+**Q14. How review architecture decisions?** State constraints, compare alternatives, document consequences/owners, define success metrics and revisit triggers; review outcomes with evidence.

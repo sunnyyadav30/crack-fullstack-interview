@@ -128,3 +128,50 @@ Other warning signs include boundaries drawn around database tables, sharing int
 - https://martinfowler.com/articles/microservices.html
 - https://domainlanguage.com/ddd/reference/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: ownership is broader than "one database"
+
+A service owns its data rules, write model, schema changes, retention, access controls, events derived from state and recovery procedures.
+
+| Business fact | Authoritative owner | Consumers | Consumer-side copy |
+|---|---|---|---|
+| Stock/reservations | Inventory | Order, Catalog | Availability projection/cache |
+| Payment authorization/capture | Payment | Order, Finance | Payment status snapshot |
+| Order lifecycle | Order | Fulfillment, Customer | Order summary projection |
+| Product title/category | Catalog | Search, Order | Search index; order-line snapshot |
+
+A derived projection or snapshot is not automatically a violation. Search can copy product text and rebuild from Catalog events. Order can preserve the price accepted at checkout. Neither becomes the owner of the current catalog title or payment settlement.
+
+### Why direct table access is a hidden contract
+
+Analytics reads Order's `status` values `NEW`, `PAID`, `CANCELLED`. Order introduces `PAYMENT_PENDING`; Analytics may misclassify records even though no API changed. The database schema was the actual contract, but nobody versioned it.
+
+```json
+{
+  "eventId": "evt-1038",
+  "type": "OrderPaymentAuthorized",
+  "orderId": "ord-932",
+  "occurredAt": "2026-12-05T10:30:00Z"
+}
+```
+
+### Cross-service query strategies
+
+- **API composition:** fresh request-time reads, but adds fan-out latency and owner availability.
+- **Materialized view:** event-driven local query model, but introduces lag/replay/reconciliation.
+- **Analytics pipeline:** suitable when minutes of staleness are acceptable.
+
+### Moving ownership safely
+
+Keep the old owner authoritative until the new owner has verified data. Backfill, capture ongoing changes, compare business invariants, perform controlled read/write cutover and define rollback/forward recovery. Unmanaged dual writes are unsafe because neither store can atomically commit both.
+
+### Interview deep dive
+
+**Q7. Is a consumer-owned read replica a violation?** Not necessarily. A projection populated from supported APIs/events is consumer-owned derived state; source remains authoritative and the projection can be rebuilt. Direct reads of private tables are the coupling.
+
+**Q8. Snapshot versus projection?** A snapshot preserves facts at a business moment (price/address at order placement). A projection is a derived query model updated as events arrive (current order summary).
+
+**Q9. How query across services?** API composition for fresh bounded reads, materialized views for read scale/availability and analytics pipelines for reports. Make staleness explicit.
+
+**Q10. Safe ownership migration?** Inventory readers/writers, introduce a seam, backfill, replicate ongoing changes, reconcile counts/invariants, switch reads, then switch the single authoritative writer. Keep rollback explicit.

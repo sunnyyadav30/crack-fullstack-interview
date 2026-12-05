@@ -128,3 +128,51 @@ Other warning signs include boundaries drawn around database tables, sharing int
 - https://martinfowler.com/articles/microservices.html
 - https://domainlanguage.com/ddd/reference/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: compare the architectures through one business change
+
+Consider a requirement: high-value orders need manual review before fulfillment.
+
+**Tightly coupled monolith:** shared application logic reads Orders, Payments and Customer tables directly. Fast initially, but modules become dependent on each other's schema and release timing.
+
+**Modular monolith:** Order owns the transition to `REVIEW_REQUIRED` and calls Risk through an in-process interface. Modules may share a database engine, but access rules prevent arbitrary cross-module writes. The release remains one artifact.
+
+**Microservices:** Order calls an independently deployed Risk service. It handles authentication, serialization, network timeout, version mismatch and ambiguous outcomes. It may persist `PENDING_REVIEW` and continue asynchronously.
+
+| Dimension | Tightly coupled monolith | Modular monolith | Microservices |
+|---|---|---|---|
+| Deployment | One unit | One unit | Multiple units |
+| Boundaries | Informal | Explicit modules/interfaces | Process/API/event |
+| Calls | Local/direct | Local interface | Network/broker |
+| Transactions | Simplest | Local ACID | Local transactions and workflows |
+| Scaling | Whole application | Whole deployment | Per service |
+| Operations | Lower | Low/medium | Highest |
+
+### Independent deployment is conditional
+
+If Order v2 sends `fulfillmentMode` and Fulfillment v1 rejects unknown fields, Order cannot safely deploy first. Use expand-and-contract: deploy tolerant consumers, introduce the producer field, observe adoption, then remove old fields after a deprecation window.
+
+### Extraction sequence
+
+1. Identify capability and owning team.
+2. Inventory reads/writes to its data.
+3. Move writes and invariants behind a module interface.
+4. Replace external table access with APIs/events.
+5. Add contract and integration tests.
+6. Deploy separately only when runtime benefit justifies cost.
+7. Reconcile data and define rollback/forward recovery.
+
+The hard part is data ownership. If both legacy and extracted services update the same stock count, neither is authoritative.
+
+### Distributed monolith anti-pattern
+
+If requests require Order → Customer → Pricing → Inventory → Payment sequentially, releases need coordination and services share one schema, the system is distributed physically but monolithic logically. Reduce synchronous dependencies, enforce ownership or merge services that should not have been split.
+
+### Interview deep dive
+
+**Q7. Is a modular monolith only temporary?** No. It is a valid long-term architecture when one deployment unit meets delivery and scaling needs. Distribution is added only when independent deployment/isolation/scale exceeds its operational cost.
+
+**Q8. Can a modular monolith scale?** Yes. Run multiple instances, scale database/read replicas, cache hot reads and use workers for background tasks. Modules inside one process cannot scale independently without extraction, but many products do not need that granularity.
+
+**Q9. What evidence justifies extraction?** Repeated release bottlenecks, distinct traffic profiles, isolation needs, clear team ownership, stable contracts and a credible data migration plan. Code size alone is not enough.

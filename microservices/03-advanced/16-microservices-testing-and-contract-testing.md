@@ -145,3 +145,60 @@ Automate fast tests on every change, run expensive tests selectively or nightly,
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: test boundaries instead of mocking the whole world
+
+| Test type | What runs | What it proves | Dependencies |
+|---|---|---|---|
+| Unit | Domain function/aggregate | Business rules | None |
+| Component | One service process | API, validation and local behavior | Fakes/ephemeral dependencies |
+| Integration | Service plus real adapter | SQL, broker, serialization | Containers/ephemeral infra |
+| Contract | Consumer expectations/provider verification | Interface compatibility | Contract repository |
+| End-to-end | Critical workflow | Major components operate together | Small representative environment |
+| Resilience/chaos | Controlled failure | Safe behavior under faults | Fault tooling |
+
+Mocks isolate local logic, but can repeat the same mistaken assumption as the test. Use real adapters for important integration contracts and verify serialized payloads.
+
+### Consumer-driven contract workflow
+
+1. Consumer writes tests against provider's documented interaction.
+2. Contract is published with consumer/version metadata.
+3. Provider verifies it against current implementation.
+4. CI blocks incompatible changes or identifies consumers needing migration.
+5. Runtime telemetry confirms deployed consumer adoption.
+
+A contract test does not prove the whole business workflow or provider availability; it verifies specific interface assumptions.
+
+### Distributed failure cases
+
+Test timeout after provider committed; duplicate event after consumer committed but before ack; old/new versions running simultaneously; schema migration with old binary; wrong-tenant authorization; and DLQ replay. Assert invariants such as "one capture per idempotency key", not only a status code.
+
+### Deterministic integration environments
+
+Use isolated DB/broker per suite or ephemeral containers. Seed explicit IDs, use fake clocks for expiry/retry tests and clean up test resources. A shared mutable staging environment is not a substitute for repeatable tests.
+
+### Example provider contract assertion
+
+```ts
+const contract = {
+  request: { method: "GET", path: "/v1/orders/ord-91" },
+  response: {
+    status: 200,
+    body: { id: "ord-91", status: "PENDING_CONFIRMATION" }
+  }
+};
+await providerVerifier.verify(contract);
+```
+
+The verifier should exercise the provider and inspect wire representation, not only a mocked handler.
+
+### Interview deep dive
+
+**Q11. Contract tests versus integration tests?** Contract tests verify provider/consumer interface assumptions; integration tests verify service adapters and infrastructure. A contract may pass while DB transactions or broker connectivity fail.
+
+**Q12. How avoid flaky E2E?** Keep suite small, isolate data, wait for observable states rather than fixed sleeps, capture traces on failure and quarantine only with owner/deadline.
+
+**Q13. What test cases for outbox?** State/outbox atomic commit, relay retry, duplicate publication, inbox dedupe, ordering, poison event visibility and safe recovery.
+
+**Q14. How test backward compatibility?** Run old-consumer fixtures against new provider and new consumer against old payloads; test mixed versions and migration rollback. Schema lint alone misses semantics.

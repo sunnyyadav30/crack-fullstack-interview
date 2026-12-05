@@ -145,3 +145,61 @@ Use platform-native orchestration first. Treat deployment as a stateful operatio
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: from artifact to serving traffic
+
+### Immutable artifact promotion
+
+Build one image from known source, scan/sign it, record digest and promote that same digest across environments. Do not rebuild a different production artifact after staging approval. Configuration/secrets vary by environment; the image should not embed credentials.
+
+### Health probes and lifecycle
+
+- Startup probe gives slow initialization a bounded window.
+- Readiness controls whether new traffic reaches the instance.
+- Liveness detects a process that should restart.
+- Graceful termination stops accepting work, drains connections, completes or safely abandons in-flight HTTP requests and handles broker messages before exit.
+
+A liveness probe that checks every downstream dependency can create restart storms. Readiness should reflect whether the instance can serve declared workload; optional dependencies need not always make the whole service unready.
+
+### Rolling deployment and schema evolution
+
+Old and new instances coexist during rolling release. APIs/events must tolerate both versions. Database changes use expand-and-contract: add compatible schema, deploy code supporting both, backfill, switch reads/writes and later remove old schema. Consumers must process messages from both producer versions. Rollback may be unsafe if new code wrote states the old binary cannot interpret.
+
+### Release strategies
+
+| Strategy | Mechanics | Benefit | Cost/risk |
+|---|---|---|---|
+| Rolling | Replace instances gradually | Simple/capacity efficient | Versions overlap |
+| Blue/green | Two environments, switch traffic | Fast switch/rollback | Duplicate capacity |
+| Canary | Small traffic share to new version | Limits blast radius | Needs good metrics/routing |
+| Feature flag | Deploy code, gate behavior | Separates deployment from exposure | Flag lifecycle |
+
+### Graceful shutdown for a consumer
+
+On termination, stop polling/receiving new messages, finish in-flight work within grace period, commit local transaction, then acknowledge. If it cannot finish, leave unacknowledged for redelivery. Inbox/idempotency makes replay safe.
+
+### Illustrative hardened container
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY dist ./dist
+USER node
+ENV NODE_ENV=production
+CMD ["node", "dist/server.js"]
+```
+
+Pin base-image digests for hardened builds, scan dependencies, include only production artifacts, run non-root and use read-only filesystem where possible. Choose supported runtime versions for the actual application.
+
+### Interview deep dive
+
+**Q11. Readiness versus liveness?** Readiness removes an instance from traffic; liveness restarts it. Confusing them may restart healthy instances during dependency outages or route traffic to uninitialized instances.
+
+**Q12. Why can rollback fail after database migration?** New code may write fields/states old code cannot parse. Use expand-and-contract and test old/new binary compatibility before rollout.
+
+**Q13. What happens to messages during shutdown?** Stop receiving, finish/commit in-flight items, then ack. On timeout leave unacked for safe redelivery. Never ack before durable processing.
+
+**Q14. Why promote the same image digest?** The artifact tested in staging is precisely the artifact in production. Rebuilding can change dependencies/base image and invalidate test evidence.

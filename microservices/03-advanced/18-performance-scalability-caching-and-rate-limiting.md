@@ -145,3 +145,68 @@ Optimize end-to-end critical paths. Cache only when stale semantics are acceptab
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: diagnose the bottleneck before scaling
+
+### Little's Law and capacity
+
+Little's Law relates average in-flight work (L), arrival rate (lambda) and average time (W): (L = lambda W). At 200 requests/s and 250 ms average time, expected concurrency is about 50. If latency rises to 2 seconds at the same arrival rate, concurrency becomes about 400. More concurrent work consumes sockets, memory, database connections and worker capacity; it can further increase latency.
+
+Throughput is limited by the bottleneck in the complete request graph. Adding Order replicas may increase pressure on Inventory or the database. Inspect CPU, event-loop/worker saturation, connection pools, lock waits, broker lag, cache hit rate and per-dependency latency before scaling.
+
+### Fan-out and tail latency
+
+A page needing five parallel services completes when the slowest required branch completes. Even if each service is usually fast, tail latency rises as dependencies increase. Reduce fan-out, batch requests, cache suitable data and mark non-critical dependencies optional. Measure p95/p99, not just averages.
+
+### Cache-aside lifecycle
+
+1. Read cache by key containing required tenant/resource dimensions.
+2. On hit, return value subject to TTL/version rules.
+3. On miss, read authoritative owner.
+4. Populate cache with bounded TTL and return.
+5. On update, invalidate or advance a version/key according to freshness policy.
+
+Cache is not authoritative. Decide whether stale reads are acceptable, and use source reads/version checks for correctness-critical decisions. Avoid caching authorization outcomes without principal/policy context in the key.
+
+### Cache stampede and hot keys
+
+A popular key expiring can cause many callers to miss together and overload the database. Use request coalescing/single-flight, jittered TTL, refresh-ahead or stale-while-revalidate where semantics permit. Hot-key sharding or local caches may help, but invalidation becomes harder.
+
+### Rate-limiting algorithms
+
+- Fixed window is cheap but allows boundary bursts.
+- Sliding log is precise but stores many timestamps.
+- Sliding counter approximates a rolling window with less memory.
+- Token bucket permits configured burst while enforcing average refill rate.
+- Leaky bucket smooths outgoing traffic at a fixed rate.
+
+Distributed limits need a chosen consistency model. Per-instance limits multiply when replicas grow; tenant quotas may require shared atomic counters or gateway policy. Return 429 and documented retry guidance. Limit by authenticated identity, tenant or expensive operation—not only source IP.
+
+### Example token bucket pseudocode
+
+```ts
+type Bucket = { tokens: number; updatedAt: number };
+
+function allow(bucket: Bucket, now: number, ratePerSecond: number,
+               capacity: number, cost = 1): boolean {
+  const elapsed = Math.max(0, now - bucket.updatedAt) / 1000;
+  bucket.tokens = Math.min(capacity, bucket.tokens + elapsed * ratePerSecond);
+  bucket.updatedAt = now;
+  if (bucket.tokens < cost) return false;
+  bucket.tokens -= cost;
+  return true;
+}
+```
+
+This is a single-process bucket. A distributed deployment needs atomic shared state or a gateway with explicit quota semantics.
+
+### Interview deep dive
+
+**Q11. Why can horizontal scaling reduce performance?** Replicas may multiply database connections, cache misses and downstream calls. If a shared dependency is saturated, more callers increase queueing and tail latency. Scale the bottleneck or add admission control.
+
+**Q12. Cache invalidation versus TTL?** TTL bounds staleness without update propagation but allows stale reads until expiry. Explicit invalidation reduces stale time but can be lost or race with concurrent updates. Versioned keys and reconciliation make it more robust.
+
+**Q13. How prevent cache stampedes?** Coalesce concurrent misses, jitter expirations, refresh ahead or serve stale only where allowed. Protect origin with bounded concurrency.
+
+**Q14. Why is per-instance limiting insufficient for a global quota?** With N replicas, each can independently allow the full rate, multiplying actual quota by N. Use shared atomic state, consistent routing or gateway-level quota enforcement.

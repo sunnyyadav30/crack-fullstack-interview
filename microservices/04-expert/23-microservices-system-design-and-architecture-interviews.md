@@ -142,3 +142,74 @@ Practice common systems as workflows and invariants, not memorized diagrams. Inc
 - https://microservices.io/patterns/index.html
 - https://teamtopologies.com/key-concepts-content/team-topologies
 - https://sre.google/sre-book/table-of-contents/
+
+
+## Deep dive: worked system-design exercise — order platform
+
+### 1. Clarify requirements
+
+Functional: browse catalog, view availability, place order, authorize payment, track order and notify customer. Non-functional: protect payment data, prevent duplicate orders/charges, preserve stock correctness, meet latency target and recover asynchronous work.
+
+Ask whether checkout must return after payment authorization or may return a pending order. This changes architecture and consistency.
+
+### 2. Illustrative scale estimate
+
+Assume 100,000 orders/day: average write rate about 1.2/s. At 10× peak, approximately 12/s. Product reads may be two orders of magnitude higher. The point is not precision: Catalog read traffic and Checkout correctness have different profiles. State assumptions and revise if interviewer changes them.
+
+### 3. Domains and authoritative state
+
+Catalog owns product descriptions/pricing publication; Inventory owns stock/reservations; Order owns lifecycle and accepted item/price snapshots; Payment owns authorization/capture/refunds; Fulfillment owns shipment lifecycle; Notification owns delivery attempts.
+
+### 4. Critical checkout flow
+
+```mermaid
+sequenceDiagram
+ participant C as Client
+ participant O as Order
+ participant I as Inventory
+ participant P as Payment
+ participant B as Broker
+ C->>O: PlaceOrder + idempotency key
+ O->>O: Persist PENDING + outbox
+ O->>I: ReserveStock(commandId)
+ I-->>O: Reserved / Rejected
+ O->>P: AuthorizePayment(commandId)
+ P-->>O: Authorized / Declined
+ O->>O: Confirm or compensate
+ O->>B: Publish outcome via outbox
+ O-->>C: Order ID + current state
+```
+
+Order returns `PENDING_CONFIRMATION` for asynchronous workflow. Inventory enforces stock invariant in its local transaction. Payment uses provider idempotency key. Saga stores transitions and handles timeout ambiguity by querying participant before compensation.
+
+### 5. Read path and consistency
+
+Catalog/search reads use cache/search projection. Order history may use customer-facing read model updated by events. Checkout stock validation must call Inventory/reservation operation; stale search results cannot guarantee stock.
+
+### 6. Failure analysis
+
+- Duplicate PlaceOrder: idempotency key returns existing order.
+- Inventory timeout: query outcome or retry same command ID.
+- Payment decline: release stock.
+- Payment response lost after authorization: query provider/idempotency before retry or refund.
+- Broker outage: outbox retains publication intent.
+- Notification failure: retry asynchronously; do not fail confirmed checkout.
+- Region outage: follow business RTO/RPO and single-writer failover policy.
+
+### 7. Security and operations
+
+Authenticate user; use workload credentials between services; authorize at owners; validate tenant/scope; rotate secrets; propagate trace context. Monitor checkout SLO, payment/stock outcomes, saga age, outbox/queue lag, retries, DLQ and DB saturation.
+
+### Interview presentation structure
+
+Requirements/assumptions → scale → domain ownership → API/event contracts → state/data model → normal sequence → failure sequence → security/observability → trade-offs. State what is intentionally omitted. A small defended design is stronger than a large unexplained diagram.
+
+### Interview deep dive
+
+**Q11. Why should Inventory own reservation correctness?** Inventory serializes competing stock claims against authoritative state. Catalog/search projection may be stale and cannot commit reservation.
+
+**Q12. Why return pending order?** It honestly exposes asynchronous state instead of implying all participants completed. Provide status resource/event semantics and allowed state transitions.
+
+**Q13. Critical payment timeout case?** Provider may have authorized despite lost response. Reuse idempotency key/query operation outcome before another capture or compensation.
+
+**Q14. What makes design credible?** Explicit assumptions, one owner per invariant, duplicate/failure semantics, capacity estimates, operational telemetry and fair comparison with simpler options.

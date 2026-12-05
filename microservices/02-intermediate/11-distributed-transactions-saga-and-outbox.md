@@ -159,3 +159,64 @@ Use Saga for long-running workflows with meaningful compensations. Use orchestra
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: Saga state machine and outbox relay
+
+### Checkout state machine
+
+```mermaid
+stateDiagram-v2
+ [*] --> STARTED
+ STARTED --> INVENTORY_RESERVED: reservation success
+ STARTED --> REJECTED: stock unavailable
+ INVENTORY_RESERVED --> PAYMENT_AUTHORIZED: authorization success
+ INVENTORY_RESERVED --> RELEASING_STOCK: payment rejected
+ PAYMENT_AUTHORIZED --> CONFIRMED: order commit
+ RELEASING_STOCK --> REJECTED: release success
+ RELEASING_STOCK --> MANUAL_REVIEW: release failed
+ PAYMENT_AUTHORIZED --> REFUND_PENDING: final confirmation failed
+ REFUND_PENDING --> COMPENSATED: refund success
+```
+
+Persist current saga state, participant command IDs, outcomes, attempts, deadline, correlation ID and next action. After coordinator crash, another worker resumes from durable state rather than guessing if Inventory or Payment completed.
+
+### Orchestration versus choreography
+
+**Orchestration:** coordinator sends commands and tracks workflow. It provides visibility and centralized compensation policy, but must be durable and highly available.
+
+**Choreography:** services react to events. It avoids central process control, but event chains become harder to trace/change as participants grow.
+
+For long critical workflows, orchestration is often easier to audit. For simple independent reactions, choreography may be simpler.
+
+### Compensation is a business action
+
+If reservation succeeds but authorization fails, release stock. If capture already happened, compensation may be a refund, which can fail or take time. A delivered shipment cannot be "un-delivered"; a return is a new workflow. Compensations need retries, idempotency and manual states.
+
+### Transactional outbox
+
+The dual-write problem: commit order state then publish event. Crash between steps leaves state without event. Publish first and a later rollback announces a fact that never happened.
+
+```sql
+BEGIN;
+UPDATE orders SET status = 'CONFIRMED' WHERE id = 'ord-91';
+INSERT INTO outbox(event_id, aggregate_id, event_type, payload, created_at)
+VALUES ('evt-22', 'ord-91', 'OrderConfirmed', '{"orderId":"ord-91"}', now());
+COMMIT;
+```
+
+A relay publishes unsent rows and records progress. If it crashes after publish but before marking sent, duplicate publication is possible. Consumers use inbox/event ID and commit deduplication with business effects. Outbox provides reliable at-least-once publication, not exactly-once business effects.
+
+### Operations
+
+Monitor oldest unpublished row age, relay throughput, publish failures, saga duration, stuck states, compensation attempts and manual intervention.
+
+### Chapter-specific interview deep dive
+
+**Q11. Why is Saga not a distributed ACID transaction?** Participants commit locally; observers may see intermediate states; compensation is a new business action, not global rollback. It provides workflow progress/recovery, not global isolation.
+
+**Q12. Participant times out but completed?** Do not immediately compensate. Query participant state or retry with same idempotency/command ID. Persist outcomes so restarts do not guess.
+
+**Q13. Can outbox publish duplicates?** Yes, relay may publish then crash before marking sent. Consumer inbox makes duplicate delivery harmless by recording identity atomically with the business update.
+
+**Q14. When use two-phase commit?** When every participant supports a common protocol, global atomicity is essential and blocking/availability cost acceptable. This is uncommon across heterogeneous services and external APIs.

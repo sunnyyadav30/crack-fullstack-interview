@@ -128,3 +128,56 @@ Other warning signs include boundaries drawn around database tables, sharing int
 - https://martinfowler.com/articles/microservices.html
 - https://domainlanguage.com/ddd/reference/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: use DDD to discover boundaries
+
+DDD is useful because software models encode assumptions about the business. If teams use the same word with different meanings, a shared model can hide conflicts.
+
+- **Domain:** overall problem space, such as online retail.
+- **Subdomain:** coherent capability area, such as pricing, fulfillment or identity.
+- **Ubiquitous language:** terms used consistently by experts and developers within a model.
+- **Bounded context:** boundary inside which a model and language are valid.
+- **Context map:** relationships and integration patterns between contexts.
+
+A bounded context is not an instruction to create one deployment per context. It can be a module, several services or a service plus workers.
+
+### Example: "Customer" has different meanings
+
+Identity cares about credentials and authentication factors; CRM cares about communication consent and support history; Orders cares about buyer identity and shipping details attached to a placed order. Editing a CRM profile should not silently rewrite an already placed order's address snapshot.
+
+### Decompose from workflows, not database nouns
+
+1. List commands: PlaceOrder, ReserveStock, CapturePayment.
+2. Identify facts: OrderPlaced, StockReserved, PaymentCaptured.
+3. Identify policies reacting to facts.
+4. Find invariants that must be consistent in one transaction.
+5. Group rules/data that change together.
+6. Identify external systems and translation needs.
+7. Validate boundaries against real changes and team ownership.
+
+```mermaid
+flowchart LR
+ C[Place Order command] --> O[Order aggregate]
+ O --> E[OrderPlaced event]
+ E --> P[Reserve Inventory policy]
+ P --> I[Inventory aggregate]
+ I --> R[StockReserved event]
+ R --> F[Start Fulfillment policy]
+```
+
+This is a domain exploration tool; it does not mean every event must use a broker.
+
+### Context relationships
+
+A customer/supplier relationship lets consumer requirements influence an upstream contract. A conformist accepts an upstream model. An anti-corruption layer translates external concepts so legacy/vendor vocabulary does not spread into the local domain.
+
+### Interview deep dive
+
+**Q7. Is a bounded context a microservice?** No. It defines model/language validity; a microservice defines an independently deployable runtime. They may align, but one-to-one mapping can over-split the system.
+
+**Q8. Entity versus value object?** An entity has identity through changes (Order 932). A value object is defined by attributes and is commonly immutable (Money(1200, INR), an Address snapshot). Equality is by identity for entities and by value for value objects.
+
+**Q9. Why use an anti-corruption layer?** It translates an upstream/legacy model at a boundary so foreign concepts do not spread through the local domain.
+
+**Q10. How do you detect over-decomposition?** A feature crosses many services, requires multiple synchronous calls, shares invariants across boundaries and needs coordinated releases. Recombine capabilities or introduce a more cohesive workflow boundary.

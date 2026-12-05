@@ -159,3 +159,94 @@ Use REST for broadly interoperable resource APIs; gRPC for typed service-to-serv
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: choose and operate a synchronous API
+
+| Dimension | REST | gRPC | GraphQL |
+|---|---|---|---|
+| Model | Resources and representations | Typed remote procedures | Client-selected graph query |
+| Schema | OpenAPI/JSON Schema | Protocol Buffers | GraphQL SDL |
+| Transport | Usually HTTP/1.1 or HTTP/2 | HTTP/2 | Usually HTTP |
+| Payload | Commonly JSON | Protobuf binary by default | Commonly JSON |
+| Browser use | Native | Often gRPC-Web/gateway | Native HTTP client |
+| Streaming | Separate mechanisms | Unary and streaming RPCs | Subscription mechanisms vary |
+| Strength | Interoperability and HTTP semantics | Generated clients and typed streaming | Client-specific data shape |
+| Risk | Loose conventions drift | Tooling/proxy and schema constraints | Resolver N+1 and query complexity |
+
+These styles can coexist: a public REST API may front internal gRPC services; a BFF may expose GraphQL while calling REST/gRPC behind the scenes. Select based on clients, compatibility, observability and team operations.
+
+### REST semantics
+
+Resource URLs identify things; HTTP methods describe interaction. GET should be safe and idempotent. PUT is generally idempotent when replacing a known representation. POST is commonly used for creation/commands and is not inherently idempotent. PATCH idempotency depends on the mutation.
+
+Status codes are part of the API contract: 200 success, 201 created, 202 accepted asynchronous work, 204 success without body, 400 malformed input, 401 authentication missing/invalid, 403 forbidden, 404 absent resource, 409 state conflict, 429 throttling and 5xx server/dependency failures. Do not return 200 for every domain failure.
+
+### Example REST contract
+
+```http
+POST /v1/orders
+Idempotency-Key: checkout-9931
+Content-Type: application/json
+
+{
+  "items": [{ "sku": "SKU-7", "quantity": 2 }],
+  "shippingAddressId": "addr-4"
+}
+```
+
+```http
+HTTP/1.1 202 Accepted
+Location: /v1/orders/ord-91
+
+{
+  "id": "ord-91",
+  "status": "PENDING_CONFIRMATION"
+}
+```
+
+Scope the idempotency key to authenticated principal and operation; store request hash and result; reject reuse with a different payload.
+
+### gRPC and Protocol Buffers
+
+A .proto defines service methods and messages. Code generation creates typed client/server stubs. The client sends an RPC with metadata and a deadline; server code maps it to domain behavior and returns a protobuf response or canonical gRPC status.
+
+```protobuf
+syntax = "proto3";
+package inventory.v1;
+
+service Inventory {
+  rpc GetAvailability(GetAvailabilityRequest)
+      returns (GetAvailabilityResponse);
+}
+message GetAvailabilityRequest {
+  string sku = 1;
+  string warehouse_id = 2;
+}
+message GetAvailabilityResponse {
+  int32 available_quantity = 1;
+  string inventory_version = 2;
+}
+```
+
+Field numbers are wire identifiers. Never reuse deleted numbers; reserve removed numbers/names. Additive fields may be wire-compatible, but semantics and generated-client behavior still need testing.
+
+### GraphQL execution model
+
+GraphQL validates a query against a schema, runs resolvers for selected fields and constructs the response. A query for 50 products plus one stock resolver per product can trigger 51 downstream calls. Use request-scoped batching/data loaders, bulk service APIs, depth/complexity limits and persisted operations. Authorization remains necessary within resolvers or domain services.
+
+### Deadlines, errors and fan-out
+
+For an 800 ms total budget, the gateway may reserve 100 ms for edge work and give Order 700 ms. If Order calls Inventory and Pricing in parallel, they share the remaining budget. Do not let every hop independently wait 800 ms.
+
+A transport failure (timeout/reset) differs from a business response such as "insufficient stock". Define stable error codes and map them consistently to REST status, gRPC status or GraphQL error extensions. Retry only safe operations classified as transient.
+
+### Chapter-specific interview deep dive
+
+**Q11. Does HTTP POST always mean non-idempotent?** A service can implement idempotency with a durable key/result record. Scope key to caller/operation, compare request hash on reuse and commit the record atomically with the side effect.
+
+**Q12. How do protobuf field numbers affect compatibility?** They identify fields on the wire and must never be reassigned to another semantic field. Reserve removed identifiers; test actual generated clients.
+
+**Q13. How do you prevent GraphQL N+1?** Batch/deduplicate resolver reads, prefer bulk APIs, cap depth/complexity and use persisted operations. Batching does not remove authorization, deadlines or capacity controls.
+
+**Q14. How should errors be designed?** Define stable machine-readable codes, safe messages, correlation IDs and retryability. Distinguish validation, authorization, conflict, throttling and transient infrastructure failure.

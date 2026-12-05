@@ -381,3 +381,63 @@ Describe what happens when an order is created and inventory reservation succeed
 - [Microsoft — Microservices Architecture](https://learn.microsoft.com/en-us/dotnet/architecture/microservices/)
 - [Microservices.io — Pattern Language](https://microservices.io/patterns/index.html)
 - [Domain-Driven Design Reference](https://domainlanguage.com/ddd/reference/)
+
+## Deep dive: what changes when an application is distributed?
+
+A service boundary removes implicit in-process guarantees. A local function call usually returns or throws inside one process; a remote call can be lost after the server commits, arrive after the caller times out, be repeated by a retry, or fail in DNS, routing, TLS, proxying or the server. The caller may not know whether a side effect happened. Remote commands therefore need deadlines, stable idempotency keys and outcome lookup or reconciliation.
+
+| Concern | Single deployable application | Independently deployed services |
+|---|---|---|
+| Invocation | In-process method | HTTP/RPC or message |
+| Failure | Exception/process crash | Timeout, connection reset, partial result, duplicate delivery, partition |
+| Consistency | Local ACID transaction can span modules | Local transactions plus workflow/compensation |
+| Deployment | One artifact | Multiple artifacts and compatibility windows |
+| Data | Shared tables possible | Exclusive write ownership and explicit contracts |
+| Diagnosis | Stack trace and local logs | Correlated logs, metrics and traces |
+
+### A request is a dependency graph
+
+Suppose the gateway forwards an order request to Order. Order requires Inventory and Payment. Sequential calls add their latency; parallel calls contribute approximately the slowest branch latency. Every required dependency is another failure opportunity. For independent components, three required dependencies each at 99.9% availability yield approximately 99.7% availability for the chain. This simplified calculation excludes correlated failures and shared infrastructure, but explains why service uptime is not user-journey reliability.
+
+### Define a service boundary with six answers
+
+1. Capability: which business outcome does it own?
+2. Invariants: what must hold for each valid state transition?
+3. Authoritative data: which facts does it exclusively change?
+4. Contract: which commands, queries and events can others use?
+5. Operational ownership: who deploys, monitors, secures and restores it?
+6. Independence reason: what measurable release, scale, security or fault-isolation benefit justifies the runtime?
+
+### Example command and response
+
+```json
+{
+  "customerId": "cust-84",
+  "items": [{ "productId": "sku-17", "quantity": 2 }],
+  "idempotencyKey": "checkout-2026-12-05-001"
+}
+```
+
+The API may return a durable intermediate state:
+
+```json
+{
+  "orderId": "ord-932",
+  "status": "PENDING_CONFIRMATION",
+  "statusUrl": "/orders/ord-932"
+}
+```
+
+The status means Order accepted the command, but reservation/payment may still be in progress. The API defines how clients observe confirmation or rejection.
+
+### Where microservices are a poor fit
+
+A small team with one product and a rapidly changing domain may gain little from distribution. It acquires discovery, network security, deployment automation, tracing, contract tests, broker operations and on-call work. A modular monolith with enforced module boundaries may preserve extraction options with lower operational cost.
+
+### Interview deep dive
+
+**Q7. What is a distributed monolith?** A set of separate processes that still requires coordinated changes/releases. Shared table writes, synchronized upgrades and circular synchronous dependencies are common signs. It pays distributed-system costs without gaining autonomous ownership.
+
+**Q8. What does independent deployability require?** Compatible contracts during version skew, automated verification, safe schema evolution and clear ownership. Use expand-and-contract: make consumers tolerant, introduce producer changes, observe adoption and remove old behavior only later.
+
+**Q9. What should be extracted first?** A capability with stable semantics, a clear data owner, few consumers and a measurable reason to release or scale independently. Move business behavior and write ownership together, not merely a table or controller.

@@ -142,3 +142,59 @@ A projection handler should process events idempotently and checkpoint only afte
 - https://microservices.io/patterns/index.html
 - https://teamtopologies.com/key-concepts-content/team-topologies
 - https://sre.google/sre-book/table-of-contents/
+
+
+## Deep dive: CQRS, event sourcing and projections are distinct
+
+### CQRS without event sourcing
+
+A system can write to a normalized relational model and update a separate search/read model from application events. The write model enforces invariants; the query model is optimized for retrieval. Both may use the same database technology. CQRS helps when read and write workloads/models diverge; it is not automatically faster.
+
+### Event-sourcing command lifecycle
+
+1. Receive command with actor, command ID and expected aggregate version.
+2. Load current state by replaying events or snapshot plus later events.
+3. Execute domain behavior and validate invariants.
+4. Append events using optimistic concurrency (expected version).
+5. Commit event append; publish via an outbox/stream.
+6. Update projections asynchronously.
+
+Expected version prevents two concurrent commands from silently overwriting the same aggregate history. One append wins; the other reloads and re-evaluates against new state.
+
+### Event stream example
+
+```json
+[
+  { "version": 1, "type": "AccountOpened", "data": { "accountId": "A-1" } },
+  { "version": 2, "type": "MoneyDeposited", "data": { "minorUnits": 50000, "currency": "INR" } },
+  { "version": 3, "type": "MoneyWithdrawn", "data": { "minorUnits": 12000, "currency": "INR" } }
+]
+```
+
+Current balance is derived by folding events: 50,000 - 12,000 = 38,000 minor units. Event history preserves how the balance came to be, enabling audit and temporal reconstruction. Event meaning must remain stable for years.
+
+### Projections and materialized views
+
+A projection consumes events and builds a query model. It tracks offsets, processes duplicates idempotently, handles ordering/version and supports rebuild. Build a new generation, validate counts/invariants, catch up and switch readers. Avoid destructive rebuild over live projection unless downtime is acceptable.
+
+### Snapshots and upcasters
+
+Long histories can be expensive to replay. A snapshot stores derived aggregate state at a known stream version; replay continues from later events. Snapshot is an optimization, not source of truth. Upcasters transform historical event representations for current readers without pretending the stored historical event was rewritten.
+
+### Hard constraints
+
+PII erasure is difficult when personal data is embedded in immutable events. Prefer references or segregated/encrypted personal data with lifecycle controls. Retention, legal hold, key destruction and replay permissions need policy. Event sourcing requires tooling for inspection, correction events and operational repair.
+
+### When not to use
+
+For simple CRUD without strong audit, temporal or read/write divergence requirements, ordinary state storage is simpler. Event sourcing adds schema evolution, projections, replay, testing and operations.
+
+### Interview deep dive
+
+**Q11. Is CQRS the same as event sourcing?** No. CQRS separates command/write and query/read models. Event sourcing stores immutable state-change events as source of truth. Either can be used without the other.
+
+**Q12. How prevent concurrent appends?** Use optimistic concurrency with expected aggregate version. If another command appended first, reload and re-evaluate instead of appending stale decisions.
+
+**Q13. Are snapshots authoritative?** No. They are replay optimizations derived from event history and can be regenerated. Validate version and resume from the correct next event.
+
+**Q14. How rebuild projection safely?** Build a new generation from known offset, make handlers idempotent, catch up, validate invariants/counts, switch readers atomically and retain previous generation until verified.

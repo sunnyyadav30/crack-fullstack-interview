@@ -142,3 +142,61 @@ Create a strangler facade with route rules and per-capability metrics. Keep old 
 - https://microservices.io/patterns/index.html
 - https://teamtopologies.com/key-concepts-content/team-topologies
 - https://sre.google/sre-book/table-of-contents/
+
+
+## Deep dive: migration is a controlled transfer of behavior and authority
+
+### Start with discovery
+
+Identify workflows/invariants, all readers/writers, batch jobs, scheduled tasks, reports, partner integrations, operational procedures, compliance needs and baseline performance/failure. The most dangerous dependency may be an undocumented writer, not the visible API.
+
+### Strangler routing
+
+A facade routes a capability to legacy or new implementation. Initially route all traffic to legacy. Move a low-risk read path, compare outputs, canary writes only after authority is clear, then gradually retire old path.
+
+```mermaid
+flowchart TD
+ Client --> Facade[Routing facade]
+ Facade -->|legacy route| Legacy[Legacy application]
+ Facade -->|extracted capability| New[New service]
+ New --> NewDB[(New owner data)]
+ Legacy --> OldDB[(Legacy data)]
+ Legacy -. change capture .-> Sync[CDC / event replication]
+ Sync --> New
+```
+
+During coexistence, define one authoritative writer. Dual writes are not atomic across databases. Shadow traffic must not perform side effects twice.
+
+### Safe data transfer phases
+
+1. Baseline behavior with characterization tests.
+2. Create a seam around one capability.
+3. Backfill historical records.
+4. Capture ongoing changes with events/CDC.
+5. Reconcile counts, fields and invariants.
+6. Shadow-read/compare where safe.
+7. Shift reads and monitor.
+8. Switch write authority under controlled operation.
+9. Retire old writers/readers and routing.
+
+### Rollback is not always "point traffic back"
+
+If new service accepted writes that legacy cannot interpret, routing back may corrupt data or lose updates. Define forward recovery, reverse replication or a no-return point before cutover. Make transforms idempotent and versioned.
+
+### Anti-corruption layer
+
+Legacy field names/state codes encode historical assumptions. An ACL translates them into new domain vocabulary. Copying legacy schema unchanged into a new database does not create a new domain model.
+
+### Success measures
+
+Track percentage on new path, shadow mismatch, reconciliation error, lead time, incident rate, latency, operations cost and remaining legacy consumers. Delete old path only when ownership/telemetry prove it unused.
+
+### Interview deep dive
+
+**Q11. Why is strangler safer than big-bang rewrite?** It limits blast radius and validates one capability at a time against real traffic/data. Coexistence and source-of-truth design are still essential.
+
+**Q12. Why is dual writing dangerous?** Two stores cannot commit atomically without distributed transaction. One write can succeed while other fails. Use one authority plus event/CDC propagation and reconciliation.
+
+**Q13. How use shadow traffic safely?** Duplicate side-effect-free reads, compare responses, avoid duplicate payment/email/order commands, redact data and rate-limit shadow load.
+
+**Q14. When delete legacy path?** When telemetry shows no callers, jobs/data ownership moved, reconciliation is clean and operations/runbooks are owned by new team.

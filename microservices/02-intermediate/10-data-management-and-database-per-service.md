@@ -158,3 +158,44 @@ Start with logical ownership and access controls; physically isolate where secur
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: data ownership patterns and consequences
+
+### One owner, several representations
+
+A service may use several stores without creating several sources of truth. Catalog can use a relational database for product edits, publish changes and feed a search index. The index is optimized for querying but is rebuildable derived state. This is polyglot persistence while Catalog remains the owner.
+
+### Cross-service query strategies
+
+- **API composition:** query each owner at request time. Fresh values, but fan-out and dependency availability are on the read path.
+- **Materialized view:** consume change events and maintain a local query model. Fast/local reads, but freshness depends on consumer lag.
+- **Warehouse/lake:** ingest changes for analytics, not synchronous transaction decisions.
+
+### Make consistency visible
+
+An Order page reading a projection may briefly show "payment pending" after payment completed. This can be acceptable if the product defines bounded freshness and communicates pending status. It is incorrect to claim real-time data while silently serving stale values.
+
+Do not let a stale search index decide whether stock can be reserved. Inventory must enforce that invariant itself.
+
+### Access control
+
+Use a database principal per service. Orders principal gets permissions to Order tables only; Inventory owns stock/reservations. Rotate credentials and run migrations under controlled roles. Naming conventions alone do not enforce ownership.
+
+### Reconciliation and rebuild
+
+Store source event IDs/offsets and projection generation. Rebuild into a new generation, compare counts and business invariants, then switch readers. Reconciliation compares business facts, not necessarily row equality where models intentionally differ.
+
+### CDC limitation
+
+Change data capture reads committed row changes from a database log. It helps migration/projection, but does not automatically provide domain meaning. A row update `status=3` to `status=4` is not a durable public event unless mapped to stable business semantics.
+
+### Chapter-specific interview deep dive
+
+**Q11. Polyglot persistence?** Choose different stores for access patterns, such as relational transactions, search and object storage. Not every service needs a different engine. Each business fact still has an authoritative owner.
+
+**Q12. Cross-service join?** Do not join private tables at runtime. Use API composition for fresh bounded reads; materialized projection for scale/availability; analytics pipeline for reports. Define staleness and reconciliation.
+
+**Q13. Why doesn't CDC solve integration?** CDC exposes storage mutations, not necessarily domain facts. Map low-level changes to intentional contracts or publish domain events through application/outbox.
+
+**Q14. Database-per-service with shared infrastructure?** It means exclusive ownership and controlled access. Services may share a cluster/schema boundary with credentials but cannot update one another's tables.

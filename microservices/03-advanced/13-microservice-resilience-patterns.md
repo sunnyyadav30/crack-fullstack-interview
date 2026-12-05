@@ -145,3 +145,79 @@ In Node.js, pass AbortSignal to supported clients, enforce an overall request de
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: resilience controls are complementary
+
+### Deadline budget versus per-call timeout
+
+A user request has one end-to-end budget. If Checkout has 900 ms, it cannot give Catalog 900 ms and then Inventory another 900 ms. It divides remaining time, including local processing and response serialization. A deadline says when work is no longer useful; a timeout limits one wait. Propagate cancellation where clients and servers support it.
+
+### Retry policy
+
+Retry only likely transient errors: selected connection resets, temporary unavailable responses or throttling with a retry-after policy. Do not retry validation, authorization or business conflicts. Use exponential backoff with random jitter to prevent synchronized retries. Cap attempts and total elapsed time. Every retry must respect the overall deadline and an idempotency strategy.
+
+Retries can amplify outages. If 100 callers each retry five times, a dependency may receive 600 attempts for 100 logical requests. This extra load can prevent recovery. Retry at one intentional layer rather than independently at every hop.
+
+### Circuit breaker state machine
+
+```mermaid
+stateDiagram-v2
+ [*] --> Closed
+ Closed --> Open: failure/slow-call threshold exceeded
+ Open --> HalfOpen: cool-down elapsed
+ HalfOpen --> Closed: probe succeeds
+ HalfOpen --> Open: probe fails
+```
+
+Closed permits calls while measuring outcomes. Open fails fast without contacting the dependency. Half-open allows limited probes. Use rolling windows and classify errors; caller input errors should not open the circuit.
+
+### Bulkheads and load shedding
+
+A bulkhead limits concurrency for a dependency/workload. If Payment has 30 concurrent slots, a slow Payment system must not consume all workers needed for Catalog. A semaphore or separate pool isolates capacity. Load shedding rejects low-priority work before queues and memory are exhausted. An unbounded queue only delays overload.
+
+### Graceful degradation
+
+Recommendations may be omitted when unavailable. Payment authorization cannot be replaced with fabricated success. A fallback must be semantically safe, visibly partial where necessary and instrumented so it is not mistaken for normal success.
+
+### Node.js cancellation sketch
+
+```ts
+async function callInventory(
+  url: string,
+  parentSignal: AbortSignal,
+  timeoutMs: number
+) {
+  const controller = new AbortController();
+  const abortFromParent = () => controller.abort(parentSignal.reason);
+  parentSignal.addEventListener("abort", abortFromParent, { once: true });
+  const timer = setTimeout(
+    () => controller.abort(new Error("inventory deadline exceeded")),
+    timeoutMs
+  );
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error(`inventory status=${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    parentSignal.removeEventListener("abort", abortFromParent);
+  }
+}
+```
+
+Production code should use a shared deadline abstraction, classify retryability and ensure remote servers honor cancellation. Abort is best-effort; it does not prove a remote side effect was cancelled.
+
+### Failure drill
+
+Simulate Inventory latency rising from 30 ms to 2 seconds. Observe request concurrency, pool usage, timeout and retry traffic. Verify Checkout remains within its budget, the circuit opens, optional work degrades and Payment capacity remains isolated. Remove the fault and observe controlled half-open recovery.
+
+### Interview deep dive
+
+**Q11. Why are retries dangerous during outages?** They add load when capacity is already reduced; multiple retrying layers multiply attempts. Bound attempts/time, use backoff+jitter and retry only safe transient operations.
+
+**Q12. Circuit breaker versus timeout?** Timeout limits one wait. Circuit breaker tracks recent health and temporarily avoids calls likely to fail, then probes recovery. They solve different problems.
+
+**Q13. What is a bulkhead?** Resource/concurrency isolation so one dependency cannot consume the entire service capacity. Size it against real downstream limits.
+
+**Q14. When is fallback harmful?** When it changes business meaning, hides loss of a required dependency or returns apparent success. Fallback must be safe, observable and bounded.

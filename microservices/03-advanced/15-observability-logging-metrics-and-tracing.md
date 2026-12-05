@@ -145,3 +145,58 @@ Start with golden signals and SLOs. Standardize semantic conventions and service
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: follow one transaction across services
+
+### Three signals answer different questions
+
+- **Logs:** what happened at a point in time? Use structured timestamp, severity, service, version, traceId, spanId, operation and stable error code.
+- **Metrics:** how often and how badly? Counters, gauges and histograms measure rates, durations, queue lag and saturation.
+- **Traces:** which operations were involved, how long did each take and where did time/failure occur? A trace contains spans with parent/child relationships.
+
+Metrics are efficient for trends/alerts; traces explain a sampled request; logs provide event detail. None replaces the others.
+
+### Trace propagation through messaging
+
+For HTTP, propagate W3C Trace Context headers. For messaging, inject context into message headers and extract it in consumers. A batch consumer may link to multiple producer traces rather than force one parent. Async execution does not automatically inherit HTTP context.
+
+### Structured log example
+
+```json
+{
+  "timestamp": "2026-12-05T10:30:01.225Z",
+  "severity": "ERROR",
+  "service.name": "orders",
+  "service.version": "2.4.1",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "span_id": "00f067aa0ba902b7",
+  "operation": "reserve_inventory",
+  "error.code": "DEPENDENCY_TIMEOUT",
+  "dependency": "inventory"
+}
+```
+
+Never include access tokens, full payment payloads, passwords or unbounded user strings.
+
+### Metric cardinality
+
+Labels such as service, normalized route and status code are bounded. Raw userId/orderId or unnormalized URL can create millions of time series. Put high-cardinality identifiers in logs/traces, not metric labels. Normalize `/orders/{id}`.
+
+### Golden signals plus domain metrics
+
+Track rate, errors, duration and saturation. For event-driven services add consumer lag, oldest-message age, retries and DLQ volume. For checkout add confirmation, stock rejection and payment authorization rates. A low technical error rate can hide business failure if the API returns a valid but incorrect state.
+
+### Sampling and retention
+
+Head sampling is inexpensive but can miss rare slow traces. Tail sampling can retain errors/slow traces but needs collector buffering/capacity. Set retention for investigation needs and cost; restrict access to sensitive telemetry.
+
+### Interview deep dive
+
+**Q11. Correlation ID versus trace ID?** Correlation ID identifies an application/workflow and may span several requests/events; trace ID identifies one distributed trace. One workflow may contain multiple traces due to retries or delayed actions.
+
+**Q12. Why are high-cardinality metric labels dangerous?** Each unique combination can create a time series, increasing memory, storage and query cost. Keep labels bounded.
+
+**Q13. How trace an event consumer?** Propagate trace context in headers, extract it on consume and create processing spans. Span links represent fan-in/batched events.
+
+**Q14. What makes an alert actionable?** It identifies user-visible symptom/SLO burn, has a clear owner/runbook and pages when a human can mitigate. Low-level exceptions may be dashboard signals instead.

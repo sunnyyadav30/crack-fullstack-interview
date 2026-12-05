@@ -128,3 +128,62 @@ Other warning signs include boundaries drawn around database tables, sharing int
 - https://martinfowler.com/articles/microservices.html
 - https://domainlanguage.com/ddd/reference/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: choose communication by business semantics
+
+Synchronous versus asynchronous is not simply HTTP versus broker. HTTP can return `202 Accepted` for work that completes later; a broker can support request/reply. Ask whether the caller must wait and whether both parties must be available simultaneously.
+
+| Style | Producer knows | Temporal coupling | Typical use |
+|---|---|---|---|
+| Request/response | Immediate result/rejection | Both reachable now | Quote, authorization |
+| Command message | Named receiver/action | Receiver can process later | Generate invoice, reserve stock |
+| Pub/sub event | A fact/topic | Consumer may be offline within retention | Order placed, payment captured |
+| Event log | Ordered records in a partition | Consumer tracks offsets/replays | Rebuild projections, audit |
+
+A command is intent (`ReserveStock`); an event is a fact in past tense (`StockReserved`). Naming a command as if already complete confuses intent and outcome.
+
+### Order placement example
+
+1. Checkout calls Pricing synchronously for a quote.
+2. Checkout submits idempotent PlaceOrder to Order.
+3. Order commits order and outbox entry in one transaction.
+4. Relay publishes OrderPlaced.
+5. Inventory consumes and attempts reservation.
+6. Inventory publishes StockReserved or StockReservationRejected.
+7. Order/workflow updates visible status.
+8. Notification consumes independently.
+
+### Delivery and consumer lifecycle
+
+- At-most-once: zero/one delivery; loss possible.
+- At-least-once: retry/redelivery; duplicates possible.
+- Effectively-once business processing: event identity recorded with business effect atomically.
+- Ordering is often partition/key scoped, not global.
+
+```mermaid
+flowchart TD
+ R[Receive message] --> V[Validate schema]
+ V --> D{Event ID already processed?}
+ D -->|Yes| A[Acknowledge duplicate]
+ D -->|No| T[Apply effect and insert inbox ID in one transaction]
+ T -->|Commit| A2[Acknowledge]
+ T -->|Transient failure| Retry[Bounded retry]
+ T -->|Permanent failure| DLQ[Dead-letter and alert]
+```
+
+Acknowledge-before-commit can lose work. Commit-before-ack can cause redelivery after a crash, hence idempotency. A DLQ needs ownership, retention, diagnosis and safe replay.
+
+### Backpressure
+
+If producers publish 900 messages/s and consumers process 500, backlog grows around 400/s. A broker stores pressure; it does not remove it. Use queue limits, consumer concurrency controls, lag alerts, admission policies and scaling based on downstream capacity.
+
+### Interview deep dive
+
+**Q7. Why doesn't a broker guarantee exactly-once business effects?** Broker transactions may cover message visibility/offsets, but a consumer DB write or third-party call is outside that transaction. Inbox ID committed with the business update makes repeated delivery a no-op.
+
+**Q8. When publish an event?** After committing business state. Without outbox, crash after commit can lose event; publish-before-commit can announce rolled-back facts.
+
+**Q9. How preserve ordering?** Define scope, key by aggregate (orderId), maintain sequence/version and detect gaps/stale updates. Do not assume global ordering.
+
+**Q10. When is synchronous better?** When the caller cannot proceed without a current decision such as quote acceptance or authorization. Keep path short, propagate deadline and define dependency outage behavior.

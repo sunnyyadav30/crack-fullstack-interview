@@ -159,3 +159,56 @@ Use one gateway for shared edge policy; introduce BFFs when client needs materia
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: responsibilities at the edge
+
+### Gateway versus BFF
+
+A gateway provides shared edge policy: TLS termination, routing, request-size limits, authentication, coarse quotas, WAF integration, correlation metadata and edge telemetry. A BFF is application code tailored to a client class. It composes domain contracts and maps them to the representation that client needs.
+
+| Responsibility | Gateway | BFF | Domain service |
+|---|---|---|---|
+| TLS/routing | Primary | No | Internal TLS/mTLS |
+| Token verification | Initial verification | Consumes trusted identity | Enforces resource authorization |
+| Rate limits | Global/route/client quota | Optional client policy | Business/resource limits |
+| Aggregation | Avoid domain aggregation | Core responsibility | Owns own response |
+| Business invariants | No | No | Yes |
+| Client-specific DTO | No | Yes | Domain contract |
+| Data ownership | No | No | Yes |
+
+### Step-by-step request path
+
+1. Client submits a request and access token over TLS.
+2. Gateway validates signature, issuer, audience and expiry; rejects malformed/oversized input.
+3. Gateway strips untrusted identity headers and forwards trusted principal context over an authenticated upstream connection.
+4. Route policy selects the BFF.
+5. BFF invokes domain services with one overall deadline and bounded parallelism.
+6. BFF maps authoritative results into a client DTO; it does not invent success when a required dependency fails.
+7. Gateway records edge status/latency and returns the response.
+
+Gateway authentication is not a substitute for service authorization. The resource owner decides whether a principal can read a particular order or modify a payment.
+
+### Aggregation and partial responses
+
+A mobile home screen may need profile, recent orders and recommendations. Profile and orders may be required; recommendations may be optional. The BFF should encode the product decision: a required Orders failure yields an error/degraded response, while an optional Recommendation timeout can yield an empty list with a partial-data indicator.
+
+Parallel calls reduce sequential latency but share a deadline and concurrency budget. Cache only with keys containing security dimensions such as tenant, user, locale and resource version.
+
+### Security boundary example
+
+The gateway strips client-supplied `X-User-Id` before deriving identity from a validated token. If it forwards user context, upstream receives it through an authenticated channel and verifies provenance. A public header is not trusted simply because its name looks familiar.
+
+### Failure and availability
+
+The gateway is a high-blast-radius component. Run redundant instances across failure domains, validate/stage configuration, set upstream timeouts and prevent one unhealthy BFF from consuming all connection capacity. Distinguish process liveness from readiness to route traffic.
+
+### Chapter-specific interview deep dive
+
+**Q11. Should downstream services trust the gateway to authorize every operation?** No. The gateway authenticates the external caller and applies coarse policy; the resource owner enforces domain authorization because it knows the resource and its invariants.
+
+**Q12. When is a BFF worth creating?** When client classes have materially different needs (mobile bandwidth, web composition, partner stability) and orchestration can evolve independently. Avoid one BFF per page.
+
+**Q13. How should a BFF handle dependency failure?** Mark data required or optional. Fail/degrade on required Orders failure; omit optional recommendations with a partial-data marker. Share one deadline and avoid unbounded retries.
+
+**Q14. What prevents a gateway bottleneck?** Stateless replicas, connection pooling, bounded buffering, route limits, staged configuration, low-cost telemetry and redundancy. Keep domain orchestration outside the gateway.

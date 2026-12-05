@@ -159,3 +159,53 @@ Choose queue for competing workers, pub/sub for independent subscribers, and ret
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: broker, queue, topic and log semantics
+
+A queue commonly distributes each message to one competing worker in a group. Pub/sub gives independent subscriptions their own copy/position. A retained partitioned log stores ordered records and lets groups track offsets/replay. A dead-letter queue/topic holds messages that exhausted normal processing; it needs diagnosis and replay ownership.
+
+### Event envelope
+
+```json
+{
+  "id": "evt-1044",
+  "source": "orders",
+  "type": "com.example.order.placed.v1",
+  "time": "2026-12-05T09:31:00Z",
+  "correlationId": "checkout-9931",
+  "data": {
+    "orderId": "ord-91",
+    "currency": "INR",
+    "totalMinorUnits": 259900
+  }
+}
+```
+
+An event should carry identity, type, source, occurrence time, schema and correlation/causation data where useful. Payload contains business facts, not a whole database row. Use integer minor units or explicit decimal representation with currency for money.
+
+### Partitioning and ordering
+
+Ordering is generally within a partition/key. Keying by `orderId` preserves order-specific transitions when assigned consistently, but not global ordering. A hot aggregate can create a hot partition. Consumers should use aggregate versions when stale updates could corrupt a projection.
+
+### Consumer reliability
+
+A robust transaction is: check inbox/event ID, apply domain update and record the ID in one database transaction, commit, then acknowledge. Crash after commit but before acknowledgement causes redelivery; inbox makes it a harmless duplicate. Acknowledge first and crash before commit can lose processing.
+
+### Backpressure
+
+If producers publish 900 messages/s and consumers process 500, backlog grows about 400/s. At 2 KB per message, that is ~800 KB/s payload growth before broker overhead/replication. Scaling consumers helps only if downstream stores can handle concurrency.
+
+### Replay is a production operation
+
+Replaying old commands can repeat external side effects. Rebuilding a disposable projection from a known offset is safer. Side-effecting consumers need deduplication, controlled replay rate and explicit procedure. Retention must cover outage and recovery windows.
+
+### Chapter-specific interview deep dive
+
+**Q11. Queue versus pub/sub?** Competing workers divide work within a group; independent pub/sub subscriptions receive the stream separately. Use queues for worker pools and pub/sub when several capabilities react.
+
+**Q12. Poison messages?** Separate permanent schema failures from transient dependency failures. Retry transient errors with bounded backoff; then dead-letter with metadata/alert. Fix cause and replay carefully with idempotency.
+
+**Q13. Ordering on a partitioned broker?** Generally within a partition, not globally. Key by aggregate and use versions to detect stale updates/gaps.
+
+**Q14. Why can more consumer concurrency hurt?** It raises DB connections, lock contention, downstream RPCs and memory. If the database is bottlenecked, throughput may fall while timeouts increase.

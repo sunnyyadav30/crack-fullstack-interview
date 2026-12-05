@@ -145,3 +145,53 @@ Set objectives from business needs, allocate error budgets, run game days, test 
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: turn reliability targets into engineering controls
+
+### SLI, SLO and error budget
+
+An **SLI** measures user-visible behavior, such as successful valid checkouts divided by eligible checkout attempts. An **SLO** sets a target over a window, such as 99.9% successful attempts over 30 days. The **error budget** is the allowed failure fraction: 0.1% at 99.9%.
+
+Define exclusions carefully. Do not exclude real dependency failures as "invalid requests". A latency SLI may count requests completed under a threshold rather than average latency, because averages hide slow tails.
+
+### Error-budget burn rate
+
+Burn rate compares current failure rate with the rate that would consume the budget over its window. Fast-burn alerts identify incidents that threaten the objective before the full monthly budget is exhausted. Multi-window alerts distinguish severe short outages from persistent regressions. An exhausted budget can justify pausing risky feature releases and prioritizing reliability work.
+
+### RTO and RPO
+
+- **RTO:** target maximum duration to restore service after disruption.
+- **RPO:** target maximum data loss measured in time.
+
+A 2-hour RTO and 15-minute RPO mean the recovery plan must restore capability within two hours and recover data no older than 15 minutes. Backup/replication design and restore tests must support those targets.
+
+### Recovery design
+
+1. Backup schedule, encryption, immutability and retention.
+2. Replication topology and authoritative write region.
+3. Infrastructure/configuration/secrets recovery.
+4. Traffic/DNS failover and operator authority.
+5. Data validation and reconciliation.
+6. Application dependency ordering and degraded mode.
+7. Failback procedure and split-brain prevention.
+
+Replication may copy accidental deletion or corruption. Backups should be isolated from ordinary production credentials and restore-tested.
+
+### Incident management lifecycle
+
+Detect → declare severity → assign commander/communications/operations roles → mitigate customer impact → restore → validate correctness and reconcile delayed work → communicate resolution → conduct blameless review → track corrective actions. Stabilization and clear ownership matter more than perfect root-cause certainty during an incident.
+
+### Example service objective
+
+For checkout, define eligible requests, success criteria, latency threshold, window and source. Count success only when the business outcome is confirmed, not simply when HTTP 200 is returned. This prevents a service from meeting availability objectives while orders never reserve stock.
+
+### Interview deep dive
+
+**Q11. Why should SLOs be user-journey based?** A flow can fail while every service health endpoint is green. End-to-end objectives include routing, dependencies and business completion.
+
+**Q12. RTO versus RPO?** RTO limits restoration time; RPO limits data loss. Failover/automation supports RTO; backup frequency, replication and log recovery support RPO.
+
+**Q13. Why aren't replicated databases enough for DR?** Replication can copy corruption/deletion and share regional blast radius. You need isolated backups, restore tests, config/secret recovery and failover/failback procedures.
+
+**Q14. What makes a blameless postmortem useful?** It reconstructs conditions and contributing factors, assigns improvements with owners/dates and verifies outcomes. It avoids individual blame that hides systemic causes.

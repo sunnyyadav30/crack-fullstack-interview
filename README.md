@@ -27,7 +27,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
 | 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
 
-> **Repository status:** Eleven subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, PostgreSQL & SQL, and Microservices. Microservices now includes its full 24-chapter curriculum and chapter content. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. The remaining five topics are part of the learning roadmap.
+> **Repository status:** Ten subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, and PostgreSQL & SQL. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. The remaining six topics are part of the learning roadmap.
 
 ### Learning Levels
 

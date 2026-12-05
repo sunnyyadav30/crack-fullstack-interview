@@ -142,3 +142,55 @@ Define tenant isolation tiers, threat models, data residency/retention policies,
 - https://microservices.io/patterns/index.html
 - https://teamtopologies.com/key-concepts-content/team-topologies
 - https://sre.google/sre-book/table-of-contents/
+
+
+## Deep dive: tenant isolation across every layer
+
+### Tenancy models
+
+| Model | Isolation | Cost/operations | Typical fit |
+|---|---|---|---|
+| Shared database/schema with tenant key | Logical; correctness depends on filtering | Lowest unit cost, shared blast radius | Many standard tenants |
+| Schema per tenant | Stronger schema boundary | Migration/connection complexity | Moderate tenant count |
+| Database per tenant | Strong data isolation | Higher provision/backup/upgrade cost | Regulated or large tenants |
+| Dedicated stack/cluster | Strongest infrastructure isolation | Highest cost/operations | Strict compliance or very large workloads |
+| Hybrid tiers | Varies by tenant class | Requires lifecycle automation | SaaS with diverse requirements |
+
+No model is universally safest/cheapest. Threat model, customer commitments, residency, recovery and operational skill determine the tier.
+
+### Tenant context must be trustworthy
+
+Tenant identity should derive from authenticated principal and verified membership, not blindly from request header. Propagate tenant context through RPC metadata, message envelopes, jobs and DB transactions. Every query/object lookup must scope by tenant. Missing tenant filters are data-isolation vulnerabilities.
+
+### Common leak paths
+
+- Cache key omits tenant ID.
+- Background job stores user ID but not tenant ID.
+- Consumer updates by global ID without verifying tenant.
+- Search index query omits tenant filter.
+- Object-storage path is guessable or authorization is missing.
+- Telemetry exposes one tenant's identifiers to unauthorized operators.
+
+Test cross-tenant access as a first-class security suite, including attempts by tenant A to read/update tenant B's records.
+
+### Noisy neighbor and quota policy
+
+Shared infrastructure requires per-tenant budgets: rate, concurrent jobs, storage, DB connections, export volume and message throughput. Fair scheduling/priority tiers prevent one tenant exhausting shared capacity. Separate hard safety limits from billing plan quotas.
+
+### Platform engineering and governance
+
+A platform provides paved roads: templates, CI/security checks, telemetry, workload identity/secrets, deployment primitives and self-service infrastructure. Governance automates stable rules (ownership, dependency policy, encryption, API compatibility, cost attribution) and leaves domain decisions to teams. Manual central approval for every change creates a bottleneck.
+
+### Tenant lifecycle
+
+Provision → assign isolation tier/region → create keys/resources → initialize policies → activate → monitor/meter → suspend/restore → export/delete under retention policy. Offboarding covers projections, caches, backups, indices and consumers—not just primary database.
+
+### Interview deep dive
+
+**Q11. Is tenant ID from a request header trustworthy?** No. Resolve it against authenticated identity and membership, propagate trusted context and enforce it at every data access.
+
+**Q12. How prevent noisy neighbors?** Per-tenant quotas, concurrency limits, fair scheduling, workload isolation and metering. Autoscaling alone may allow one tenant to consume shared downstream capacity.
+
+**Q13. Shared schema or per-tenant DB?** Shared schema is economical but needs rigorous scoping; dedicated DB increases isolation but adds migration, backup and cost operations. Hybrid tiers are common.
+
+**Q14. What should platform engineering own?** Paved roads for build/deploy, identity/secrets, observability, provisioning and policy automation. Product teams keep domain logic, data ownership and service SLOs.

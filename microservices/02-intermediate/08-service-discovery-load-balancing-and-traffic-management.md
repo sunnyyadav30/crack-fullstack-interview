@@ -159,3 +159,65 @@ Use server-side discovery when platform infrastructure already provides it; clie
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: lifecycle of a service endpoint
+
+A logical service name remains stable while instances change. A registry/control plane tracks endpoint membership; clients or proxies resolve the name and select an eligible instance.
+
+### Discovery models
+
+**Client-side discovery:** client queries a registry, receives endpoints, selects one and calls it. Client owns caching, balancing and stale-endpoint handling.
+
+**Server-side discovery:** client calls a stable load balancer/proxy; that component resolves instances and chooses a backend. Policy is centralized, but another component/hop must be operated.
+
+DNS discovery is simple, but caching and TTLs mean changes are not instant. Registry leases expire endpoints when renewals stop; a slow/partitioned instance may be falsely expired, so consumers must tolerate stale lists.
+
+### Health is not one boolean
+
+- **Startup:** has initialization completed?
+- **Liveness:** should runtime restart the process?
+- **Readiness:** should this instance receive new traffic?
+- **Dependency health:** can one feature operate given its dependencies?
+
+A process can be live but not ready while warming caches. Making liveness depend on every remote service can restart all instances during a shared dependency outage.
+
+### Load-balancing policies
+
+- Round robin is simple but ignores request cost and in-flight work.
+- Least-request/least-connections can handle variable durations better when observations are accurate.
+- Weighted routing supports canaries and capacity differences.
+- Locality-aware routing reduces latency/cross-zone cost but needs fallback.
+- Consistent hashing improves affinity but can create hot keys.
+
+Long-lived gRPC streams, sticky sessions and connection pools skew traffic even if initial connections were balanced. Monitor per-instance requests and in-flight work.
+
+### Canary rollout
+
+Send a small share of traffic to v2, compare error, latency and domain metrics, then expand while SLOs remain healthy. A 5% canary can still be overloaded by a large burst; percentage is not a capacity plan.
+
+### Example logical name
+
+```text
+http://inventory.default.svc.cluster.local
+```
+
+This identifies a logical service/namespace, not a pod. Platform routes to ready endpoints. Application still needs deadlines and connection-reset handling because endpoint membership is dynamic.
+
+### Troubleshooting
+
+- Empty endpoints: inspect registration labels, namespace, readiness and port.
+- Terminating pods receive work: inspect readiness removal and drain timing.
+- Uneven traffic: inspect connection reuse, stream lifetime, weights and locality.
+- Flapping: inspect resource pressure and probe thresholds.
+- Stale targets: inspect resolver/DNS TTLs.
+
+### Chapter-specific interview deep dive
+
+**Q11. Liveness versus readiness?** Liveness indicates restart; readiness indicates whether to receive work. A process can be alive while warming or draining. Remote dependencies in liveness can cause restart storms.
+
+**Q12. Why can round robin be uneven?** It may balance new connections, not work. Keep-alive/gRPC streams pin requests; durations and costs vary. Monitor in-flight requests and resource use.
+
+**Q13. What is a registry lease?** Instance renews registration with expiry. A missed renewal leads to removal, but network partitions/pauses can cause false expiry; clients need rediscovery and stale-list handling.
+
+**Q14. When is a service mesh justified?** When many services need consistent workload identity, mTLS, traffic policy and telemetry and a platform team can operate the data/control planes. It adds proxies, resource cost and debugging complexity.

@@ -159,3 +159,59 @@ Maintain an owner, changelog, examples, compatibility policy, deprecation window
 - https://martinfowler.com/articles/microservices.html
 - https://microservices.io/patterns/index.html
 - https://opentelemetry.io/docs/
+
+
+## Deep dive: compatibility is semantic, not just structural
+
+- **Backward compatibility:** a new consumer can read older producer data.
+- **Forward compatibility:** an older consumer safely processes newer producer data.
+- **Full compatibility:** both directions hold under declared rules.
+- **Semantic compatibility:** meaning, units, ordering and business interpretation remain compatible even when syntax parses.
+
+An additive optional field is commonly safe only when old consumers ignore unknown fields and new consumers define a default. Renames/removals, number-to-string changes, unit changes or enum narrowing can break consumers.
+
+### Example evolution
+
+```json
+{
+  "eventId": "evt-1",
+  "type": "OrderPlaced",
+  "data": {
+    "orderId": "ord-91",
+    "totalMinorUnits": 259900,
+    "currency": "INR"
+  }
+}
+```
+
+Adding optional `salesChannel` can be safe with a default. Reinterpreting `totalMinorUnits` as major currency units is dangerous: payload parses, but consumers calculate incorrect totals.
+
+### Expand-and-contract rollout
+
+1. Inventory consumers and owners.
+2. Define compatibility policy and examples.
+3. Expand consumers to accept old/new representations.
+4. Deploy producer changes while retaining old semantics.
+5. Observe consumer versions and field usage.
+6. Migrate consumers.
+7. Remove old fields only after evidence and deprecation window.
+
+Consumer-driven contracts validate assumptions consumers rely on. Provider tests verify producer satisfies them. A schema registry catches structural incompatibility but cannot prove that `amount` still means the same unit.
+
+### Envelope versus domain data
+
+Event ID, source, type, time, schema URI and trace context belong in envelope. Payload expresses business fact. Do not publish passwords, tokens or entire database records.
+
+### Historical events and replay
+
+Historical events may outlive several application versions. Consumers may need upcasters or projection rebuild. For breaking semantics, publish a new event type/version and migrate consumers rather than mutating the old meaning.
+
+### Chapter-specific interview deep dive
+
+**Q11. Does adding a field always preserve compatibility?** No. Old readers must tolerate unknown fields and new readers need a default. Some serializers reject unknown fields; test real clients.
+
+**Q12. Why is changing a unit breaking without schema change?** A numeric field can retain type but change from minor to major units or milliseconds to seconds. Consumers parse but interpret incorrectly. Units belong in contract docs/tests.
+
+**Q13. When should an event be versioned?** When change cannot preserve old meaning and remain compatible. Additive optional fields often do not need new event type; semantic changes/removals usually do.
+
+**Q14. What does consumer-driven contract testing prove?** It verifies provider behavior/schema against actual consumer expectations. It complements schema/integration tests but doesn't prove the whole business workflow.

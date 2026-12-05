@@ -145,3 +145,60 @@ Use a service identity platform or mesh where it reduces operational burden, but
 - https://sre.google/sre-book/table-of-contents/
 - https://opentelemetry.io/docs/
 - https://microservices.io/patterns/index.html
+
+
+## Deep dive: identity propagation across service boundaries
+
+### User identity is not workload identity
+
+A user access token represents a user or delegated authority. A workload credential identifies the calling service. Orders calling Payment may need both: Payment must authenticate Orders and, where applicable, know that an operation is performed for a particular customer. Do not forward broad end-user tokens to every dependency without defining audience and scope.
+
+### JWT validation
+
+Validate cryptographic signature against trusted keys and allowed algorithms; issuer (`iss`); audience (`aud`); expiry (`exp`); not-before (`nbf`); required scopes/roles; tenant and user claims; and key rotation behavior. A decoded JWT is not validated merely because its base64 payload is readable. Never accept `alg=none` or choose verification algorithm based only on attacker-controlled metadata.
+
+### mTLS and service identity
+
+Mutual TLS authenticates both peers and protects transport. Certificate issuance, rotation, revocation, trust roots and identity mapping are operational requirements. mTLS does not decide whether Orders may refund a payment; application authorization remains necessary.
+
+### Authorization belongs near the resource
+
+Check principal, action, resource, tenant and relevant state at the resource owner. A gateway route permission is too coarse to prove access to a specific order. Avoid confused-deputy behavior in which a privileged service uses its own authority without validating caller intent.
+
+### Secure identity flow
+
+```mermaid
+sequenceDiagram
+ participant U as User
+ participant G as Gateway
+ participant O as Orders
+ participant P as Payments
+ U->>G: Request + access token
+ G->>G: Validate issuer/signature/audience/expiry
+ G->>O: Principal over authenticated workload channel
+ O->>O: Authorize user for this order
+ O->>P: Workload identity + narrow delegation
+ P->>P: Authorize Orders for this payment action
+ P-->>O: Result
+ O-->>U: Domain response
+```
+
+Forwarding can use token exchange, signed internal assertion or platform identity context. Requirements are provenance, audience restriction, short lifetime, integrity and least privilege.
+
+### Secrets and sensitive telemetry
+
+Store credentials in a secret manager/workload identity system and rotate them. Never put tokens in URLs, logs, traces, error messages or broker payloads. Redact payment data and PII. Bind tenant context to authenticated claims rather than trusting a raw header.
+
+### Threat scenarios
+
+A client forges `X-User-Id`; a valid token has the wrong audience; Orders holds broad Payment credentials; tenant ID is omitted from a cache key; a long-lived secret leaks from an image; or only gateway checks authorization so an internal caller bypasses resource policy.
+
+### Interview deep dive
+
+**Q11. Is a valid JWT valid for every service?** No. Each service validates issuer, audience, time claims, signature, scopes and resource authorization. A token minted for Gateway may not be intended for Payment.
+
+**Q12. What does mTLS provide and not provide?** It authenticates workload endpoints and encrypts transport. It does not establish user permission to access a domain resource.
+
+**Q13. Why not forward the user's bearer token everywhere?** It expands exposure, can create audience mismatch and gives downstream services authority they do not need. Use narrow delegation/token exchange or protected identity context.
+
+**Q14. How do you isolate tenants?** Bind tenant to authenticated identity and membership, authorize every resource, include tenant in storage/cache/message scopes, enforce quotas and test cross-tenant access.
