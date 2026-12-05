@@ -4,7 +4,7 @@
 
 Understand JavaScript functions as first-class objects, compare function forms, reason about arguments and return values, and use callbacks and higher-order functions to write composable code.
 
-## 1. Beginner: Function Basics
+## 1. Function Basics
 
 ### 1.1 What is a function?
 
@@ -64,7 +64,7 @@ console.log(logMessage()); // undefined
 
 An explicit `return` exits the current function.
 
-## 2. Intermediate: Parameters and Function Values
+## 2. Parameters and Function Values
 
 ### 2.1 Default parameters
 
@@ -145,7 +145,7 @@ processUser({ name: " Asha " }, user => user.name.toUpperCase());
 
 Callbacks are common in array methods, event handling, and asynchronous APIs.
 
-## 3. Advanced: Functional Programming Concepts
+## 3. Functional Programming Concepts
 
 ### 3.1 Pure functions
 
@@ -219,7 +219,7 @@ Currying changes function shape; partial application specializes an existing ope
 
 A pure expression can be replaced by its result without changing program behavior, assuming the relevant inputs remain the same. Immutable data practices reduce accidental side effects and make reasoning easier.
 
-## 4. Expert: Function Design and API Boundaries
+## 4. Function Design and API Boundaries
 
 ### 4.1 Design clear function contracts
 
