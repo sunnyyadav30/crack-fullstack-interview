@@ -4,7 +4,7 @@
 
 Understand how JavaScript determines `this`, distinguish call-site binding from lexical binding, and use call, apply, and bind without confusing receiver behavior.
 
-## 1. Beginner: What Is this?
+## 1. What Is this?
 
 In a regular function, `this` is generally determined by how the function is called, not where it was defined.
 
@@ -21,7 +21,7 @@ user.greet(); // "Hello, Asha"
 
 Here the call expression uses user as the receiver, so this refers to user.
 
-## 2. Intermediate: The Main Binding Rules
+## 2. The Main Binding Rules
 
 A useful mental model for ordinary functions:
 
@@ -94,7 +94,7 @@ function User(name) {
 const user = new User("Asha");
 ```
 
-## 3. Advanced: Arrow Functions and Lexical this
+## 3. Arrow Functions and Lexical this
 
 Arrow functions do not establish their own this. They capture this from the surrounding lexical context.
 
@@ -145,7 +145,7 @@ const onLog = service.log.bind(service);
 onLog("ready");
 ```
 
-## 4. Expert: Reliable Receiver Design
+## 4. Reliable Receiver Design
 
 ### 4.1 Do not rely on accidental call-site behavior
 
