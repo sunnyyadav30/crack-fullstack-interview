@@ -7,7 +7,7 @@
 - Make architecture, performance, and migration decisions.
 - Prepare for senior-level React interviews.
 
-## 1. Beginner: Core Mental Models to Retain
+## 1. Core Mental Models to Retain
 
 - UI is a description calculated from props, state, and context.
 - Rendering must be pure.
@@ -19,7 +19,7 @@
 
 These mental models explain more behavior than memorizing isolated API definitions.
 
-## 2. Intermediate: Server Components and Client Components
+## 2. Server Components and Client Components
 
 ### Server Components
 Server Components render in a server environment and can access server-side resources without shipping their implementation to the browser. They are part of the React architecture, but practical routing, bundling, data loading, and deployment integration are supplied by a framework or compatible toolchain.
@@ -33,7 +33,7 @@ Client Components are included in the client application and can use interactive
 - Props crossing the server/client boundary must be serializable according to the framework/React protocol.
 - Keep secrets and privileged data access on the server.
 
-## 3. Advanced: SSR, Hydration and Streaming
+## 3. SSR, Hydration and Streaming
 
 ### Server-side rendering
 React can generate HTML on the server. The browser can display that HTML before client JavaScript is ready.
@@ -46,7 +46,7 @@ Streaming can send parts of a page as they become ready. Suspense boundaries def
 
 React 19.2 also includes server-rendering improvements such as partial pre-rendering/resume APIs in the server packages. These are advanced server integration features, not everyday component Hooks; use the supported framework/runtime integration rather than hand-building a server pipeline without a need.
 
-## 4. Expert: React 19.2 API and Hook Review
+## 4. React 19.2 API and Hook Review
 
 ### Hooks checklist
 Ensure you can explain purpose, dependencies/arguments, common pitfalls, and a realistic use case for each:
