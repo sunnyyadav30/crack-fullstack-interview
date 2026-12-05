@@ -547,8 +547,7 @@ The source contains “Original title”, while the live DOM displays “Updated
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is HTML?**
 
 HTML is a markup language used to define the structure and meaning of web documents. Browsers parse HTML into a document tree that can be styled, rendered, and manipulated.
@@ -573,8 +572,7 @@ The modern `<!doctype html>` declaration tells browsers to use standards mode. I
 
 The `head` contains document metadata and resource references. The `body` contains the document's page content.
 
-### Intermediate
-
+### Applied understanding questions
 **7. What is a void element? Give examples.**
 
 A void element cannot contain child content and has no end tag. Examples include `img`, `input`, `br`, `hr`, `meta`, and `link`.
@@ -599,8 +597,7 @@ The browser needs to decode document bytes into characters. Declaring UTF-8 ensu
 
 Not necessarily. Browsers follow defined parsing and error-recovery rules. Invalid or misnested markup can result in a DOM structure different from the source.
 
-### Advanced
-
+### Layout, rendering and debugging questions
 **13. How does a browser convert HTML into the DOM?**
 
 The browser decodes the response bytes, tokenizes the character stream into HTML tokens, and processes those tokens through the tree builder to construct a document tree. The parser applies defined insertion modes and recovery rules.
