@@ -97,3 +97,53 @@ Run restore tests, AZ game days and regional recovery exercises. Measure achieve
 - [AWS Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html)
 - [Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html)
 - [EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+
+
+## Deep dive: Availability, failure domains and recovery objectives
+
+High availability is achieved by reducing single points of failure and ensuring the application can continue or recover when a dependency fails. Disaster recovery addresses larger disruptions such as Region failure, widespread data corruption or loss of a critical operating environment. These are related but different engineering problems.
+
+### Failure domains and dependency mapping
+
+List dependencies across the complete request path: DNS, edge, load balancer, compute, database, queues, object storage, secrets, identity, deployment pipeline and third-party APIs. Identify whether each dependency is zonal, regional or global, and what happens when it becomes unavailable. A multi-AZ compute fleet can still be unavailable if it depends on one AZ-scoped NAT Gateway or an unreplicated data store.
+
+### RTO and RPO
+
+- **Recovery Time Objective (RTO):** maximum acceptable time to restore service.
+- **Recovery Point Objective (RPO):** maximum acceptable amount of data loss measured in time.
+
+These are business requirements that drive architecture and cost. A near-zero RPO generally requires more continuous replication and careful consistency design. A low RTO requires automation, tested runbooks and ready capacity, not simply a backup.
+
+### Disaster recovery patterns
+
+| Pattern | Recovery characteristics | Cost / complexity |
+|---|---|---|
+| Backup and restore | Restore infrastructure and data after incident | Lowest standby cost; longer RTO |
+| Pilot light | Core data and minimal services already running | Moderate; scale and validate during recovery |
+| Warm standby | Reduced-capacity environment continuously available | Higher cost; faster recovery |
+| Multi-site active/active | Multiple sites serve traffic concurrently | Highest complexity; data consistency and conflict handling are difficult |
+
+### Failover is a workflow
+
+~~~mermaid
+flowchart TD
+  Detect[Detect regional or service failure] --> Assess[Assess scope and data integrity]
+  Assess --> Decision{Fail over?}
+  Decision -->|No| Mitigate[Mitigate in current Region]
+  Decision -->|Yes| Promote[Promote or select recovery data]
+  Promote --> Start[Scale / start recovery services]
+  Start --> Validate[Validate dependencies and application health]
+  Validate --> Route[Shift traffic]
+  Route --> Monitor[Monitor errors, latency and data consistency]
+  Monitor --> Reconcile[Reconcile data and plan failback]
+~~~
+
+Traffic routing alone is not disaster recovery. Confirm that secrets, IAM roles, certificates, quotas, container images, DNS, network connectivity and operational access are available in the recovery Region. Decide how writes are handled during failover and how split-brain is prevented.
+
+### Resilience testing
+
+Test dependency timeouts, AZ loss, database failover, queue backlogs, expired credentials, throttling and restore procedures. Game days should have a hypothesis, safety boundaries, observability, abort criteria and documented learning. A test that only proves a dashboard turns red is not enough; verify user-visible behavior and recovery.
+
+## Additional practical exercise
+
+Design a recovery strategy for a transactional application with an RTO of one hour and RPO of five minutes. Identify replication choices, recovery automation, DNS behavior, data validation, capacity reservations or quotas, operator access and failback steps. Explain which requirements drive cost.
