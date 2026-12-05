@@ -1061,8 +1061,7 @@ This example demonstrates explicit cascade order, semantic tokens, a theme overr
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is CSS architecture?**  
 It is the set of conventions, structures, and ownership rules used to keep styles predictable, reusable, and maintainable as an application grows.
 
@@ -1084,8 +1083,7 @@ Application-wide foundations such as resets, document defaults, typography basel
 **7. What is a design token?**  
 A named representation of a reusable design decision, such as a semantic color, spacing step, font size, radius, or shadow.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What is ITCSS?**  
 ITCSS organizes styles from broad, low-specificity foundations toward more specific component and utility rules to make cascade behavior more predictable.
 
