@@ -122,3 +122,48 @@ Rollback becomes harder after new writes occur on the target. Reverse replicatio
 - [AWS DMS](https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html)
 - [AWS DataSync](https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html)
 - [AWS Application Migration Service](https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html)
+
+
+## Deep dive: Connectivity, data gravity and migration waves
+
+Hybrid and multi-Region architecture adds network, identity, data consistency and operational complexity. The decision to distribute a workload should be driven by latency, residency, resilience, capacity or business continuity requirements—not by geography alone.
+
+### Hybrid connectivity design
+
+Site-to-Site VPN provides encrypted connectivity over the internet. Direct Connect provides dedicated connectivity to AWS but does not automatically encrypt traffic. Transit Gateway can centralize routing among VPCs and supported on-premises connections. Plan address spaces, route propagation, DNS resolution, bandwidth, redundancy and failure behavior before moving workloads.
+
+### Multi-Region data decisions
+
+Compute can often be recreated in another Region, but data is harder. Choose between asynchronous replication, synchronous application-level coordination, global database features or backup-and-restore based on RPO, RTO and consistency needs. Cross-Region replication introduces lag, transfer cost and failure modes. Active/active writes require conflict resolution and clear ownership of each data item.
+
+### Migration discovery and dependency mapping
+
+Before selecting a migration approach, inventory servers, databases, storage, network dependencies, identity integrations, licensing, batch jobs, operational tools and external systems. Identify data gravity: moving a compute tier without its data may increase latency and transfer cost. Classify workloads by business criticality and technical coupling.
+
+### Migration patterns
+
+- **Rehost:** move with minimal application changes; fast but may preserve technical debt.
+- **Replatform:** make targeted changes such as moving to managed databases.
+- **Refactor/re-architect:** redesign for cloud-native capabilities; greater benefit and risk.
+- **Repurchase:** replace with a SaaS or packaged product.
+- **Retire:** remove unused workloads.
+- **Retain:** keep workloads where migration is not currently justified.
+
+~~~mermaid
+flowchart TD
+  Discover[Discover assets and dependencies] --> Assess[Assess business value, risk and complexity]
+  Assess --> Wave[Group into migration waves]
+  Wave --> Foundation[Build landing zone and connectivity]
+  Foundation --> Pilot[Run pilot migration]
+  Pilot --> Validate[Validate data, performance and operations]
+  Validate --> Cutover[Cut over with rollback plan]
+  Cutover --> Optimize[Modernize and optimize]
+~~~
+
+### Cutover and rollback
+
+Define source-of-truth ownership during migration. For databases, decide how writes are paused, replicated or reconciled. Validate record counts, checksums and application behavior. Lower DNS TTL in advance where appropriate, but do not assume DNS changes instantly reach all clients. Establish a rollback deadline and specify what happens to writes accepted by the new environment after cutover.
+
+## Additional practical exercise
+
+Plan migration of a three-tier on-premises application to AWS. Produce dependency inventory, landing-zone prerequisites, connectivity design, migration wave sequence, database replication approach, cutover validation, rollback boundary and post-migration optimization plan.
