@@ -296,8 +296,7 @@ The nested object is copied explicitly. A shallow spread of only the top-level o
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the difference between an expression and a statement?**  
 An expression evaluates to a value; a statement performs an action or controls execution.
 
@@ -313,8 +312,7 @@ AND returns the first falsy operand or last operand; OR returns the first truthy
 **5. What is the purpose of switch?**  
 It selects a branch based on matching a value against cases.
 
-### Intermediate
-
+### Applied understanding questions
 **6. How does `for...of` differ from `for...in`?**  
 `for...of` iterates iterable values; `for...in` enumerates property keys.
 
@@ -330,8 +328,7 @@ Map creates and returns a new array of transformed values; forEach runs a callba
 **10. Does spread make a deep copy?**  
 No. It creates a shallow copy.
 
-### Advanced
-
+### Internals and debugging questions
 **11. How does optional chaining work?**  
 It short-circuits a property or call chain when the value to its left is null or undefined.
 
@@ -347,8 +344,7 @@ It determines grouping when operators of the same precedence appear together.
 **15. What is a guard clause?**  
 An early return or throw that handles a condition before the main logic, reducing nested branches.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you select the right array method?**  
 Choose based on intent: transform, filter, find, test, or aggregate. Use loops when they are clearer or need early control flow.
 
