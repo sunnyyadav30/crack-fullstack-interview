@@ -2,20 +2,20 @@
 
 A structured, interview-focused guide to understanding how the Internet and the Web work — from foundational concepts and network communication to web protocols, distributed architecture, and real-world engineering scenarios.
 
-This section follows four progressive learning levels. Each chapter will combine clear explanations, diagrams or images where useful, practical examples, and a comprehensive set of relevant interview questions and answers.
+Chapters are grouped into four difficulty-based folders. Each chapter focuses on its assigned subject rather than repeating all four difficulty levels. Chapters combine clear explanations, diagrams or images where useful, practical examples, and a comprehensive set of relevant interview questions and answers.
 
 ## Learning Path
 
 | Level | Focus | Chapters |
 |---|---|---:|
-| [01. Basic](#1-basic) | Understand the Internet, the Web, URLs, and client-server communication | 3 |
+| [01. Beginner](#1-beginner) | Understand the Internet, the Web, URLs, and client-server communication | 3 |
 | [02. Intermediate](#2-intermediate) | Understand HTTP, DNS, networking, and secure transport | 4 |
 | [03. Advanced](#3-advanced) | Understand end-to-end request lifecycles, protocol internals, proxies, and performance | 4 |
 | [04. Expert](#4-expert) | Apply deep networking and web architecture knowledge to distributed systems and real-world failures | 3 |
 
 ---
 
-## 1. Basic
+## 1. Beginner
 
 Build a clear mental model of the Internet and the Web before exploring the protocols and systems that power them.
 
@@ -61,7 +61,7 @@ Connect protocol-level knowledge with large-scale architecture, engineering trad
 
 ## Chapter Format
 
-Every chapter will use a consistent learning structure:
+Every chapter uses a consistent learning structure:
 
 1. **Introduction and learning objectives** — what the chapter covers and why it matters.
 2. **Conceptual explanations** — clear, progressively developed explanations.
@@ -87,7 +87,7 @@ Web Fundamentals will explain the underlying Internet, networking, transport, an
 
 ## Recommended Learning Order
 
-Complete the levels in sequence: **Basic → Intermediate → Advanced → Expert**. Each level builds on concepts introduced earlier. Revisit earlier chapters when a later topic depends on them.
+Complete the levels in sequence: **Beginner → Intermediate → Advanced → Expert**. Each level builds on concepts introduced earlier. Revisit earlier chapters when a later topic depends on them.
 
 ---
 
