@@ -12,7 +12,7 @@ Navigate through the topics covered in this repository. Each subject focuses on 
 |---|---|---|
 | 01 | [Web Fundamentals](#1-web-fundamentals) | Internet, HTTP/HTTPS, DNS, Networking, Browsers |
 | 02 | [HTML & CSS](html-css/README.md) | HTML5, Semantic HTML, CSS, Flexbox, Grid, Responsive Design |
-| 03 | [JavaScript](#3-javascript) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
+| 03 | [JavaScript](javascript/README.md) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
 | 04 | [TypeScript](#4-typescript) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
 | 05 | [React.js](#5-reactjs) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
 | 06 | [Next.js](#6-nextjs) | App Router, SSR, SSG, ISR, Server Components, Caching |
