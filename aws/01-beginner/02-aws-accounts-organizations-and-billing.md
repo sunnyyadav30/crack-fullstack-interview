@@ -115,3 +115,70 @@ Tag resources consistently, for example `Application`, `Environment`, `Owner`, `
 - [AWS Billing and Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html)
 - [AWS Cost Explorer](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)
 - [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html)
+
+
+## Deep dive: Account boundaries, governance and cost mechanics
+
+An AWS account is more than a container for resources. It is a boundary for resource ownership, IAM administration, service quotas and billing attribution. A deliberate account structure limits the impact of mistakes and makes ownership visible. Separating production from development, for example, reduces the chance that an experiment changes a production database or consumes production capacity.
+
+### Why multiple accounts are useful
+
+Use separate accounts when workloads have different owners, environments, risk profiles, data classifications or billing requirements. A common organization includes a management account, security tooling account, log archive account, shared networking account and workload accounts grouped by environment or business unit. Avoid placing ordinary workloads in the Organizations management account.
+
+~~~mermaid
+flowchart TD
+  Org[AWS Organization] --> Mgmt[Management account]
+  Org --> Sec[Security tooling account]
+  Org --> Log[Log archive account]
+  Org --> Shared[Shared services / network account]
+  Org --> OU1[Production OU]
+  Org --> OU2[Non-production OU]
+  OU1 --> ProdA[Production workload A]
+  OU1 --> ProdB[Production workload B]
+  OU2 --> Dev[Development account]
+  OU2 --> Test[Test account]
+~~~
+
+Organizational Units group accounts so governance policies can be applied consistently. Service Control Policies (SCPs) define the maximum available permissions for principals in member accounts; they do not grant permissions. A user still needs an applicable allow. SCPs do not constrain principals in the management account in the same way as member accounts, so protect that account carefully.
+
+### Billing is a measurement and allocation problem
+
+Charges can be driven by provisioned capacity, requests, data volume, duration, storage, licensing and data transfer. A workload that transfers large volumes across AZs or Regions can incur material network charges even when compute looks inexpensive.
+
+- **Cost allocation tags** classify resources by application, team, environment and owner. Activate user-defined cost allocation tags before expecting them in reports.
+- **Cost Categories** group charges using business rules such as account, tag or service.
+- **AWS Budgets** notify owners when actual or forecast spend crosses thresholds; budgets are not hard spending caps.
+- **Cost Explorer** helps investigate historical spend and usage patterns.
+- **Cost and Usage Reports** provide detailed billing data for deeper analysis.
+- **Savings Plans and Reserved Instances** can reduce eligible usage costs in exchange for commitment; model utilization and flexibility first.
+
+### A practical cost investigation workflow
+
+1. Identify the unexpected change and when it began.
+2. Break spend down by service, linked account, Region and usage type.
+3. Compare the period with deployment or traffic changes.
+4. Inspect resource tags and usage metrics.
+5. Separate fixed or committed charges from variable consumption.
+6. Identify the technical driver: idle capacity, excess requests, storage growth, cross-AZ transfer, NAT processing, logs or retrieval.
+7. Apply a change and verify service health and subsequent billing data.
+
+### Why a cheap instance may not mean a cheap architecture
+
+A small EC2 instance has a low hourly rate, but the complete application may also require an ALB, NAT Gateway, EBS volumes, snapshots, log ingestion, public IPv4 addresses and data transfer. Compare complete architecture scenarios, not isolated service prices. Use the AWS Pricing Calculator for estimates and actual billing data for validation.
+
+### Governance controls versus operational controls
+
+| Control | Question it answers |
+|---|---|
+| Organizations / OUs | Which accounts belong together? |
+| SCP | What is the maximum permission boundary for member accounts? |
+| IAM policies and roles | Which principal can perform which action? |
+| AWS Config | Does resource configuration comply with desired rules? |
+| CloudTrail | Which API activity occurred, by whom and when? |
+| Budgets / Cost Anomaly Detection | Is spend approaching or deviating from expectations? |
+
+These controls complement one another. An SCP does not detect an exposed bucket configuration; Config can evaluate configuration, IAM and bucket policies govern access, and CloudTrail records relevant API activity.
+
+## Additional practical exercise
+
+Design an organization for a company with production, staging, development, centralized security and centralized logging. Define OUs, account owners, SCP guardrails, required tags and budget notifications. Explain why each control belongs at organization, account, resource or billing layer.
