@@ -104,3 +104,49 @@ Savings Plans and Reserved Instances can reduce eligible usage costs in exchange
 - [AWS Compute Optimizer](https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html)
 - [AWS Pricing Calculator](https://calculator.aws/)
 - [Cost and Usage Reports](https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html)
+
+
+## Deep dive: Measure before tuning and optimize total cost
+
+Performance engineering is a measurement discipline. Define user-facing service-level indicators (SLIs), such as latency percentiles, successful request rate and queue age. Establish service-level objectives (SLOs) and error budgets where appropriate. Optimize the bottleneck that limits the user journey rather than tuning whichever metric is easiest to observe.
+
+### Latency decomposition
+
+A request's end-to-end latency includes network time, load-balancer processing, application execution, downstream calls, database work and serialization. Use distributed tracing and correlation IDs to identify where time is spent. Average latency can hide tail behavior; p95 and p99 often reveal queueing, lock contention, cold starts or noisy dependencies.
+
+### Capacity and queueing
+
+As utilization approaches saturation, queueing delay can rise sharply. Adding concurrency to an already saturated database can make performance worse by increasing lock contention and context switching. Apply backpressure, bounded queues, timeouts, bulkheads and load shedding. Cache only when invalidation and correctness semantics are understood.
+
+### AWS-specific optimization levers
+
+- Right-size EC2, RDS and container CPU/memory from measured utilization and saturation.
+- Use Auto Scaling for variable demand, with warm-up and downstream capacity limits.
+- Select EBS volume type and provisioned performance based on IOPS and throughput measurements.
+- Tune CloudFront cache keys and TTLs to reduce origin load safely.
+- Use S3 lifecycle policies for data with known retention and access patterns.
+- Reduce unnecessary NAT processing and cross-AZ or cross-Region data transfer where architecture permits.
+- Control log volume and retention without losing required audit evidence.
+- Evaluate Savings Plans or Reserved Instances only after stable usage is understood.
+
+### Cost per business unit
+
+Total spend is more actionable when expressed as cost per order, cost per active user, cost per GB processed or cost per successful API request. This reveals whether growth is becoming more efficient. Track both fixed baseline costs and variable costs, and make cost ownership visible through tags, accounts and service-level dashboards.
+
+### Optimization loop
+
+~~~mermaid
+flowchart LR
+  Measure[Measure user outcomes and resource signals] --> Diagnose[Find bottleneck or waste]
+  Diagnose --> Hypothesis[Form a measurable hypothesis]
+  Hypothesis --> Change[Change one design or configuration]
+  Change --> Validate[Load test and compare outcomes]
+  Validate -->|Improved| Standardize[Document and automate]
+  Validate -->|Regressed| Revert[Rollback and investigate]
+  Standardize --> Measure
+  Revert --> Measure
+~~~
+
+## Additional practical exercise
+
+Given a service with rising p99 latency and increasing monthly cost, define the metrics and traces you would inspect first. Propose a controlled experiment for caching, compute right-sizing or database connection pooling. Quantify success as both user-facing improvement and cost per request.
