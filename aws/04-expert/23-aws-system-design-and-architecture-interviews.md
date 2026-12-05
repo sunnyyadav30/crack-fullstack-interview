@@ -164,3 +164,54 @@ Design controls for object size, content type, checksum, ownership, encryption, 
 - [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
 - [AWS Prescriptive Guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/overview/welcome.html)
 - [AWS Solutions Library](https://aws.amazon.com/solutions/)
+
+
+## Deep dive: A repeatable AWS system-design interview method
+
+A strong system-design answer begins with requirements and constraints, not a list of AWS services. The interviewer is evaluating trade-off reasoning: can you identify the bottleneck, explain failure behavior, protect data and choose an architecture that matches the workload?
+
+### Step 1: Clarify requirements
+
+Ask about users, traffic profile, read/write ratio, payload size, latency target, availability, data retention, consistency, compliance, regions and budget. Separate functional requirements from non-functional requirements. State assumptions explicitly when details are unknown.
+
+### Step 2: Estimate scale
+
+Estimate requests per second, peak-to-average ratio, data growth, storage retention and network egress. Rough estimates are useful even if not exact: they reveal whether a single database, synchronous API path or single-AZ design is plausible.
+
+### Step 3: Draw the request and data paths
+
+~~~mermaid
+flowchart LR
+  Client[Clients] --> DNS[Route 53]
+  DNS --> CDN[CloudFront / WAF]
+  CDN --> LB[ALB]
+  LB --> App[Application compute]
+  App --> Cache[Cache]
+  App --> DB[(Database)]
+  App --> S3[(Object storage)]
+  App --> Queue[SQS / EventBridge]
+  Queue --> Worker[Async workers]
+  Worker --> DB
+~~~
+
+For every arrow, explain protocol, identity, network path, timeout, retry and observability. Mark synchronous dependencies separately from asynchronous ones.
+
+### Step 4: Explain the critical trade-offs
+
+- Relational versus NoSQL: query flexibility and transaction needs versus access-pattern scale and operational model.
+- Synchronous versus asynchronous processing: immediate consistency and simpler response semantics versus decoupling and eventual completion.
+- Multi-AZ versus multi-Region: regional resilience versus higher cost and data consistency complexity.
+- Managed service versus self-managed: reduced operational burden versus control and portability.
+- Cache versus source-of-truth reads: latency and cost improvement versus invalidation and staleness.
+
+### Step 5: Walk through failure scenarios
+
+Explain what happens when an AZ fails, the database reaches connection limits, a queue consumer crashes, a downstream API times out, a deployment introduces a bug or a Region becomes unavailable. Include detection, containment, recovery and data correctness.
+
+### Step 6: Close with security and operations
+
+Cover IAM roles, encryption, secrets, network segmentation, backups, logging, metrics, traces, deployment strategy, cost drivers and capacity quotas. A diagram without these operational details is incomplete.
+
+## Additional practical exercise
+
+Design an image-processing platform for an interview. Clarify upload volume and latency, propose S3 event ingestion, queue-based workers and metadata storage, then explain duplicate events, poison messages, processing retries, cost controls, security and regional recovery. Present a five-minute architecture explanation and defend two alternatives you rejected.
