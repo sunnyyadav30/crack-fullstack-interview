@@ -306,8 +306,7 @@ Use:
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a JavaScript object?**  
 A value with identity and a collection of string- or symbol-keyed properties.
 
@@ -323,8 +322,7 @@ An own property takes precedence over a property of the same key inherited from 
 **5. How do you check whether a property is own?**  
 Use Object.hasOwn(object, key).
 
-### Intermediate
-
+### Applied understanding questions
 **6. What are property descriptors?**  
 Metadata controlling a property's value or accessor and attributes such as writable, enumerable, and configurable.
 
@@ -340,8 +338,7 @@ Object.keys returns own enumerable string keys; Reflect.ownKeys returns all own 
 **10. Where are class methods stored?**  
 Ordinary instance methods are defined on the class prototype, not copied as own properties to each instance.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What does new do?**  
 It creates an object with the constructor's prototype, invokes the constructor with that object as this, and returns the object unless the constructor returns another object.
 
@@ -357,8 +354,7 @@ An attack or bug where unsafe property assignment modifies prototypes and influe
 **15. When would you choose Map over object?**  
 For dynamic key-value collections with arbitrary key types, convenient size, and predictable collection APIs.
 
-### Expert
-
+### Engineering scenario questions
 **16. Why can deep inheritance be difficult to maintain?**  
 It couples subclasses to base-class behavior and can create fragile hierarchies where changes have broad effects.
 
