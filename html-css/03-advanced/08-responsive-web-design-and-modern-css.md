@@ -50,6 +50,18 @@ Real products frequently combine both approaches. A responsive layout can use br
 
 ### 1.3 The viewport meta element
 
+Responsive layout adapts through a feedback loop: available space and device capabilities inform CSS rules, while the browser computes layout and renders the result.
+
+```mermaid
+flowchart TD
+  A[Viewport and device capabilities] --> B[Media and container conditions]
+  B --> C[CSS layout and responsive assets]
+  C --> D[Browser layout and rendering]
+  D --> E[Usable page at current context]
+  E -->|Viewport or context changes| B
+```
+
+
 Mobile browsers may use a layout viewport that differs from the device's physical screen width. Set the viewport metadata so the page uses the device's CSS viewport width:
 
 ```html
