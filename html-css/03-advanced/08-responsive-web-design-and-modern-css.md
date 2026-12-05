@@ -1107,8 +1107,7 @@ The example starts with a single-column product layout, adds a two-column layout
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is responsive web design?**  
 It is an approach to building interfaces that adapt to different viewport sizes, device capabilities, and user preferences while keeping content and tasks usable.
 
@@ -1130,8 +1129,7 @@ A breakpoint is a condition, commonly a viewport-width threshold, at which a lay
 **7. Why should breakpoints be content-driven?**  
 Because content and layout constraints determine when a design stops working. Device-specific breakpoints can miss intermediate viewport sizes.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What is the difference between min-width and max-width media queries?**  
 A min-width query applies at or above a threshold; a max-width query applies at or below a threshold.
 
