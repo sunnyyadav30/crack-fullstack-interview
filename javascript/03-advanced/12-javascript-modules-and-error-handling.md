@@ -4,7 +4,7 @@
 
 Understand ES module boundaries, imports and exports, live bindings, dynamic loading, and robust synchronous/asynchronous error-handling strategies.
 
-## 1. Beginner: Why Modules?
+## 1. Why Modules?
 
 A module organizes code into explicit files with controlled exports. Modules help:
 - Separate responsibilities.
@@ -45,7 +45,7 @@ import log from "./logger.js";
 
 A module can have one default export and multiple named exports. Named exports often make usage and refactoring clearer.
 
-## 2. Intermediate: Module Semantics
+## 2. Module Semantics
 
 ### 2.1 Module scope
 
@@ -106,7 +106,7 @@ Modules can participate in cycles. Imports are live bindings, and evaluation ord
 
 Prefer dependency structures that are easy to reason about and avoid unnecessary cycles.
 
-## 3. Advanced: Error Handling
+## 3. Error Handling
 
 ### 3.1 Error objects
 
@@ -177,7 +177,7 @@ async function loadPage() {
 
 Do not assume try/catch catches a Promise rejection if the Promise is not awaited or returned inside the relevant async control flow.
 
-## 4. Expert: Module Architecture and Error Policy
+## 4. Module Architecture and Error Policy
 
 ### 4.1 Dependency direction
 
