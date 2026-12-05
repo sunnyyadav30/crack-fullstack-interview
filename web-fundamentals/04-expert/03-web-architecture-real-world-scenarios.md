@@ -594,8 +594,7 @@ A good design is not the one with the most technologies. It is the simplest desi
 
 ## 18. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. How do you approach a system-design problem?**  
 Clarify requirements and constraints, estimate scale, identify core entities and flows, draw a high-level design, then analyze bottlenecks, failures, security, and trade-offs.
 
@@ -620,8 +619,7 @@ The target maximum time to restore service after a disruption.
 **8. What is an RPO?**  
 The target maximum data loss measured in time.
 
-### Intermediate
-
+### Applied understanding questions
 **9. How would you protect a website during a traffic spike?**  
 Use CDN caching, origin shielding, rate limits, bounded concurrency, load shedding, queue limits, and capacity headroom; prioritize critical user journeys.
 
@@ -658,8 +656,7 @@ Rank features by user and business criticality, safety, dependencies, and abilit
 **20. Why is autoscaling not a complete solution to overload?**  
 Scaling takes time and can amplify load on shared dependencies such as databases, caches, or third-party services.
 
-### Advanced
-
+### Protocol and internals questions
 **21. Design a global content website. What are the key components?**  
 Global traffic steering, CDN, WAF, regional load balancing, stateless application instances, cache, authoritative data store, and controlled content invalidation with regional recovery.
 
@@ -696,8 +693,7 @@ An actionable signal tied to customer impact or a meaningful risk, with a clear 
 **32. How do you design for partial failure?**  
 Use deadlines, isolation, bounded queues, retries only where safe, circuit breakers, fallback behaviour, and explicit consistency contracts.
 
-### Expert
-
+### Architecture and scenario questions
 **33. Design a ticket-booking system for a flash sale.**  
 Use waiting-room/admission control, rate limiting, authoritative inventory reservations, short reservation leases, idempotent checkout, queue-backed notifications, and strict concurrency controls. Avoid relying on cached availability for final booking.
 
