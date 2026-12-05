@@ -172,12 +172,6 @@ No. Types disappear at runtime. Use runtime validation for incoming values and r
 4. Demonstrate distributive and non-distributive conditional types.
 5. Build an event map with strongly typed event names and payloads.
 
-## 11. Key Takeaways
-- Type operators derive types from existing values and structures.
-- Conditional, mapped, and template literal types enable expressive transformations.
-- `infer` extracts nested types; distribution explains union behavior.
-- Type-level programming should improve APIs, not become an end in itself.
-
 ## 12. Designing and Testing Type-Level APIs
 
 Advanced types are most valuable when they preserve a relationship that would otherwise be lost. A common example is a configuration object whose literal values should remain narrow while TypeScript checks that it satisfies a broader contract.
@@ -241,6 +235,12 @@ A recursive type such as `DeepReadonly<T>` is not automatically correct for ever
 - Recursive and mutually recursive object shapes.
 
 Document the supported input domain. Prefer a smaller utility with explicit guarantees over a universal-looking type that behaves unexpectedly.
+
+## 11. Key Takeaways
+- Type operators derive types from existing values and structures.
+- Conditional, mapped, and template literal types enable expressive transformations.
+- `infer` extracts nested types; distribution explains union behavior.
+- Type-level programming should improve APIs, not become an end in itself.
 
 ## Further Reading
 - [Creating Types from Types](https://www.typescriptlang.org/docs/handbook/2/types-from-types.html)
