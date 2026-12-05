@@ -15,11 +15,11 @@ A structured React learning path progressing from component fundamentals to prod
 
 ### 01. Beginner
 
-1. [Introduction to React and the React Ecosystem](01-basic/01-introduction-to-react-and-react-ecosystem.md)
+1. [Introduction to React and the React Ecosystem](01-beginner/01-introduction-to-react-and-react-ecosystem.md)
    - What React is, declarative UI, component architecture, React vs frameworks, React/React DOM, JSX, project setup, roots, client rendering and hydration.
-2. [Components, JSX and Rendering UI](01-basic/02-components-jsx-and-rendering-ui.md)
+2. [Components, JSX and Rendering UI](01-beginner/02-components-jsx-and-rendering-ui.md)
    - Function components, JSX syntax, fragments, conditional rendering, lists and keys, component purity, component identity, render and commit.
-3. [Props, Events and Component Communication](01-basic/03-props-events-and-component-communication.md)
+3. [Props, Events and Component Communication](01-beginner/03-props-events-and-component-communication.md)
    - Props, children, defaults, event handlers, callback props, one-way data flow, controlled/uncontrolled inputs, lifting state, composition and prop drilling.
 
 ### 02. Intermediate
