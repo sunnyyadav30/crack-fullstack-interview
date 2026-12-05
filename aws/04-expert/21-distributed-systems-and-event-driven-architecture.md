@@ -113,3 +113,45 @@ Ordering is usually scoped to a queue, message group or partition, not globally.
 - [AWS Step Functions](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html)
 - [Saga pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html)
 - [Transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+
+
+## Deep dive: Distributed-system correctness on AWS
+
+AWS services provide building blocks, but distributed-systems guarantees still need to be designed by the application. Network calls can time out after the remote side has completed work. Messages can be delivered more than once. Consumers can restart between receiving an event and committing a database update. A robust architecture assumes partial failure and makes state transitions recoverable.
+
+### At-least-once delivery and idempotent effects
+
+Many event-driven integrations provide at-least-once delivery. This means a consumer must be prepared to process the same logical event more than once. Use a stable event ID or business idempotency key and record successful processing atomically with the business effect. If the side effect is external, such as a payment API, pass an idempotency key to that provider where supported and reconcile uncertain outcomes.
+
+### Ordering, partitioning and hot keys
+
+Ordering is usually guaranteed only within a defined scope, such as an SQS FIFO message group or a Kinesis shard. Partition keys influence parallelism and ordering. A key with highly skewed traffic can become hot and constrain throughput. Choose keys that preserve required per-entity order while distributing independent entities across partitions.
+
+### Sagas and compensating actions
+
+A long-running business workflow may span services that cannot share one ACID transaction. A saga models the workflow as steps with compensating actions. Compensation is not always a literal rollback: refunding a payment is a new business operation, not erasing the original charge. Use AWS Step Functions or an event-driven orchestrator where explicit state, retries, timeouts and human intervention are valuable.
+
+~~~mermaid
+flowchart TD
+  Start[Order accepted] --> Reserve[Reserve inventory]
+  Reserve --> Pay[Authorize payment]
+  Pay --> Ship[Create shipment]
+  Ship --> Done[Order confirmed]
+  Reserve -->|Failure| Reject[Reject order]
+  Pay -->|Failure| Release[Release inventory]
+  Ship -->|Failure| Refund[Void or refund payment]
+  Release --> Comp[Compensated]
+  Refund --> Comp
+~~~
+
+### Event schema and ownership
+
+Treat events as public contracts between independently deployed services. Include event ID, event type, schema version, timestamp, producer and business aggregate identifier. Prefer additive schema evolution, maintain compatibility tests and document ownership. Do not publish database table snapshots as events without a clear domain contract; publish facts meaningful to consumers.
+
+### Replay and poison events
+
+Replay can repair missed downstream processing, but replaying old events may trigger duplicate external effects or violate current business rules. Consumers should distinguish original event time from processing time, validate schema and route poison events to a controlled failure path. Retain enough event history to support the business recovery requirement, not simply the maximum technically possible retention.
+
+## Additional practical exercise
+
+Design an order saga involving inventory, payment and shipping. Define state transitions, event contracts, idempotency keys, timeouts, retries, compensations, DLQ handling and a manual recovery path for an uncertain payment result.
