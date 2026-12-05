@@ -17,7 +17,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — Form fundamentals
+## 1. Form fundamentals
 
 ### 1.1 What is an HTML form?
 
@@ -244,7 +244,7 @@ This explains why an input with an `id` but no `name` may look correct while con
 
 ---
 
-## 2. Intermediate — Validation and submission behavior
+## 2. Validation and submission behavior
 
 ### 2.1 Native constraint validation
 
@@ -473,7 +473,7 @@ Use semantic autocomplete tokens where appropriate. Avoid disabling autofill wit
 
 ---
 
-## 3. Advanced — Form behavior, data modeling, and robust UX
+## 3. Form behavior, data modeling, and robust UX
 
 ### 3.1 Form data as name/value pairs
 
@@ -648,7 +648,7 @@ Detailed threat modeling and implementation-specific defenses belong in the Web 
 
 ---
 
-## 4. Expert — Browser internals and production design
+## 4. Browser internals and production design
 
 ### 4.1 Form ownership and external controls
 
