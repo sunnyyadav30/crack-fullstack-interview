@@ -21,9 +21,9 @@ Build a clear mental model of the Internet and the Web before exploring the prot
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 01 | [Introduction to the Internet and World Wide Web](01-basic/01-internet-and-world-wide-web.md) | Internet vs Web, history, websites and web applications, static vs dynamic websites |
-| 02 | [How the Web Works](01-basic/02-how-the-web-works.md) | Client-server architecture, request-response model, browsers, web servers, hosting |
-| 03 | [URLs, Domains and Web Hosting](01-basic/03-urls-domains-and-web-hosting.md) | URL structure, URI vs URL vs URN, domains, IP addresses, ports, hosting fundamentals |
+| 01 | [Introduction to the Internet and World Wide Web](01-beginner/01-internet-and-world-wide-web.md) | Internet vs Web, history, websites and web applications, static vs dynamic websites |
+| 02 | [How the Web Works](01-beginner/02-how-the-web-works.md) | Client-server architecture, request-response model, browsers, web servers, hosting |
+| 03 | [URLs, Domains and Web Hosting](01-beginner/03-urls-domains-and-web-hosting.md) | URL structure, URI vs URL vs URN, domains, IP addresses, ports, hosting fundamentals |
 
 ## 2. Intermediate
 
