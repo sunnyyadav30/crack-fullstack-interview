@@ -1,7 +1,6 @@
 # Chapter 03: URLs, Domains and Web Hosting
 
 > **Level:** Basic  
-> **Learning progression:** Beginner → Intermediate → Advanced → Expert  
 > **Estimated study time:** 75–100 minutes
 
 ## 1. Learning Objectives
@@ -732,8 +731,9 @@ For each, choose a hosting model and justify it based on expected traffic, dynam
 
 You have completed the three Basic chapters in Web Fundamentals.
 
-Next is **Intermediate → Chapter 04: HTTP and HTTPS Fundamentals**, where we will study HTTP messages, methods, status codes, headers, protocol versions, and secure web communication.
 
 ---
 
-[← Back to Web Fundamentals](../README.md)
+---
+
+[← Previous chapter](02-how-the-web-works.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-intermediate/01-http-and-https.md)
