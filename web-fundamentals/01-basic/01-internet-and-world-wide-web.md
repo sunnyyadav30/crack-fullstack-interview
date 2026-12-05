@@ -596,3 +596,7 @@ Next, we will follow a browser request in more detail and study the client–ser
 ---
 
 [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-how-the-web-works.md)
+
+---
+
+[Web Fundamentals roadmap](../README.md) · [Next chapter →](02-how-the-web-works.md)
