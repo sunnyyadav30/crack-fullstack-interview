@@ -1154,4 +1154,4 @@ Production systems must secure every network hop, protect private keys, rotate c
 
 ---
 
-[← Previous chapter](../03-network-communication.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../../03-advanced/01-browser-to-server-lifecycle.md)
+[← Previous chapter](03-network-communication.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-advanced/01-browser-to-server-lifecycle.md)
