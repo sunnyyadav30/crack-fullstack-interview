@@ -21,7 +21,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 09 | [Web Optimization](web-optimization/README.md) | 11 chapters: Core Web Vitals, Rendering, JavaScript, Networking, Caching, Media, Monitoring and Performance Architecture |
 | 10 | [Web Security](web-security/README.md) | 10 chapters: Threat Modeling, Browser Security, XSS, CSRF, Injection, Identity, API and Application Security, Security Architecture |
 | 11 | [PostgreSQL & SQL](postgresql-sql/README.md) | 12 chapters: SQL Fundamentals, Joins, Modeling, Indexing, Transactions, PostgreSQL Internals, Optimization and Production Architecture |
-| 12 | [Cloud Computing](#12-cloud-computing) | Cloud Models, Scalability, Availability, Fault Tolerance |
+| 12 | [Cloud Computing](cloud-computing/README.md) | Cloud Models, Scalability, Availability, Fault Tolerance |
 | 13 | [Amazon Web Services (AWS)](#13-amazon-web-services-aws) | IAM, EC2, S3, Lambda, VPC, RDS, CloudFront |
 | 14 | [Microservices](#14-microservices) | Service Communication, API Gateway, Saga, Resilience |
 | 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
