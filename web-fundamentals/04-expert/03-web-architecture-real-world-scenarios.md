@@ -760,3 +760,7 @@ This chapter completes the planned Expert Web Fundamentals sequence:
 - Chapter 14 — Web Architecture: Real-World Scenarios
 
 **Web Fundamentals learning path complete:** Basic → Intermediate → Advanced → Expert.
+
+---
+
+[← Previous chapter](../02-advanced-network-and-web-protocol-engineering.md) · [Web Fundamentals roadmap](../README.md)
