@@ -7,7 +7,7 @@
 - Apply code splitting, lazy loading, and profiling.
 - Understand React Compiler's role in modern React applications.
 
-## 1. Beginner: What Does a Re-render Mean?
+## 1. What Does a Re-render Mean?
 
 A component can render again when its state changes, its parent renders, or a context value it reads changes. A render does not necessarily mean the DOM changes.
 
@@ -20,7 +20,7 @@ First identify the actual bottleneck:
 
 Optimizing without measuring can make code more complex without improving user experience.
 
-## 2. Intermediate: Memoization
+## 2. Memoization
 
 ### React.memo
 `memo(Component)` can skip rendering a component when its props are unchanged according to the comparison behavior. It is an optimization, not a correctness guarantee.
@@ -47,7 +47,7 @@ Use these when there is a demonstrated expensive calculation or when stable iden
 ### React Compiler
 React Compiler can automatically memoize supported components, values, and functions. It changes the need for some manual memoization, but it does not remove the need for pure components, correct dependencies, or performance measurement. Compiler availability/configuration depends on the project toolchain.
 
-## 3. Advanced: State, Context and Scheduling
+## 3. State, Context and Scheduling
 
 - Keep state close to the components that use it to limit update propagation.
 - Split large components so expensive subtrees can be isolated.
@@ -66,7 +66,7 @@ const results = useMemo(
 ```
 The input can update immediately while the result list catches up. Deferred rendering is not the same as debouncing network requests.
 
-## 4. Expert: Code Splitting and Profiling
+## 4. Code Splitting and Profiling
 
 ### Lazy loading
 ```jsx
