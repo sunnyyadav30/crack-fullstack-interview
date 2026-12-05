@@ -190,8 +190,7 @@ This is a key prerequisite for understanding the event loop, covered in Chapter 
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is an execution context?**  
 A specification model describing the state used to evaluate a piece of JavaScript code.
 
@@ -207,8 +206,7 @@ A function calling itself directly or indirectly to solve a smaller version of a
 **5. Why does recursion need a base case?**  
 It provides a terminating condition that prevents unbounded calls.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is declaration instantiation?**  
 The process that establishes bindings before ordinary statement evaluation in a scope.
 
@@ -224,8 +222,7 @@ Excessive nested calls or recursion that exceed the engine's available call-stac
 **10. What is a stack trace?**  
 A record of the call path associated with an error or execution point.
 
-### Advanced
-
+### Internals and debugging questions
 **11. Is an execution context a physical stack frame?**  
 Not necessarily. It is a specification abstraction; engines choose their own implementation.
 
@@ -241,8 +238,7 @@ No. It becomes eligible later through host scheduling and executes in a later jo
 **15. How should an error be wrapped without losing context?**  
 Use an Error cause where supported, for example new Error(message, { cause: originalError }).
 
-### Expert
-
+### Engineering scenario questions
 **16. Why does the specification use abstract execution contexts?**  
 To define observable semantics independently of any one engine's architecture.
 
