@@ -6,7 +6,7 @@
 - Distinguish compile-time types from runtime validation.
 - Apply testing, dependency injection, and monorepo patterns.
 
-## 1. Beginner: Organizing an Application
+## 1. Organizing an Application
 
 A maintainable project separates responsibilities rather than grouping every file by technical extension alone.
 
@@ -30,7 +30,7 @@ src/
 
 The exact folder structure is less important than dependency direction and clear ownership.
 
-## 2. Intermediate: Contracts and Runtime Validation
+## 2. Contracts and Runtime Validation
 
 ### Compile-time contract
 ```ts
@@ -73,7 +73,7 @@ type Result<T, E> =
 ```
 Discriminated unions make expected failure states explicit. Exceptions remain useful for unexpected failures and integration boundaries; choose a consistent policy.
 
-## 3. Advanced: Dependency Injection and Testing
+## 3. Dependency Injection and Testing
 
 ### Dependency inversion
 ```ts
@@ -105,7 +105,7 @@ The use case depends on an interface rather than a concrete database implementat
 
 Type checking complements tests; it does not replace behavioral tests.
 
-## 4. Expert: Production Architecture
+## 4. Production Architecture
 
 ### Type-safe configuration
 Read environment variables as strings/possibly missing values, validate them once at startup, and pass a typed configuration object into the application. Do not scatter unchecked `process.env` access throughout business logic.
