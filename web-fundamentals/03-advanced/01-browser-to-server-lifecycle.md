@@ -19,7 +19,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-# 1. Basic — The end-to-end journey
+## 1. The end-to-end journey
 
 ## 1.1 What does a browser do when you enter a URL?
 
@@ -204,7 +204,7 @@ The browser's rendering pipeline is explored in more detail later in this chapte
 
 ---
 
-# 2. Intermediate — Browser, edge, and application processing
+## 2. Browser, edge, and application processing
 
 ## 2.1 The browser request pipeline
 
@@ -487,7 +487,7 @@ Do not put secrets or sensitive personal data in trace attributes or logs.
 
 ---
 
-# 3. Advanced — Rendering and performance
+## 3. Rendering and performance
 
 ## 3.1 Critical rendering path
 
@@ -759,7 +759,7 @@ Web Workers run scripts off the main thread but cannot directly manipulate the p
 
 ---
 
-# 4. Expert — Production lifecycle and architecture
+## 4. Production lifecycle and architecture
 
 ## 4.1 A complete production request trace
 
@@ -1009,7 +1009,7 @@ Budgets make performance a continuous engineering constraint rather than a late-
 
 # 5. Interview questions and answers
 
-## Basic
+## Foundational interview questions
 
 ### 1. What happens when you enter a URL in a browser?
 
@@ -1043,7 +1043,7 @@ TLS provides confidentiality, integrity, and server authentication for HTTP comm
 
 A Content Delivery Network uses distributed edge infrastructure to serve content closer to users, cache eligible responses, reduce origin load, and improve performance and resilience.
 
-## Intermediate
+## Applied interview questions
 
 ### 9. What is a service worker?
 
@@ -1085,7 +1085,7 @@ Both allow external classic scripts to download without blocking HTML parsing du
 
 Time to First Byte measures the time from a request start to receipt of the first response byte under a particular measurement definition. It can include DNS, connection, TLS, edge, server, and network time.
 
-## Advanced
+## Protocol and internals interview questions
 
 ### 19. Explain the critical rendering path.
 
@@ -1127,7 +1127,7 @@ TTFB includes time before the first response byte, potentially including DNS, co
 
 It may return a cached or synthesized response without reaching the network. Developers should inspect service worker state, request handling, and cache contents before assuming the origin returned the response.
 
-## Expert
+## Architecture and scenario interview questions
 
 ### 29. Trace a request through a CDN, WAF, load balancer, application, and database.
 
