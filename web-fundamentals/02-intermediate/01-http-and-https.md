@@ -746,8 +746,7 @@ This opens a TLS connection and displays certificate and handshake information. 
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is HTTP?**  
 HTTP is an application-layer protocol used by clients and servers to exchange requests and responses representing resources.
 
@@ -772,8 +771,7 @@ A numeric code communicating the result or status of a request. Codes are groupe
 **8. What is an HTTP header?**  
 A metadata field in a request or response that communicates content type, caching policy, authentication, client preferences, and other information.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What is the difference between GET and POST?**  
 GET requests a representation and is safe and idempotent. POST submits data for processing and is not generally safe or idempotent.
 
@@ -804,8 +802,7 @@ The server creates a session and sends a session identifier in a cookie. The bro
 **18. Why is HTTP called stateless?**  
 HTTP does not require the server to remember previous requests. Applications add continuity using cookies, tokens, sessions, and storage.
 
-### Advanced
-
+### Protocol and internals questions
 **19. What is the difference between HTTP/1.1 and HTTP/2?**  
 HTTP/1.1 uses textual message framing and commonly handles requests sequentially on a connection. HTTP/2 uses binary framing, multiplexed streams, and HPACK header compression.
 
@@ -833,8 +830,7 @@ A 3xx response that provides a Location target for the client to request.
 **27. What is the difference between 301 and 302?**  
 301 indicates a permanent redirect; 302 indicates a temporary redirect. Historical user-agent behavior can change methods for some requests, so 307 and 308 are used when method preservation is required.
 
-### Expert
-
+### Architecture and scenario questions
 **28. Explain the TLS handshake at a high level.**  
 Client and server negotiate cryptographic parameters and exchange key-share information. The server proves its identity using its certificate and cryptographic proof. Both sides derive shared traffic keys and exchange protected application data.
 
