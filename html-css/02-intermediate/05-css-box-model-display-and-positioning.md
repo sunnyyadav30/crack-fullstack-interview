@@ -818,8 +818,7 @@ Browser DevTools commonly show a box-model diagram and computed layout informati
 
 ## 7. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the CSS box model?**  
 It describes the rectangular areas used to lay out an element: content, padding, border, and margin.
 
@@ -841,8 +840,7 @@ It makes declared width and height include content, padding, and border, simplif
 **7. What is the difference between block and inline elements?**  
 Block-level boxes generally participate as blocks in normal flow. Inline boxes participate within line layout and can wrap with text.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What is the difference between inline and inline-block?**  
 An inline box participates in text flow and does not accept width/height like a block. An inline-block participates inline externally but has a block-like internal box that can be sized.
 
@@ -861,8 +859,7 @@ They are designed for one-dimensional and two-dimensional layout, respectively, 
 **13. What does `position: relative` do?**  
 It keeps the element's normal-flow space while allowing a visual offset. It also commonly establishes a containing block for absolute descendants.
 
-### Advanced
-
+### Layout, rendering and debugging questions
 **14. How does absolute positioning affect normal flow?**  
 The element is removed from normal flow, so it does not reserve its ordinary space. It is positioned relative to its containing block.
 
@@ -884,8 +881,7 @@ Examples include the root, positioned elements with non-auto z-index, fixed/stic
 **20. What is the difference between a stacking context and a block formatting context?**  
 A stacking context controls painting order and layering. A BFC controls aspects of block layout, float interaction, and margin behavior. They solve different problems.
 
-### Expert
-
+### Engineering scenario questions
 **21. What are min-content and max-content sizes?**  
 They are intrinsic sizing contributions: min-content represents a constrained minimum based on wrapping opportunities, while max-content represents the size without soft wrapping.
 
