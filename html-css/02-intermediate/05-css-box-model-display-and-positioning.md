@@ -18,7 +18,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — The CSS box model
+## 1. The CSS box model
 
 ### 1.1 Everything is a box
 
@@ -219,7 +219,7 @@ Use clipping intentionally. It can cut off focus outlines, shadows, menus, and c
 
 ---
 
-## 2. Intermediate — Display and formatting contexts
+## 2. Display and formatting contexts
 
 ### 2.1 The display property
 
@@ -363,7 +363,7 @@ If older markup needs a parent to contain floated children, a clearfix pattern o
 
 ---
 
-## 3. Advanced — Positioning and containing blocks
+## 3. Positioning and containing blocks
 
 ### 3.1 The position property
 
@@ -574,7 +574,7 @@ This is a conceptual guide. Actual containing blocks, scroll containers, and sta
 
 ---
 
-## 4. Expert — Intrinsic sizing, layout debugging, and production patterns
+## 4. Intrinsic sizing, layout debugging, and production patterns
 
 ### 4.1 Intrinsic and extrinsic sizing
 
