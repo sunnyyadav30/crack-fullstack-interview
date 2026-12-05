@@ -416,8 +416,7 @@ These activities share Internet connectivity but use different application proto
 
 ## 7. Interview Questions and Answers
 
-### Beginner Questions
-
+### Foundational questions
 **1. What is the Internet?**
 
 The Internet is a global network of interconnected networks that communicate using the Internet Protocol suite. It enables devices and systems to exchange data across network boundaries.
@@ -450,8 +449,7 @@ A website is a collection of related web pages and resources, commonly associate
 
 A web application is software accessed through a web interface that enables users to perform tasks. It commonly includes interaction, application logic, and data processing.
 
-### Intermediate Questions
-
+### Applied understanding questions
 **9. Explain the client–server model in the context of the Web.**
 
 A browser or other client initiates a request for a resource or operation. A server receives the request, processes it, and returns a response. The client then interprets the response.
@@ -484,8 +482,7 @@ Yes. A static site can serve JavaScript files that run in the browser and provid
 
 Yes. Dynamic applications commonly cache data, rendered pages, API responses, or other results. Cache rules must account for freshness, authorization, and user-specific content.
 
-### Advanced Questions
-
+### Protocol and internals questions
 **17. Does every web page load with only one HTTP request?**
 
 No. The initial document can reference scripts, stylesheets, images, fonts, and other resources. The browser may issue additional requests to retrieve them. Caches and other optimizations can reduce network requests.
@@ -510,8 +507,7 @@ Yes. A site may serve pre-built pages for documentation or marketing content whi
 
 The user-visible load depends on DNS, connection setup, network latency, response size, resource count, browser processing, JavaScript execution, rendering, and dependencies on other services. A fast initial response does not guarantee a fast complete page.
 
-### Expert-Level Questions
-
+### Architecture and scenario questions
 **23. Why does the Internet use a common protocol suite instead of one proprietary communication system?**
 
 Common standards enable interoperability among independently operated networks and devices. This supports global connectivity and independent evolution. The trade-off is that standards must balance broad compatibility, extensibility, and technical constraints.
