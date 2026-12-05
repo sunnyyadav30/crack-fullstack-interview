@@ -108,3 +108,45 @@ Pre-plan cross-account incident access and evidence retention. A response role s
 - [Amazon GuardDuty](https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html)
 - [Amazon Inspector](https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html)
 - [AWS Security Hub](https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html)
+
+
+## Deep dive: Network threat boundaries and inspection paths
+
+Network security is the combination of reachability, inspection and application-level trust. Start with a data-flow diagram that identifies ingress, east-west traffic, egress, management paths and connections to external networks. Then define which component is allowed to communicate with which destination and why.
+
+### Layered network controls
+
+- **Security groups** are stateful controls attached to network interfaces and should express workload-to-workload intent.
+- **Network ACLs** are stateless subnet-level filters useful for additional boundary controls, but are harder to maintain for complex ephemeral-port traffic.
+- **AWS Network Firewall** provides managed network inspection and filtering for supported VPC traffic paths.
+- **AWS WAF** evaluates HTTP(S) requests using rules such as managed rule groups, rate-based rules and custom match conditions.
+- **AWS Shield** provides DDoS protection capabilities; choose the appropriate tier and architecture for the threat profile.
+- **Route 53 Resolver DNS Firewall** can help control DNS queries from VPCs.
+- **GuardDuty** detects suspicious activity from supported telemetry; it is a detection service, not a packet firewall.
+
+### Ingress and egress are different problems
+
+Ingress controls decide which clients can reach the workload. Egress controls decide where a compromised or misconfigured workload can send data. Teams often focus on inbound security groups and leave outbound access broadly open. Consider controlled egress through inspection points, domain-aware proxies or service endpoints where appropriate. Avoid assuming that a private subnet has no internet egress if it routes through NAT.
+
+### Centralized inspection architecture
+
+~~~mermaid
+flowchart LR
+  Internet((Internet)) --> Edge[CloudFront / WAF / Shield]
+  Edge --> ALB[Public load balancer]
+  ALB --> App[Private application tier]
+  App --> FW[Central egress inspection]
+  FW --> Dest[Approved external destinations]
+  App --> VPCE[VPC endpoints]
+  VPCE --> AWS[AWS service APIs]
+~~~
+
+Actual routing and appliance insertion depend on VPC topology, route tables, Gateway Load Balancer or Network Firewall design. Centralization improves policy consistency but can create bottlenecks and failure dependencies; design for multi-AZ resilience and test route symmetry.
+
+### Incident investigation
+
+When suspicious traffic is detected, preserve relevant logs and timestamps, identify affected ENIs and principals, correlate VPC Flow Logs with DNS, CloudTrail, WAF and workload logs, and determine whether the event is blocked or merely observed. Containment may involve security-group changes, quarantine subnets, credential revocation or workload replacement. Preserve forensic evidence before destroying compromised resources when feasible.
+
+## Additional practical exercise
+
+Design ingress and egress controls for a public API with private workers. Specify WAF rules, security groups, endpoint usage, DNS controls, egress restrictions, logging and incident containment. Explain how a compromised worker could attempt data exfiltration and which controls would detect or prevent it.
