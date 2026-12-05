@@ -822,4 +822,4 @@ The key distinctions to retain:
 
 ---
 
-[← Previous chapter](../01-browser-to-server-lifecycle.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-proxies-gateways-and-routing.md)
+[← Previous chapter](01-browser-to-server-lifecycle.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-proxies-gateways-and-routing.md)
