@@ -2,7 +2,6 @@
 
 > **Level:** Advanced  
 > **Part:** Web Fundamentals  
-> **Previous:** [Web Transport and Connection Security](../02-intermediate/04-web-transport-and-connection-security.md)  
 > **Next:** [HTTP Internals](02-http-internals.md)
 
 ## Learning objectives
@@ -1339,4 +1338,6 @@ Production debugging requires correlating browser timings with infrastructure an
 
 ---
 
-**Next chapter:** [Chapter 09 — HTTP Internals](02-http-internals.md)
+---
+
+[← Previous chapter](../../02-intermediate/04-web-transport-and-connection-security.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-http-internals.md)
