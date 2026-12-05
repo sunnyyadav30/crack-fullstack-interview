@@ -7,7 +7,7 @@
 - Test behavior at unit, integration, and end-to-end levels.
 - Apply accessibility and production delivery practices.
 
-## 1. Beginner: Application Structure
+## 1. Application Structure
 
 A small app can start with a few components. As it grows, organize related code by feature and responsibility rather than creating a folder for every possible abstraction.
 
@@ -41,7 +41,7 @@ This is one possible structure, not a React convention. Choose boundaries that r
 - Custom Hooks encapsulate reusable stateful behavior.
 - API modules isolate network details from rendering.
 
-## 2. Intermediate: Component Design Patterns
+## 2. Component Design Patterns
 
 ### Composition
 Prefer composing smaller components and passing children/slots over inheritance or giant configuration objects.
@@ -55,7 +55,7 @@ A reusable component may support controlled mode (parent supplies value and chan
 ### Custom Hooks
 Use custom Hooks to share behavior such as subscriptions, URL state, or form interactions. A custom Hook shares logic; each call has its own Hook state unless it subscribes to a shared source.
 
-## 3. Advanced: API, Forms and Runtime Validation
+## 3. API, Forms and Runtime Validation
 
 ### API boundaries
 Treat network responses as untrusted data. Parse JSON as unknown and validate it with runtime checks or a schema library before relying on its shape.
@@ -78,7 +78,7 @@ React does not dictate one data-fetching library. Framework loaders, query/cache
 - Model pending, success, and error states explicitly.
 - Consider React 19 Actions and form APIs where supported.
 
-## 4. Expert: Testing, Accessibility and Delivery
+## 4. Testing, Accessibility and Delivery
 
 ### Testing strategy
 - **Unit:** pure reducers, utilities, and domain functions.
