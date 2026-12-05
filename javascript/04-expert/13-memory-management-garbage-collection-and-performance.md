@@ -4,7 +4,7 @@
 
 Understand how JavaScript values remain reachable, how garbage collection reclaims unreachable memory, identify common retention patterns, and measure performance without premature optimization.
 
-## 1. Beginner: Memory and Reachability
+## 1. Memory and Reachability
 
 ### 1.1 Values and memory
 
@@ -47,7 +47,7 @@ function createSession() {
 
 The returned function keeps access to the metadata it uses.
 
-## 2. Intermediate: Garbage Collection Concepts
+## 2. Garbage Collection Concepts
 
 ### 2.1 Mark and sweep
 
@@ -108,7 +108,7 @@ function attachMetadata(object, value) {
 
 WeakMap keys do not keep their objects alive solely because of the map entry. Weak collections are not enumerable because their contents can disappear as a result of garbage collection at unpredictable times.
 
-## 3. Advanced: Memory Diagnostics
+## 3. Memory Diagnostics
 
 ### 3.1 Heap snapshots
 
@@ -139,7 +139,7 @@ WeakRef exposes a weak reference to an object, and FinalizationRegistry can sche
 
 Do not use finalization for critical resource release. Use explicit close/dispose methods for files, sockets, subscriptions, and other resources.
 
-## 4. Expert: Performance Engineering
+## 4. Performance Engineering
 
 ### 4.1 Measure first
 
