@@ -994,8 +994,7 @@ Both repeat tracks to fit available space. `auto-fill` retains empty repeated tr
 **15. What is an implicit grid?**  
 It consists of tracks created automatically when grid placement requires more rows or columns than the explicit grid defines.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **16. Why might a flex item refuse to shrink?**  
 Its automatic minimum size may be based on its min-content contribution. Setting an appropriate minimum such as `min-width: 0` can allow it to shrink.
 
