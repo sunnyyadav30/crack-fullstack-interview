@@ -202,6 +202,56 @@ No. It is not a security boundary and does not protect secrets from runtime insp
 4. Compare a TypeScript `private` property with an ECMAScript `#private` field.
 5. Create a generic in-memory cache that preserves key and value types.
 
+## 10. Implementation Walkthrough: A Typed Repository
+
+Generics let a reusable abstraction preserve the relationship between an entity and its identifier without losing the concrete entity type.
+
+```ts
+interface Entity {
+  id: string;
+}
+
+interface Repository<T extends Entity> {
+  findById(id: T['id']): Promise<T | null>;
+  save(entity: T): Promise<void>;
+}
+
+type Customer = Entity & {
+  email: string;
+  displayName: string;
+};
+
+class InMemoryRepository<T extends Entity> implements Repository<T> {
+  private readonly records = new Map<string, T>();
+
+  async findById(id: string): Promise<T | null> {
+    return this.records.get(id) ?? null;
+  }
+
+  async save(entity: T): Promise<void> {
+    this.records.set(entity.id, entity);
+  }
+}
+
+const customers = new InMemoryRepository<Customer>();
+await customers.save({
+  id: 'c-1',
+  email: 'ada@example.com',
+  displayName: 'Ada',
+});
+
+const customer = await customers.findById('c-1');
+// customer: Customer | null
+```
+
+The constraint `T extends Entity` guarantees that every stored value has an identifier. The repository still preserves the more specific `Customer` type at call sites.
+
+This is a useful pattern, but do not create a generic repository for every database table automatically. A domain-specific query may be clearer and safer than a generic abstraction that hides important business rules.
+
+### TypeScript types versus runtime classes
+
+Classes exist at runtime and can create objects. Interfaces, aliases, and generic parameters are erased during compilation. Use a class when runtime identity or behavior is required; use interfaces and type aliases to describe contracts without creating runtime values.
+
 ## 11. Key Takeaways
 - Classes provide runtime behavior; interfaces and `implements` provide compile-time contracts.
 - TypeScript access modifiers are not all runtime privacy mechanisms.
