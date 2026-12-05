@@ -4,7 +4,7 @@
 
 Understand JavaScript objects as property collections with identity, inspect property descriptors, explain prototype delegation, and compare constructor functions, Object.create, and class syntax.
 
-## 1. Beginner: Objects and Properties
+## 1. Objects and Properties
 
 ### 1.1 Creating objects
 
@@ -56,7 +56,7 @@ console.log(first.id); // 2
 
 Assignment copies the reference value, not the object itself.
 
-## 2. Intermediate: Property Descriptors and Prototypes
+## 2. Property Descriptors and Prototypes
 
 ### 2.1 Property descriptors
 
@@ -148,7 +148,7 @@ Object.hasOwn(data, "own");       // true
 Object.hasOwn(data, "inherited"); // false
 ```
 
-## 3. Advanced: Constructors and Classes
+## 3. Constructors and Classes
 
 ### 3.1 Constructor functions
 
@@ -229,7 +229,7 @@ class TokenStore {
 
 Private fields are language-enforced private elements, not ordinary string-named properties.
 
-## 4. Expert: Object Model and Design Trade-offs
+## 4. Object Model and Design Trade-offs
 
 ### 4.1 Composition versus inheritance
 
