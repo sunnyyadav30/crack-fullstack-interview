@@ -268,8 +268,7 @@ A closure hides a binding from ordinary external lexical access, but it is not a
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a closure?**  
 A closure is a function together with the lexical environment it retains access to.
 
@@ -285,8 +284,7 @@ A function that returns another function, often configured with values captured 
 **5. What does lexical scope mean?**  
 Identifier visibility follows source-code nesting rather than the dynamic caller chain.
 
-### Intermediate
-
+### Applied understanding questions
 **6. How can closures implement private state?**  
 Keep a variable in an outer function and expose controlled methods that close over it.
 
@@ -302,8 +300,7 @@ It creates a distinct per-iteration binding for the loop variable.
 **10. Can multiple functions share one closure environment?**  
 Yes. Several functions created in the same scope can access the same bindings.
 
-### Advanced
-
+### Internals and debugging questions
 **11. When can captured memory be reclaimed?**  
 When it becomes unreachable from program roots; a live closure can keep captured state reachable.
 
@@ -319,8 +316,7 @@ Stale results, incorrect keys, side effects, and unbounded cache growth.
 **15. Is closure privacy a security boundary?**  
 No. It is encapsulation within language semantics, not isolation from compromised code or runtime inspection.
 
-### Expert
-
+### Engineering scenario questions
 **16. What is the difference between a closure and an execution context?**  
 A closure is a function plus access to its lexical environment; an execution context is the specification model for one evaluation.
 
