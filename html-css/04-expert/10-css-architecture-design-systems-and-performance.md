@@ -20,7 +20,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — Why CSS architecture matters
+## 1. Why CSS architecture matters
 
 ### 1.1 What is CSS architecture?
 
@@ -208,7 +208,7 @@ There is no universally correct folder structure. Choose one that matches how th
 
 ---
 
-## 2. Intermediate — CSS organization methodologies
+## 2. CSS organization methodologies
 
 ### 2.1 ITCSS: organize by specificity and reach
 
@@ -426,7 +426,7 @@ There is no universal winner. Consider team familiarity, application framework, 
 
 ---
 
-## 3. Advanced — Design tokens and theming
+## 3. Design tokens and theming
 
 ### 3.1 What are design tokens?
 
@@ -672,7 +672,7 @@ The source of truth may be a repository, design tool, or token management platfo
 
 ---
 
-## 4. Expert — Scaling, performance, and governance
+## 4. Scaling, performance, and governance
 
 ### 4.1 CSS performance: what actually matters?
 
