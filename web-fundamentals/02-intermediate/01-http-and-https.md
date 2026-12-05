@@ -957,11 +957,3 @@ Next, we will study how DNS resolves domain names, how recursive and authoritati
 ---
 
 [← Previous chapter](../01-basic/03-urls-domains-and-web-hosting.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-dns.md)
-
----
-
-[← Previous chapter](../01-basic/03-urls-domains-and-web-hosting.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-dns.md)
-
----
-
-[← Previous chapter](../../01-basic/03-urls-domains-and-web-hosting.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-dns.md)
