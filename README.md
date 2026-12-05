@@ -15,7 +15,7 @@ Navigate through the topics covered in this repository. Each subject focuses on 
 | 03 | [JavaScript](javascript/README.md) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
 | 04 | [TypeScript](typescript/README.md) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
 | 05 | [React.js](react/README.md) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
-| 06 | [Next.js](#6-nextjs) | App Router, SSR, SSG, ISR, Server Components, Caching |
+| 06 | [Next.js](nextjs/README.md) | App Router, Server Components, Rendering, Caching, APIs, Security |
 | 07 | [Node.js](#7-nodejs) | Architecture, Event Loop, Streams, Modules, Asynchronous Programming |
 | 08 | [Web Accessibility](#8-web-accessibility) | WCAG, ARIA, Keyboard Navigation, Screen Readers |
 | 09 | [Web Optimization](#9-web-optimization) | Core Web Vitals, Caching, Lazy Loading, Performance |
