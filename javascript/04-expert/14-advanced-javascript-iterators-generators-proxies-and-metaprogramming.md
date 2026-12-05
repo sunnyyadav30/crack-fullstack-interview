@@ -294,8 +294,7 @@ Potential downsides:
 
 ## 8. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is an iterable?**  
 An object that provides a method at Symbol.iterator returning an iterator.
 
@@ -311,8 +310,7 @@ A function that can suspend and resume execution using yield and returns an iter
 **5. Are generators eager?**  
 No. They produce values on demand when advanced.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the difference between yield and return?**  
 Yield suspends a generator and can later resume it; return completes the generator.
 
@@ -328,8 +326,7 @@ An object whose Symbol.asyncIterator method returns an iterator whose next resul
 **10. What is an async generator?**  
 A generator that can await asynchronous work and yields values through the async iteration protocol.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What is a Proxy?**  
 An object that wraps a target and intercepts selected fundamental operations through traps.
 
@@ -345,8 +342,7 @@ It preserves correct this behavior for accessors and inherited property operatio
 **15. What is a revocable Proxy?**  
 A proxy that can be explicitly disabled through a revoke function.
 
-### Expert
-
+### Engineering scenario questions
 **16. When would you design a custom iterable?**  
 When a domain object naturally represents a sequence that should be consumed by for...of, spread, or other iterable consumers.
 
