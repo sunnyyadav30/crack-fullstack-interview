@@ -6,7 +6,7 @@
 - Combine Context and reducers without creating unnecessary global state.
 - Understand external-store subscriptions and state architecture trade-offs.
 
-## 1. Beginner: Context
+## 1. Context
 
 Context lets a component receive information from a distant parent without forwarding it through every intermediate component.
 
@@ -31,7 +31,7 @@ function App() {
 
 In modern React, a context object can also be rendered directly as a provider with `<ThemeContext value="dark">` (React 19). The `.Provider` form remains supported.
 
-## 2. Intermediate: Provider Values and Updates
+## 2. Provider Values and Updates
 
 A context consumer reads the value from the closest matching provider above it. When the provider value changes according to `Object.is`, consumers that read that context are updated.
 
@@ -39,7 +39,7 @@ Avoid creating a new object value on every provider render if it causes unnecess
 
 Context is not a replacement for all props. Props make dependencies explicit; composition can avoid passing data through layers; Context is useful for genuinely shared information such as theme, locale, or authenticated identity.
 
-## 3. Advanced: Reducers and Context Together
+## 3. Reducers and Context Together
 
 A reducer centralizes state transitions. Context can distribute the state and dispatch function.
 
@@ -80,7 +80,7 @@ function useCart() {
 
 Separate state and dispatch contexts when consumers need different parts of the contract. This can reduce updates to dispatch-only consumers, but profile before adding complexity.
 
-## 4. Expert: External Stores and React 19 Actions
+## 4. External Stores and React 19 Actions
 
 ### useSyncExternalStore
 Use `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)` when integrating a store outside React. The store must provide a stable snapshot until its data changes; returning a fresh object on every read can cause repeated updates.
