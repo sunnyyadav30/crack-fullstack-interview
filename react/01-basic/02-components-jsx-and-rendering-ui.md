@@ -6,7 +6,7 @@
 - Render conditional content and collections with stable keys.
 - Understand component purity and the render/commit distinction.
 
-## 1. Beginner: Components and JSX
+## 1. Components and JSX
 
 A function component is a JavaScript function whose name starts with a capital letter and which returns React nodes.
 
@@ -49,7 +49,7 @@ function Profile() {
 
 JSX expressions can contain values and expressions, but statements such as `if` cannot be placed directly inside braces. Use normal JavaScript around the JSX or conditional expressions.
 
-## 2. Intermediate: Conditional and List Rendering
+## 2. Conditional and List Rendering
 
 ### Conditional rendering
 ```jsx
@@ -86,7 +86,7 @@ A key lets React match siblings across renders. Prefer stable IDs from the data.
 ### Fragments
 Use `<>...</>` or `<Fragment>` to group children without an extra DOM element. The explicit Fragment form supports a key when rendering a list of grouped nodes.
 
-## 3. Advanced: Render Purity and Component Identity
+## 3. Render Purity and Component Identity
 
 React may render a component more than once, pause or abandon render work, or render again with updated inputs. Rendering must therefore be pure: calculate JSX from inputs without mutating external values, starting timers, or performing network requests.
 
@@ -104,7 +104,7 @@ Better: represent information that affects UI as props or state and update it th
 ### Component identity
 React associates state with a component's position and identity in the rendered tree. Changing a component's key or type can reset its state. Defining a component function inside another component can create a new component identity on each render; define component types at module scope unless there is a deliberate reason not to.
 
-## 4. Expert: Rendering Model
+## 4. Rendering Model
 
 ```mermaid
 flowchart TD
