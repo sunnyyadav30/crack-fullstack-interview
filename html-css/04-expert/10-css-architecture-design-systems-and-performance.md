@@ -1114,8 +1114,7 @@ They allow semantic values to be changed at a scope, such as the root or a theme
 **17. What is the purpose of a component styling contract?**  
 It documents supported variants, sizes, states, slots, and customization hooks so consumers do not depend on internal markup.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **18. How do cascade layers affect specificity?**  
 Layer precedence is considered before specificity for declarations in different layers of the same origin and importance. Later layers win for normal declarations; important layer order is reversed.
 
