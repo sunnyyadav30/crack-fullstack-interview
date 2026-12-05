@@ -27,6 +27,8 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
 | 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
 
+> **Repository status:** Six subjects currently have detailed chapter roadmaps and learning content: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, and Next.js. The remaining ten topics are part of the learning roadmap and will be developed separately.
+
 ### Learning Levels
 
 Each developed subject organizes its chapters into four difficulty-based folders. Difficulty is assigned at the chapter level; individual chapters focus on one topic and do not repeat all four levels:
