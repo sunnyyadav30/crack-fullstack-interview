@@ -820,4 +820,6 @@ The key distinctions to retain:
 - Conditional requests support efficient revalidation and concurrency control.
 - Proxies and CDNs are active protocol participants and security boundaries.
 
-**Next chapter:** Chapter 10 — Proxies, Gateways, and Routing.
+---
+
+[← Previous chapter](../01-browser-to-server-lifecycle.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-proxies-gateways-and-routing.md)
