@@ -683,8 +683,7 @@ Run tests only against systems you own or are authorized to test. A load generat
 
 ## 16. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is web performance?**  
 How quickly and efficiently a web application loads, renders, responds to interactions, and transfers data from the user's perspective.
 
@@ -709,8 +708,7 @@ Lab data comes from controlled tests; field data is collected from real users an
 **8. What is a CDN?**  
 A geographically distributed delivery network that can serve content closer to users and reduce origin load.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What is the critical rendering path?**  
 The sequence of parsing HTML/CSS, building rendering structures, calculating layout, painting, and compositing pixels.
 
@@ -747,8 +745,7 @@ A probe used to determine whether an instance or service should receive traffic 
 **20. Why are unbounded queues dangerous?**  
 They turn overload into growing latency and memory consumption, potentially causing system-wide failure.
 
-### Advanced
-
+### Protocol and internals questions
 **21. Explain Little's Law.**  
 Average in-flight work equals throughput multiplied by average time in the system: L = λW.
 
@@ -785,8 +782,7 @@ It may respond successfully but return incorrect, incomplete, stale, or unusably
 **32. Why can autoscaling make a database outage worse?**  
 New application instances may create additional database connections and request load, amplifying pressure on the failing dependency.
 
-### Expert
-
+### Architecture and scenario questions
 **33. How would you investigate poor mobile LCP?**  
 Segment field data by device and connection, identify the LCP element, inspect TTFB and resource timing, analyze critical CSS/JS and image discovery, then validate targeted changes in lab and field data.
 
