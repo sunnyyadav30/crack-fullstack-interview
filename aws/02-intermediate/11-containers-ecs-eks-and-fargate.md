@@ -103,3 +103,50 @@ Use rolling or blue/green deployments with health checks and rollback criteria. 
 - [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html)
 - [AWS Fargate](https://docs.aws.amazon.com/AmazonECS/latest/userguide/what-is-fargate.html)
 - [Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html)
+
+
+## Deep dive: Container scheduling and operational boundaries
+
+A container image packages an application and its runtime dependencies. A container is an isolated process created from that image; it still shares the host kernel. Containers improve packaging consistency but do not automatically provide orchestration, security isolation equivalent to a VM, durable storage or high availability.
+
+### ECS, EKS and Fargate
+
+**ECS** is AWS's container orchestration service. A task definition describes containers, images, resources, networking, logging and roles. A service maintains desired task count and integrates with load balancers and deployment controls.
+
+**EKS** is managed Kubernetes control plane. Teams use Kubernetes APIs and ecosystem tooling, while remaining responsible for cluster configuration, workload security, add-ons, upgrades and node or pod capacity decisions. EKS is useful when Kubernetes compatibility and ecosystem portability justify the added operational complexity.
+
+**Fargate** is a serverless compute option for supported ECS tasks and EKS pods. It removes direct host management, but users still define CPU/memory, networking, task/pod permissions, storage and scaling behavior. Fargate is not itself an orchestrator.
+
+### Task role versus execution role
+
+For ECS, the task execution role is used by the ECS agent for operations such as pulling images and sending logs. The task role is made available to application code inside the task for AWS API access. Giving application code the execution role's permissions unnecessarily expands the blast radius.
+
+### Networking and service discovery
+
+With the awsvpc network mode, tasks receive their own elastic network interfaces and security-group treatment. Decide whether tasks run in private subnets, how they reach image registries and AWS APIs, and whether VPC endpoints or NAT are required. Service discovery and load-balancer target registration should reflect how clients find healthy tasks.
+
+~~~mermaid
+flowchart TD
+  User[Client] --> ALB[Application Load Balancer]
+  ALB --> ECS[ECS service]
+  ECS --> T1[Task: API container]
+  ECS --> T2[Task: API container]
+  T1 --> DB[(Database)]
+  T2 --> DB
+  T1 --> Logs[CloudWatch Logs]
+  T2 --> Logs
+  ECR[Amazon ECR image] --> T1
+  ECR --> T2
+~~~
+
+### Deployments and graceful termination
+
+A deployment replaces running tasks or pods with a new version according to configured rollout behavior. Health checks, deployment circuit breakers, minimum healthy capacity and maximum capacity determine how safely the service rolls forward or back. Applications should handle SIGTERM, stop accepting new work, finish bounded in-flight requests and close resources. A container that exits immediately on termination can interrupt requests even if orchestration settings appear correct.
+
+### Image and runtime security
+
+Use small trusted base images, pin dependencies, scan images, avoid embedding secrets, run as non-root where possible and keep images immutable. Use task or pod roles for runtime AWS access. Set CPU and memory requests/limits thoughtfully and monitor throttling, restarts, OOM kills and scheduling failures.
+
+## Additional practical exercise
+
+Deploy a stateless API using ECS Fargate behind an ALB. Define task and execution roles, private subnet connectivity, image lifecycle, health checks, autoscaling signals, deployment rollback and log/metric alarms. Explain when EKS would be justified instead.
