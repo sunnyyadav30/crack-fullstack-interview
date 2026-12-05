@@ -20,7 +20,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — Responsive design foundations
+## 1. Responsive design foundations
 
 ### 1.1 What is responsive web design?
 
@@ -236,7 +236,7 @@ Always test with browser zoom, increased default text size, and real content.
 
 ---
 
-## 2. Intermediate — Media queries and responsive behavior
+## 2. Media queries and responsive behavior
 
 ### 2.1 Media query syntax
 
@@ -462,7 +462,7 @@ If a product uses a collapsed menu, the interactive behavior must be implemented
 
 ---
 
-## 3. Advanced — Container queries and modern CSS
+## 3. Container queries and modern CSS
 
 ### 3.1 Why container queries?
 
@@ -736,7 +736,7 @@ For normal declarations, later layers have precedence over earlier layers within
 
 ---
 
-## 4. Expert — Robust responsive architecture
+## 4. Robust responsive architecture
 
 ### 4.1 Content-first responsive workflow
 
