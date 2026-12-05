@@ -950,8 +950,7 @@ The direct-child selector targets only the first paragraph. The descendant selec
 
 ## 9. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is CSS?**
 
 CSS is a style sheet language that describes how HTML and other structured documents are presented. It controls typography, colors, spacing, layout, and visual behavior across different contexts.
@@ -972,8 +971,7 @@ A class selector begins with a dot and can match many elements. An ID selector b
 
 `em` is relative to the relevant element's computed font size, with special reference rules for the `font-size` property. `rem` is relative to the root element's font size.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the difference between a pseudo-class and a pseudo-element?**
 
 A pseudo-class selects an element based on state, position, or condition, such as `:hover` or `:first-child`. A pseudo-element represents or styles a specific part of an element or generated box, such as `::before` or `::first-line`.
@@ -998,8 +996,7 @@ It matches an element when the browser determines that focus should be visibly i
 
 Both can group selectors. `:is()` contributes the specificity of its most specific argument, while `:where()` always has zero specificity.
 
-### Advanced
-
+### Layout, rendering and debugging questions
 **12. What is the CSS cascade?**
 
 The cascade is the algorithm that resolves competing declarations. It considers origin, importance, cascade layers, specificity, scope proximity where relevant, and source order.
