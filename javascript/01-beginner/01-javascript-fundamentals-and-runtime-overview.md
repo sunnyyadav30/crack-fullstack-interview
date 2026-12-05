@@ -247,8 +247,7 @@ Feature detection checks the capability the code needs rather than guessing from
 
 ## 8. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is JavaScript?**  
 JavaScript is a high-level, dynamically typed, multi-paradigm language standardized as ECMAScript and commonly used in browsers and server runtimes.
 
@@ -264,8 +263,7 @@ A variable binding can refer to values of different types over time; the type be
 **5. What is the difference between `let` and `const`?**  
 Both are block-scoped. `let` permits reassignment; `const` does not permit rebinding after initialization.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is a JavaScript engine?**  
 It is an implementation that parses and executes JavaScript according to the language semantics, often with bytecode and optimization stages.
 
@@ -281,8 +279,7 @@ Language syntax and built-ins often can, but browser-specific APIs such as `docu
 **10. Does `const` make an object immutable?**  
 No. It prevents reassignment of the binding; object properties can still be changed unless separately restricted.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What is the difference between a script and an ES module?**  
 Modules have their own scope, support imports/exports, and always execute in strict mode. Classic scripts have different global and loading semantics.
 
@@ -298,8 +295,7 @@ Feature detection checks the actual capability and is more robust to unusual or 
 **15. Does ECMAScript specify V8's optimization pipeline?**  
 No. It specifies observable language semantics, not an engine's internal implementation strategy.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you investigate behavior that differs across runtimes?**  
 Create a minimal reproduction, isolate language behavior from host API behavior, consult the specification and compatibility references, then test all supported runtime versions.
 
