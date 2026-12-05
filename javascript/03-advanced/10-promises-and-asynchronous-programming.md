@@ -321,8 +321,7 @@ Handle errors at the layer that can make a meaningful decision. Avoid catching e
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a Promise?**  
 An object representing the eventual fulfillment or rejection of an asynchronous operation.
 
@@ -338,8 +337,7 @@ A new Promise representing the result of the handler or adopted returned Promise
 **5. What does finally do?**  
 It runs after settlement for cleanup and generally preserves the original outcome unless it fails.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What happens when a then handler throws?**  
 The Promise returned by then becomes rejected with that thrown value.
 
@@ -355,8 +353,7 @@ Race returns the first settlement; any returns the first fulfillment or rejects 
 **10. Does async always return a Promise?**  
 Yes. Return values fulfill it and thrown errors reject it.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What does await do?**  
 It suspends the async function's continuation until the value settles, then resumes through Promise job scheduling.
 
@@ -372,8 +369,7 @@ Use AbortController and pass its signal to fetch.
 **15. What is a floating Promise?**  
 A Promise whose result is not returned, awaited, or handled, making completion and errors easy to lose.
 
-### Expert
-
+### Engineering scenario questions
 **16. Why are retries dangerous for writes?**  
 The first attempt may have succeeded despite a lost response; retrying can duplicate side effects unless the operation is idempotent or protected.
 
