@@ -1,7 +1,6 @@
 # Chapter 04: HTTP and HTTPS Fundamentals
 
 > **Level:** Intermediate  
-> **Learning progression:** Beginner → Intermediate → Advanced → Expert  
 > **Estimated study time:** 2–3 hours
 
 ## 1. Learning Objectives
@@ -955,4 +954,6 @@ Next, we will study how DNS resolves domain names, how recursive and authoritati
 
 ---
 
-[← Back to Web Fundamentals](../README.md)
+---
+
+[← Previous chapter](../01-basic/03-urls-domains-and-web-hosting.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-dns.md)
