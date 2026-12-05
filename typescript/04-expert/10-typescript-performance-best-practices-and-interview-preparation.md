@@ -6,7 +6,7 @@
 - Avoid unsafe assertions, widening surprises, and declaration complexity.
 - Prepare for senior-level TypeScript interviews using trade-off reasoning.
 
-## 1. Beginner: Safe Defaults
+## 1. Safe Defaults
 
 - Enable `strict` and address diagnostics rather than suppressing them globally.
 - Prefer `unknown` at trust boundaries and narrow before use.
@@ -16,7 +16,7 @@
 
 A type system is most valuable when contracts are trustworthy. If every boundary is cast to a desired type, the compiler cannot protect the application.
 
-## 2. Intermediate: Inference and API Design
+## 2. Inference and API Design
 
 ### Widening and narrowing
 ```ts
@@ -49,7 +49,7 @@ function parsePort(value: unknown): number {
 - Use overloads only when they improve the call-site contract.
 - Consider declaration compatibility and semantic versioning when changing exported types.
 
-## 3. Advanced: Type Checker Performance
+## 3. Type Checker Performance
 
 Common sources of slow checking:
 - Huge unions and intersections.
@@ -69,7 +69,7 @@ Use diagnostics and traces to identify the expensive part before changing types.
 ### Declaration performance
 Library declarations are part of the consumer's compilation workload. Keep exported types comprehensible, avoid enormous inferred signatures, and test a representative consumer project.
 
-## 4. Expert: Sustainable Type Design
+## 4. Sustainable Type Design
 - Treat public types as versioned API surface.
 - Prefer composition and discriminated unions to broad optional bags.
 - Avoid leaking `any` from third-party declarations.
