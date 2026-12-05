@@ -132,3 +132,60 @@ Keep databases private and allow only required application-to-database traffic. 
 - [Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
 - [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
 - [VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html)
+
+
+## Deep dive: How a packet reaches an AWS workload
+
+VPC networking becomes easier when every connection is traced hop by hop. A route table selects a next hop based on the destination. Security groups filter traffic at network interfaces and are stateful. Network ACLs filter at subnet boundaries and are stateless. DNS, host firewalls, application listeners and authentication add separate layers; a successful route lookup alone does not establish end-to-end connectivity.
+
+### Public and private are routing properties
+
+A subnet is commonly called public when its associated route table sends internet-bound IPv4 traffic to an Internet Gateway. A resource also needs a public address and suitable security rules to communicate directly with the internet. A private subnet does not have that direct route. It may reach the internet through a NAT Gateway, or access supported AWS services through VPC endpoints without using public internet routing.
+
+~~~mermaid
+flowchart TB
+  Internet((Internet)) --> IGW[Internet Gateway]
+  IGW --> Public[Public subnet: load balancer]
+  Public --> App[Private application subnet]
+  App --> DB[Private database subnet]
+  App --> NAT[NAT Gateway in public subnet]
+  NAT --> IGW
+  App --> S3EP[S3 gateway endpoint]
+  S3EP --> S3[(Amazon S3)]
+~~~
+
+### Route selection and return paths
+
+VPC route tables use the most specific matching route. A subnet has an implicit association with the main route table unless explicitly associated with another. When troubleshooting, inspect both the forward and return path, including routes in connected VPCs, Transit Gateway route tables and on-premises routers. A route in one direction does not guarantee a valid reverse route.
+
+### Security group versus NACL behavior
+
+Security groups are attached to network interfaces and track connection state. If inbound traffic is allowed, response traffic is automatically permitted by the stateful connection tracking model. NACLs apply at subnet boundaries, evaluate ordered rules and are stateless, so both directions and ephemeral return ports must be allowed. Keep rules narrow and document the traffic matrix.
+
+### NAT Gateway availability and cost
+
+A NAT Gateway is AZ-scoped. If private subnets in multiple AZs all use one NAT Gateway in a single AZ, they depend on that AZ and may incur cross-AZ transfer. Deploying NAT per AZ can improve isolation and resilience but adds hourly and data-processing cost. For supported AWS service access, gateway or interface endpoints may reduce NAT dependence and keep traffic on private AWS connectivity.
+
+### Connectivity choices
+
+| Need | Common option | Trade-off |
+|---|---|---|
+| Two VPCs, limited point-to-point topology | VPC peering | Non-transitive; route management grows with mesh size |
+| Many VPCs and on-premises networks | Transit Gateway | Central routing and segmentation; attachment and data costs |
+| Private access to a provider service | PrivateLink | Narrow service access without broad VPC routing |
+| Encrypted connection over internet | Site-to-Site VPN | Variable internet path characteristics |
+| Dedicated connectivity from a site | Direct Connect | Dedicated path; encryption must be designed separately |
+
+### A disciplined connectivity troubleshooting sequence
+
+1. Resolve the hostname and verify the destination IP.
+2. Confirm source and destination ENIs, subnets and CIDRs.
+3. Inspect subnet route tables and the most-specific matching routes.
+4. Verify IGW, NAT, endpoint, peering or Transit Gateway routes.
+5. Check security groups on both sides and NACL rules in both directions.
+6. Inspect host firewall, listening port, TLS and application authentication.
+7. Use VPC Flow Logs to identify accepted or rejected traffic and Reachability Analyzer to reason about supported network paths.
+
+## Additional practical exercise
+
+Design a three-tier VPC across two AZs. Produce a traffic matrix for internet-to-ALB, ALB-to-application, application-to-database and application-to-S3. For each flow, identify routes, security-group rules, NACL considerations and the diagnostic evidence you would collect if it failed.
