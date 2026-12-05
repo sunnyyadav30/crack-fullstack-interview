@@ -6,7 +6,7 @@
 - Explain batching, identity, preservation, and reset behavior.
 - Choose state structure and ownership that avoid synchronization bugs.
 
-## 1. Beginner: State and useState
+## 1. State and useState
 
 Props are inputs from a parent; state is information a component remembers between renders. State is local to a component instance and updates cause React to render again.
 
@@ -43,7 +43,7 @@ function Counter() {
 ```
 The example increments by one, not three, because all three handlers use the same render snapshot.
 
-## 2. Intermediate: Queuing and Batching Updates
+## 2. Queuing and Batching Updates
 
 Use updater functions when the next value depends on the previous queued value.
 
@@ -68,7 +68,7 @@ setItems(previous => [...previous, newItem]);
 
 Spread is shallow. For nested data, copy each changed level or choose a state structure that avoids deeply nested updates.
 
-## 3. Advanced: State Structure and Identity
+## 3. State Structure and Identity
 
 ### Avoid redundant state
 If a value can be calculated from existing props or state during render, do not usually store a second copy and synchronize it with an Effect.
@@ -92,7 +92,7 @@ When recipient identity changes, React treats it as a different Chat instance an
 ### Lifting and colocation
 Keep state close to the components that use it. Lift it to a common ancestor only when multiple components need to coordinate around the same source of truth.
 
-## 4. Expert: Rendering and Commit
+## 4. Rendering and Commit
 
 A state setter schedules React work. During render React calls components to calculate the next UI; reconciliation determines what changed; commit applies necessary host updates. Concurrent rendering can interrupt or restart render work, so render must be pure.
 
