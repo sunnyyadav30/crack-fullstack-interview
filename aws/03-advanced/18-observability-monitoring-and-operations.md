@@ -97,3 +97,45 @@ Define SLIs and SLOs around user experience. Use error budgets to balance delive
 - [AWS Config](https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html)
 - [AWS X-Ray](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html)
 - [AWS Well-Architected Operational Excellence](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html)
+
+
+## Deep dive: Observability as a production feedback loop
+
+Monitoring tells operators whether known conditions are healthy. Observability helps explain unfamiliar behavior by examining emitted telemetry. A production-ready service needs metrics, logs and traces with consistent correlation identifiers and useful context.
+
+### The three telemetry signals
+
+- **Metrics** are numeric time series suitable for dashboards, alerts and trend analysis. Use counters for totals, gauges for current values and histograms for distributions.
+- **Logs** are event records. Structured JSON logs make it easier to filter by request ID, tenant, severity and error category.
+- **Traces** connect spans across services so operators can see where a distributed request spent time and where it failed.
+
+Avoid high-cardinality metric labels such as user ID or raw request ID; they can create expensive and unmanageable time series. Put high-cardinality context in logs or traces instead.
+
+### Alert on user impact and actionable symptoms
+
+A useful alert indicates a user-visible or imminent failure, has an owner and suggests a response. Alerting on every CPU fluctuation creates noise. Combine symptom alerts such as elevated error rate or p99 latency with cause-oriented dashboards such as CPU saturation, database connections and queue age.
+
+### CloudWatch, CloudTrail and AWS Config
+
+CloudWatch collects metrics, logs and alarms for operational health. CloudTrail records supported AWS API activity for auditing and investigation. AWS Config records resource configuration and evaluates compliance rules. They answer different questions and should be integrated rather than treated as substitutes.
+
+### Incident workflow
+
+~~~mermaid
+flowchart TD
+  Alert[Alert or customer report] --> Triage[Assess severity and user impact]
+  Triage --> Mitigate[Mitigate / stop the impact]
+  Mitigate --> Diagnose[Correlate metrics, logs, traces and changes]
+  Diagnose --> Recover[Restore service and validate data]
+  Recover --> Communicate[Update stakeholders]
+  Communicate --> Review[Blameless post-incident review]
+  Review --> Actions[Prioritized corrective actions]
+~~~
+
+### Operational readiness
+
+Before launch, define dashboards, alert owners, on-call escalation, runbooks, dependency maps, backup/restore procedures, deployment rollback and incident communication. Test that alerts actually fire and that responders have the IAM access needed to investigate. A dashboard that nobody checks is not an operational control.
+
+## Additional practical exercise
+
+Define an observability plan for an API backed by SQS and RDS. Include SLIs, SLOs, dashboards, structured log fields, trace propagation, alert thresholds, queue-age alarms and a runbook for database saturation.
