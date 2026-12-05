@@ -2,79 +2,145 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Distinguish availability, reliability, resilience, fault tolerance and durability.
+- Calculate availability budgets and understand dependency effects.
+- Design redundancy, health detection, failover, backup and disaster recovery.
+- Define RTO/RPO and validate recovery through realistic exercises.
 
-- Design systems that continue operating through component failures and recover within defined business objectives.
-- Explain the core mechanisms and how they affect application behavior.
-- Apply the concepts to a production-oriented architecture.
-- Evaluate reliability, security, cost and operational trade-offs.
+## 1. Reliability vocabulary
 
-## 1. Core concepts and internal workings
+- **Availability:** whether a service is usable when needed.
+- **Reliability:** probability that a system performs correctly over a period.
+- **Resilience:** ability to withstand and recover from disruption.
+- **Fault tolerance:** ability to continue providing defined service despite specified faults.
+- **Durability:** likelihood that stored data remains intact and is not lost.
 
-High availability minimizes service interruption; fault tolerance masks or contains failures; disaster recovery restores service after a major disruption. Define RTO (maximum targeted recovery time) and RPO (maximum targeted data-loss window) with business owners.
+High availability is not synonymous with zero downtime. Define which user journeys and failure modes are included in the objective.
 
-Use redundancy across independent failure domains, health-based routing, replicated data, tested backups and documented recovery procedures. Active-active and active-passive are different operating modes, not guarantees by themselves.
+## 2. Availability objectives and error budgets
 
-## 2. Architecture and practical application
+Availability is often expressed as a percentage over a time window. Approximate allowed downtime for a 30-day month:
+
+| Availability target | Approximate downtime |
+|---|---:|
+| 99% | 7 hours 12 minutes |
+| 99.9% | 43 minutes 12 seconds |
+| 99.95% | 21 minutes 36 seconds |
+| 99.99% | 4 minutes 19 seconds |
+
+The exact budget depends on the measurement window and definition of an eligible request. An SLO of 99.9% means the service can consume its error budget; it does not mean every component must independently meet the same percentage.
+
+## 3. Dependency availability
+
+For a serial request path where every dependency must succeed, and assuming independent failures, approximate availability is the product of component availabilities.
+
+If an API (99.95%), database (99.99%) and identity service (99.9%) are all required:
+
+`0.9995 × 0.9999 × 0.999 ≈ 99.84%`
+
+Real failures are often correlated, so this model is only a first approximation. Redundancy can improve availability when failover is independent and works correctly.
+
+## 4. Redundancy and failover patterns
+
+- **Active-active:** multiple instances serve traffic concurrently.
+- **Active-passive:** a standby takes over after failure.
+- **N+1 capacity:** enough spare capacity remains after losing one component.
+- **Health-based routing:** traffic avoids targets that fail defined health checks.
+- **Bulkheads:** isolate resource pools so one workload cannot exhaust all capacity.
+- **Graceful degradation:** preserve critical functions while optional features are disabled.
 
 ```mermaid
 flowchart TB
-  U[Users] --> G[Traffic manager]
-  G --> A[Region A: app + data]
-  G --> B[Region B: standby or active app + replicated data]
-  A <--> R[Replication / recovery process]
-  B <--> R
+  U[Users] --> G[Health-aware traffic routing]
+  G --> A[Primary region]
+  G -. failover .-> B[Recovery region]
+  A --> DB1[(Primary data)]
+  DB1 -. replication / backup .-> DB2[(Recovery data)]
+  OPS[Runbook + responders] --> G
+  OPS --> DB2
 ```
-A backup is useful only if it can be restored within the required objectives.
 
-## 3. Trade-offs and design decisions
+Failover must account for application capacity, data consistency, DNS/client caching, identity, secrets, certificates, network paths and third-party dependencies.
 
-Synchronous replication can reduce data loss but adds latency and can affect availability. Asynchronous replication improves distance tolerance but permits a non-zero RPO. Active-active improves failover speed but complicates conflict resolution and consistency.
+## 5. Disaster recovery objectives
 
-Evaluate alternatives against explicit requirements: availability, latency, throughput, consistency, security, regulatory constraints, cost and team capability. Record assumptions and revisit them when the workload changes.
+- **RTO (Recovery Time Objective):** maximum targeted time to restore a service after disruption.
+- **RPO (Recovery Point Objective):** maximum targeted amount of data loss measured in time.
 
-## 4. Production best practices
+Common strategies:
+- Backup and restore: lowest standby cost, often longest RTO.
+- Pilot light: core data and minimal infrastructure remain ready.
+- Warm standby: scaled-down environment is continuously available.
+- Hot standby / active-active: fastest recovery potential, highest cost and complexity.
 
-- Define ownership, service objectives and operational runbooks before production.
-- Automate repeatable provisioning, deployment, policy enforcement and recovery.
-- Use least privilege, managed identity and secure secret handling.
-- Instrument critical user journeys with actionable telemetry.
-- Test failure modes and recovery procedures regularly.
-- Measure cost in relation to business outcomes, not only infrastructure utilization.
+The right strategy is determined by business impact, data semantics and tested recovery capability—not by a provider's marketing label.
 
-## 5. Interview questions and answers
+## 6. Backup and restore design
 
-### Q1. What is the central idea behind this topic?
+A robust plan includes:
+- Automated backups and point-in-time recovery where supported.
+- Independent copies across failure domains or accounts/projects.
+- Immutable or protected retention to resist accidental deletion and ransomware.
+- Encryption and restricted backup administration.
+- Documented retention and legal hold requirements.
+- Periodic restore tests that measure actual RTO and data correctness.
 
-Design systems that continue operating through component failures and recover within defined business objectives. A strong answer should define the concept, explain its mechanism and connect it to a real workload.
+Replication is not a backup: it can propagate corruption, deletion or malicious writes. A successful backup job is not evidence that restore will work.
 
-### Q2. What trade-offs should an engineer evaluate?
+## 7. Failure detection and recovery
 
-Synchronous replication can reduce data loss but adds latency and can affect availability. Asynchronous replication improves distance tolerance but permits a non-zero RPO. Active-active improves failover speed but complicates conflict resolution and consistency. Compare alternatives against workload requirements rather than assuming one pattern is universally best.
+Use explicit health signals, synthetic user journeys and dependency-aware checks. Detection should distinguish a dead process from an unavailable dependency. Automatic failover can make incidents worse if health checks are noisy or both environments share the same failure.
 
-### Q3. How would you apply this in production?
+A recovery runbook should identify:
+1. Trigger and decision authority.
+2. Impact assessment and communication.
+3. Traffic isolation or failover action.
+4. Data promotion, replay or restore steps.
+5. Validation of critical user journeys.
+6. Backlog and reconciliation handling.
+7. Failback criteria and post-incident review.
 
-Start with requirements and constraints, draw the request/data flow, identify failure domains and trust boundaries, then explain deployment, monitoring, recovery and cost controls.
+## 8. Testing resilience
 
-### Q4. What common mistake should be avoided?
+Test component failure, zone loss, regional recovery, expired credentials, unavailable DNS, exhausted quotas, corrupted data and operator error. Chaos experiments should be scoped, observable, reversible and approved; begin in non-production and define abort conditions.
 
-Treating a cloud feature as a substitute for sound application design, clear ownership and operational testing. Explain the specific failure mode and mitigation for this chapter's subject.
+Measure time to detect, time to mitigate, data loss, user impact and runbook accuracy. A failover exercise that only tests the load balancer is not a complete disaster-recovery test.
 
-## 6. Practical exercises
+## 9. Trade-offs and common mistakes
 
-1. Create a DR plan for an order service. Specify failure scenarios, RTO/RPO, backup retention, restore steps, traffic cutover and periodic test schedule.
-2. Create an architecture diagram and annotate critical dependencies, trust boundaries and failure scenarios.
-3. Compare at least two design alternatives in a decision record. Include assumptions, benefits, drawbacks and a condition that would change your decision.
+- Redundancy increases cost and can introduce split-brain or consistency problems.
+- Active-active requires conflict handling and careful write ownership.
+- Backups need isolation and restore testing.
+- Automatic failover reduces manual delay but can trigger on false positives.
+- A second region is ineffective if identity, deployment or data dependencies remain single-region.
 
-## 7. Key takeaways
+Common mistakes include confusing RTO with RPO, treating replication as backup, failing to test restoration, and designing to component availability rather than user journeys.
 
-- Design systems that continue operating through component failures and recover within defined business objectives.
-- Architecture decisions must be grounded in measurable requirements and explicit assumptions.
-- Production readiness includes security, observability, recovery, cost and ownership—not just successful deployment.
+## 10. Interview questions and answers
+
+1. **HA vs disaster recovery?** HA handles expected component or zone failures with limited interruption; DR restores service after a larger disruptive event, often regional.
+2. **RTO vs RPO?** RTO is target restoration time; RPO is acceptable data-loss window.
+3. **Why doesn't replication replace backups?** Replication can copy accidental deletion or corruption to replicas.
+4. **Active-active vs active-passive?** Active-active serves traffic from multiple locations; active-passive keeps a standby for takeover.
+5. **How do you calculate availability of serial dependencies?** Under an independence assumption, multiply component availabilities; correlated failure invalidates the simple estimate.
+6. **How do you prove a DR plan works?** Perform restore/failover exercises and measure actual RTO, RPO, data integrity and user-journey recovery.
+
+## 11. Practical exercises
+
+1. Define SLO, RTO and RPO for a payments API and a non-critical reporting service. Explain the business rationale.
+2. Draw an active-passive multi-region design and mark all failover dependencies and shared failure domains.
+3. Write a database restore runbook, including point-in-time selection, validation, application cutover and rollback.
+4. Plan a controlled zone-failure game day. Define hypotheses, blast radius, telemetry, abort criteria and success measures.
+
+## Key takeaways
+
+- Reliability objectives must be defined in terms of user-visible behavior.
+- Redundancy only helps when failure domains are independent and failover is tested.
+- RTO and RPO are business requirements translated into technical recovery design.
+- Backups, restore exercises and operational runbooks are essential parts of architecture.
 
 ## Further reading
 
-- Google SRE Book; NIST contingency planning guidance
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [Google Site Reliability Engineering](https://sre.google/books/)
-- [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [Google SRE Book — Embracing Risk](https://sre.google/sre-book/embracing-risk/)
+- [NIST SP 800-34 Rev. 1 — Contingency Planning Guide](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final)
+- [NIST SP 800-209 — Storage Infrastructure Security](https://csrc.nist.gov/pubs/sp/800/209/final)
