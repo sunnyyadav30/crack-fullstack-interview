@@ -164,3 +164,20 @@ Backups and point-in-time recovery are valuable only if operators know how to re
 ## Additional practical exercise
 
 Model an order system twice: first with PostgreSQL tables and transactions, then with DynamoDB partition/sort keys and indexes. State the access patterns, consistency requirements, write amplification, hot-key risks and operational signals. Explain which design you would choose and why.
+
+
+### Visual comparison: relational and key-value data paths
+
+~~~mermaid
+flowchart TB
+  Client[Application request] --> Relational[Relational access path]
+  Relational --> SQL[SQL query / transaction]
+  SQL --> Engine[RDS or Aurora engine]
+  Engine --> Tables[(Tables, indexes, constraints)]
+  Client --> NoSQL[NoSQL access path]
+  NoSQL --> Key[Partition key + sort key]
+  Key --> DDB[DynamoDB]
+  DDB --> Items[(Items and secondary indexes)]
+~~~
+
+The relational path is organized around SQL, relationships and transactions. The DynamoDB path is organized around keys and known access patterns. Both can support production workloads; the correct choice follows the data model and query behavior rather than a generic claim that one is faster.
