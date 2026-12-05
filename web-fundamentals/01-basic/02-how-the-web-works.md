@@ -557,11 +557,3 @@ Next, we will examine URL structure, domain names, IP addresses, ports, DNS at a
 ---
 
 [← Previous chapter](01-internet-and-world-wide-web.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-urls-domains-and-web-hosting.md)
-
----
-
-[← Previous chapter](01-internet-and-world-wide-web.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-urls-domains-and-web-hosting.md)
-
----
-
-[← Previous chapter](../01-internet-and-world-wide-web.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-urls-domains-and-web-hosting.md)
