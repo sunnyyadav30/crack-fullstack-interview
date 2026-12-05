@@ -1,72 +1,169 @@
 # 22. Cloud Governance, Compliance, Risk and Operating Models
 
 ## Learning objectives
+- Design governance balancing delivery speed, security, compliance and cost.
+- Distinguish governance, risk management, compliance and assurance.
+- Understand landing zones, policy-as-code, control ownership and audit evidence.
+- Select an operating model and measure whether controls work.
 
-By the end of this chapter, you should be able to:
+## 1. Governance, risk and compliance
 
-- Create governance that enables teams to move quickly within clear security, compliance and financial guardrails.
-- Explain the core mechanisms and how they affect application behavior.
-- Apply the concepts to a production-oriented architecture.
-- Evaluate reliability, security, cost and operational trade-offs.
+**Governance** defines decision rights, principles, accountability and guardrails. **Risk management** identifies threats and uncertainty, evaluates likelihood and impact, and chooses treatment. **Compliance** demonstrates adherence to applicable legal, regulatory, contractual and internal requirements. **Assurance** provides evidence that controls are suitably designed and operating.
 
-## 1. Core concepts and internal workings
+Compliance is not synonymous with security. A workload can pass an audit and still be vulnerable; security engineering must continuously address threats beyond a checklist.
 
-Cloud governance defines decision rights, policies, controls, account/subscription structure, identity, network boundaries, data handling and cost ownership. Compliance demonstrates that controls meet applicable obligations; it is not a guarantee of security.
+A practical governance model answers:
+1. Who owns the platform, workloads, data and controls?
+2. Which decisions are centralized and which delegated?
+3. What is mandatory, recommended or prohibited?
+4. How are exceptions approved, time-bounded and reviewed?
+5. What evidence proves controls operate continuously?
 
-Use policy-as-code, organization-level guardrails, centralized audit logs, workload classification, approved regions, encryption requirements, asset inventory and exception workflows. Map controls to evidence and assign owners.
+## 2. Landing zones and account structure
 
-## 2. Architecture and practical application
+A landing zone is a governed foundation for deploying workloads. It commonly includes:
+- Organization, account, subscription or project hierarchy.
+- Federated identity, role design and privileged access workflows.
+- Network topology, shared services and controlled egress.
+- Central audit logging and security monitoring.
+- Encryption and key-management standards.
+- Policy baselines, resource inventory and tagging.
+- Budgeting, cost allocation and quota management.
 
-Example: a landing zone establishes account boundaries, identity federation, baseline network connectivity, logging, encryption defaults and budget ownership before application teams deploy workloads.
+~~~~mermaid
+flowchart TB
+  Org[Cloud organization] --> Guard[Organization guardrails]
+  Org --> Shared[Shared services account]
+  Shared --> IdP[Identity and access]
+  Shared --> Log[Audit and security logs]
+  Shared --> Net[Network connectivity]
+  Org --> A[Workload account A]
+  Org --> B[Workload account B]
+  Guard --> A
+  Guard --> B
+~~~~
 
-## 3. Trade-offs and design decisions
+Separate environments and trust boundaries according to blast radius, data sensitivity, ownership and regulatory requirements. Avoid one giant shared account where permissions and failures are difficult to isolate.
 
-Central control can improve consistency but slow delivery. Excessively permissive self-service increases risk. Governance should be risk-based, automated where possible and regularly reviewed as services and regulations evolve.
+## 3. Policy as code and control types
 
-Evaluate alternatives against explicit requirements: availability, latency, throughput, consistency, security, regulatory constraints, cost and team capability. Record assumptions and revisit them when the workload changes.
+Policy as code expresses rules in machine-evaluable form and integrates them into provisioning or deployment. Examples: deny public storage by default, require approved regions, enforce encryption, restrict privileged containers and require owner/cost metadata.
 
-## 4. Production best practices
+- **Preventive:** block or constrain an unsafe action before it occurs.
+- **Detective:** identify a violation after it occurs.
+- **Corrective:** remediate a detected violation automatically or through an owner workflow.
+- **Compensating:** reduce risk when the preferred control cannot be implemented.
 
-- Define ownership, service objectives and operational runbooks before production.
-- Automate repeatable provisioning, deployment, policy enforcement and recovery.
-- Use least privilege, managed identity and secure secret handling.
-- Instrument critical user journeys with actionable telemetry.
-- Test failure modes and recovery procedures regularly.
-- Measure cost in relation to business outcomes, not only infrastructure utilization.
+A pipeline check alone is insufficient if users can create resources through a console or another API. Combine organization policies, identity restrictions, CI checks, runtime detection and periodic review.
 
-## 5. Interview questions and answers
+Version and test policies. Start in audit mode where appropriate, measure impact, provide actionable failure messages and define an exception workflow with expiry.
 
-### Q1. What is the central idea behind this topic?
+## 4. Control mapping and evidence
 
-Create governance that enables teams to move quickly within clear security, compliance and financial guardrails. A strong answer should define the concept, explain its mechanism and connect it to a real workload.
+Map each obligation to an implemented control, owner, evidence source, review frequency and remediation path.
 
-### Q2. What trade-offs should an engineer evaluate?
+| Requirement | Control example | Evidence |
+|---|---|---|
+| Least privilege | Federated roles and access reviews | IAM export, review record |
+| Data protection | Encryption and managed keys | Configuration, rotation evidence |
+| Auditability | Central immutable audit logs | Delivery health, retention config |
+| Resilience | Tested backups and recovery | Restore results, RTO/RPO report |
+| Vulnerability management | Image and dependency scanning | Scan reports, remediation SLAs |
+| Cost accountability | Owner and cost-center metadata | Allocation coverage, budget alerts |
 
-Central control can improve consistency but slow delivery. Excessively permissive self-service increases risk. Governance should be risk-based, automated where possible and regularly reviewed as services and regulations evolve. Compare alternatives against workload requirements rather than assuming one pattern is universally best.
+Do not collect evidence only before an audit. Automate evidence collection and preserve integrity, timestamps, access controls and retention.
 
-### Q3. How would you apply this in production?
+## 5. Data governance and regulatory considerations
 
-Start with requirements and constraints, draw the request/data flow, identify failure domains and trust boundaries, then explain deployment, monitoring, recovery and cost controls.
+Classify data by sensitivity and define rules for collection, access, processing, storage, transfer, retention and deletion. Consider:
+- Data residency and cross-border transfer restrictions.
+- Data minimization and purpose limitation.
+- Encryption in transit and at rest, plus key custody.
+- Backup location and retention.
+- Access logging and privileged access review.
+- Deletion propagation to replicas, caches, exports and backups.
+- Third-party processors and contractual obligations.
 
-### Q4. What common mistake should be avoided?
+Requirements depend on geography, sector, data type and contracts. Partner with legal, privacy, security and compliance specialists rather than interpreting regulations from a cloud feature checklist.
 
-Treating a cloud feature as a substitute for sound application design, clear ownership and operational testing. Explain the specific failure mode and mitigation for this chapter's subject.
+## 6. Operating models and decision rights
 
-## 6. Practical exercises
+- **Centralized:** a central team provisions and operates most resources. Consistency is high, but queues and bottlenecks can form.
+- **Decentralized/federated:** product teams own workloads within organization-wide guardrails. It enables autonomy but requires standards and skills.
+- **Cloud Center of Excellence (CCoE):** cross-functional group establishes patterns, education, governance and adoption. It should enable teams, not become an approval gate for every change.
+- **Platform-led:** platform team provides self-service paved roads; workload teams retain application and data ownership.
 
-1. Draft baseline guardrails for a regulated workload: identity, data residency, logging, encryption, backup, network egress and exception handling.
-2. Create an architecture diagram and annotate critical dependencies, trust boundaries and failure scenarios.
-3. Compare at least two design alternatives in a decision record. Include assumptions, benefits, drawbacks and a condition that would change your decision.
+| Capability | Platform / central | Workload team |
+|---|---|---|
+| Organization guardrails | Define and operate | Follow and provide feedback |
+| Shared network and identity | Operate | Request approved integrations |
+| Application code and data | Provide standards/tools | Own and operate |
+| Workload SLO and on-call | Consult/support | Accountable |
+| Central security telemetry | Operate pipeline | Respond to findings |
+| Cost allocation | Define model/reporting | Own usage and optimization |
 
-## 7. Key takeaways
+## 7. Financial governance and FinOps
 
-- Create governance that enables teams to move quickly within clear security, compliance and financial guardrails.
-- Architecture decisions must be grounded in measurable requirements and explicit assumptions.
-- Production readiness includes security, observability, recovery, cost and ownership—not just successful deployment.
+- Establish account/project ownership and cost-center metadata.
+- Allocate shared costs with a transparent method.
+- Set budgets and anomaly detection.
+- Review commitment discounts against utilization and flexibility.
+- Track unit economics such as cost per request, customer or transaction.
+- Include data transfer, support, licenses and operational labor in total cost.
+
+A budget alert is not a cost strategy. Teams need usage context, accountable owners and actions such as rightsizing, scheduling or architectural changes.
+
+## 8. Governance lifecycle and metrics
+
+1. Define principles and control objectives.
+2. Translate objectives into policies and platform defaults.
+3. Test policies and deploy progressively.
+4. Monitor coverage, violations and exceptions.
+5. Assign remediation and verify closure.
+6. Review controls after incidents, audits and architecture changes.
+
+Useful measures include percentage of resources with owners, policy compliance by severity, age of exceptions, privileged access review completion, audit-log coverage, vulnerability remediation time, restore-test success and unallocated spend.
+
+Avoid optimizing only for policy count or blocked deployments. A control that blocks legitimate work without reducing risk is a poor control.
+
+## 9. Interview questions and answers
+
+**Q1. Governance vs compliance?**  
+Governance establishes decision rights, accountability and guardrails. Compliance demonstrates adherence to specific obligations. Governance should produce controls and evidence, but compliance does not guarantee security.
+
+**Q2. What belongs in a landing zone?**  
+Governed account structure, identity, network, logging, security baseline, policy enforcement, resource inventory and financial ownership.
+
+**Q3. Preventive vs detective controls?**  
+Preventive controls stop unsafe actions before execution; detective controls discover violations afterward. Both are needed because prevention can be bypassed or incomplete.
+
+**Q4. How should exceptions work?**  
+Require a named owner, business justification, risk assessment, compensating controls, approver, expiry date and periodic review.
+
+**Q5. How do you balance autonomy and control?**  
+Centralize non-negotiable risk boundaries and shared foundations, then provide self-service within them. Automate policy feedback and make the supported path easier than bypassing it.
+
+**Q6. What proves a control is effective?**  
+Evidence that it is correctly designed, covers relevant assets, operates consistently and leads to timely remediation. A policy document alone is not evidence of operation.
+
+## 10. Practical exercises
+
+1. Design a landing zone for development, staging and production. Include account boundaries, identity, network, logging, policy and cost ownership.
+2. Write policy rules for encryption, approved regions, mandatory tags and public exposure. Define tests and an exception workflow.
+3. Build a control-evidence matrix for backup recovery, privileged access and vulnerability management.
+4. Propose an operating model for 12 product teams and a small central platform/security group.
+5. Create a governance scorecard with leading indicators and explain how each metric could be gamed.
+
+## 11. Key takeaways
+
+- Governance is ownership, decision rights, controls and feedback—not a document repository.
+- Compliance needs continuous, trustworthy evidence; it does not replace threat modeling.
+- Landing zones and policy-as-code establish safe defaults and reduce drift.
+- Autonomy works when teams have clear ownership, paved roads and enforceable risk boundaries.
 
 ## Further reading
-
-- NIST Cybersecurity Framework; CIS Controls; cloud provider landing-zone guidance
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [Google Site Reliability Engineering](https://sre.google/books/)
-- [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [NIST Cybersecurity Framework](https://www.nist.gov/cyberframework)
+- [NIST SP 800-53 Security and Privacy Controls](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+- [CIS Critical Security Controls](https://www.cisecurity.org/controls)
+- [FinOps Framework](https://www.finops.org/framework/)
+- [Google Cloud Architecture Framework](https://cloud.google.com/architecture/framework)
