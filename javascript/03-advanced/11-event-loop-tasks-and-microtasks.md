@@ -163,8 +163,7 @@ A zero-delay timer does not mean immediate execution. It means the callback beco
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the event loop?**  
 A host scheduling mechanism that coordinates execution of queued work with the JavaScript agent.
 
@@ -180,8 +179,7 @@ Synchronous code in the current job completes first.
 **5. Does setTimeout with zero delay run immediately?**  
 No. It schedules a callback for a later task when eligible.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the usual ordering between a Promise reaction and a timer callback?**  
 The Promise reaction microtask generally runs at the microtask checkpoint before the next timer task.
 
@@ -197,8 +195,7 @@ An endless or excessive microtask chain prevents the host from progressing to ot
 **10. What does requestAnimationFrame do?**  
 It schedules a callback in coordination with a browser rendering opportunity.
 
-### Advanced
-
+### Internals and debugging questions
 **11. Are tasks and microtasks part of ECMAScript itself?**  
 The ECMAScript specification defines jobs and Promise reaction behavior; task queues and event-loop integration are host-defined, especially in browser standards.
 
@@ -214,8 +211,7 @@ It occupies the main JavaScript execution thread and delays input handling and r
 **15. How can you prevent a large computation from monopolizing the main thread?**  
 Chunk and yield, use an appropriate scheduler, or move CPU-heavy work to a worker.
 
-### Expert
-
+### Engineering scenario questions
 **16. Why is an event-loop diagram necessarily simplified?**  
 Task selection, rendering, lifecycle processing, and host integrations have detailed rules that vary by environment.
 
