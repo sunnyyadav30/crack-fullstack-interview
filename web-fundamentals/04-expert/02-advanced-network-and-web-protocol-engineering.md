@@ -576,4 +576,4 @@ Key takeaways:
 
 ---
 
-[← Previous chapter](../01-distributed-web-architecture.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-web-architecture-real-world-scenarios.md)
+[← Previous chapter](01-distributed-web-architecture.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-web-architecture-real-world-scenarios.md)
