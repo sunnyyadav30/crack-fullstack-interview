@@ -15,7 +15,7 @@ By the end of this chapter, you should be able to:
 - Explain hosting and recognize common components in a production web architecture.
 - Identify common causes of slow or failed page loads.
 
-## 2. Beginner: The Basic Web Interaction
+## 2. The Basic Web Interaction
 
 ### 2.1 Client–Server Architecture
 
@@ -142,7 +142,7 @@ Common forms include shared hosting, VPS, dedicated servers, cloud virtual machi
 
 Hosting is different from domain registration. A domain is a name; hosting provides infrastructure that serves the site.
 
-## 3. Intermediate: Following a Browser Request
+## 3. Following a Browser Request
 
 ### 3.1 Step 1 — Parse the URL
 
@@ -238,7 +238,7 @@ sequenceDiagram
 
 This is a learning model. Browsers can overlap resource fetching and processing, reuse connections, and serve resources from caches.
 
-## 4. Advanced: Real-World Web Architecture
+## 4. Real-World Web Architecture
 
 ### 4.1 A Request May Pass Through Multiple Components
 
@@ -312,7 +312,7 @@ A **stateless application server** does not need to retain a user's session in i
 
 Statelessness can make horizontal scaling easier, but it does not mean the overall application has no state. Databases and session stores still hold state.
 
-## 5. Expert Perspective: Design Choices and Trade-Offs
+## 5. Design Choices and Trade-Offs
 
 ### 5.1 Monolith vs Distributed Services
 
