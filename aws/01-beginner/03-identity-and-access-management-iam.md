@@ -146,3 +146,87 @@ Check:
 - [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)
 - [AWS STS](https://docs.aws.amazon.com/STS/latest/APIReference/welcome.html)
 - [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html)
+
+
+## Deep dive: How IAM authorization is evaluated
+
+IAM is an authorization system, not simply a user-and-password directory. An AWS request is made by a principal, such as an IAM role session, federated user or AWS service. AWS evaluates applicable policies and request context to decide whether the requested action on the requested resource is allowed.
+
+A useful mental model is: **explicit deny wins; otherwise an applicable allow is required; absence of an allow means implicit deny**. Real evaluations can involve identity-based policies, resource-based policies, permissions boundaries, session policies, SCPs and service-specific rules. The exact combination depends on the principal and resource type.
+
+~~~mermaid
+flowchart TD
+  Req[Principal requests an action] --> Auth[Authenticate principal]
+  Auth --> Context[Build context: action, resource, conditions]
+  Context --> Explicit{Applicable explicit Deny?}
+  Explicit -->|Yes| Deny[Reject request]
+  Explicit -->|No| Allow{Applicable authorization allows it?}
+  Allow -->|No| Deny
+  Allow -->|Yes| Other[Evaluate boundaries and service checks]
+  Other --> Result[Allow only if all applicable controls permit]
+~~~
+
+### Identity-based and resource-based policies
+
+An identity-based policy is attached to a user, group or role and describes what that identity may do. A resource-based policy is attached to a resource such as an S3 bucket or KMS key and describes who may access it. Cross-account access commonly requires a trust relationship on the target role and permission for the caller to assume it; the assumed role then needs permissions for the target operation.
+
+A role has two distinct policy concerns:
+
+- **Trust policy:** who or what may assume the role.
+- **Permissions policy:** what the resulting role session may do.
+
+A principal may be allowed to call AssumeRole but not trusted by the target role. Alternatively, it may successfully assume the role but lack permission to access the resource.
+
+### Temporary credentials and role sessions
+
+When a workload assumes a role, AWS STS issues temporary credentials: access key ID, secret access key and session token. SDK credential providers refresh credentials as appropriate. This is safer than embedding long-lived IAM user keys in source code, container images or CI variables.
+
+For EC2, attach an instance profile role. For Lambda, configure an execution role. For ECS tasks, use a task role for application API calls and an execution role for agent operations such as pulling images or writing logs. Keep these permissions separate.
+
+### Least privilege as an engineering workflow
+
+1. Start with the smallest set of actions and resources required.
+2. Prefer resource-level ARNs and conditions when supported.
+3. Use separate roles for separate trust boundaries and responsibilities.
+4. Observe denied requests and refine policies deliberately.
+5. Review unused permissions and remove stale access.
+6. Test intended success and unintended denial cases.
+
+Do not blindly copy broad managed policies into production. Wildcard actions and resources may be suitable for narrowly controlled bootstrap or break-glass contexts, but are usually too broad for application roles.
+
+### Example: read one S3 prefix
+
+~~~json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListOnlyImagesPrefix",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::company-app-assets",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": ["images/*"]
+        }
+      }
+    },
+    {
+      "Sid": "ReadImages",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::company-app-assets/images/*"
+    }
+  ]
+}
+~~~
+
+The bucket-level list action and object-level read action use different resource ARNs. Adapt policies to actual API calls, encryption configuration and access path.
+
+### Debugging AccessDenied
+
+Check the exact principal first with the STS caller-identity command. Then record the denied action and resource, inspect identity and resource policies, verify role trust and session context, check permissions boundaries and SCPs, and review service-specific conditions such as KMS key policies or VPC endpoint policies. IAM Policy Simulator and CloudTrail help, but neither replaces testing the real request path.
+
+## Additional practical exercise
+
+Create three roles: read-only support, deployment and application runtime. For each, define its trusted principal, allowed actions, resource scope, session duration and audit requirements. Include one explicit deny or boundary and explain what it protects against.
