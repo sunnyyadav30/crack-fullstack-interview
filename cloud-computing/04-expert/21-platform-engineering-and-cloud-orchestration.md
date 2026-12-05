@@ -1,80 +1,172 @@
 # 21. Platform Engineering, Containers and Cloud Orchestration
 
 ## Learning objectives
+- Explain platform engineering, internal developer platforms (IDPs), developer experience and platform-as-a-product.
+- Understand container orchestration control loops and Kubernetes architecture.
+- Design secure, observable paved roads without hiding operational behavior.
+- Evaluate when a platform or orchestrator justifies its complexity.
 
-By the end of this chapter, you should be able to:
+## 1. Platform engineering fundamentals
 
-- Explain how internal platforms and orchestration improve developer experience while preserving governance and reliability.
-- Explain the core mechanisms and how they affect application behavior.
-- Apply the concepts to a production-oriented architecture.
-- Evaluate reliability, security, cost and operational trade-offs.
+Platform engineering builds reusable capabilities that let product teams build, deploy and operate software with less cognitive load. An **internal developer platform** is the APIs, workflows, templates, services and interfaces through which developers consume those capabilities.
 
-## 1. Core concepts and internal workings
+A **paved road** is a supported path for common work: create a service, provision dependencies, deploy safely, observe health and respond to incidents. It should be easy to use and extensible when legitimate needs differ.
 
-Platform engineering builds reusable capabilities and workflows for product teams. An internal developer platform may provide service templates, deployment pipelines, identity, secrets, observability and policy guardrails. Container orchestration schedules workloads, manages desired state, networking and lifecycle.
+Platform engineering is not simply creating a portal or operating Kubernetes. Treat the platform as a product:
+- Identify developer personas and recurring friction.
+- Define customers, outcomes and platform SLOs.
+- Provide documentation, support, versioning and feedback loops.
+- Measure adoption, lead time, change failure rate, satisfaction and cognitive load.
+- Keep ownership clear between platform and application teams.
 
-A control loop compares observed state with desired state and reconciles differences. Kubernetes is a prominent orchestrator: API server, scheduler, controllers and kubelet coordinate workload placement and health. Platform abstractions should expose supported paths without hiding operational constraints.
+## 2. Platform architecture
 
-## 2. Architecture and practical application
-
-```mermaid
+~~~~mermaid
 flowchart TB
-  Dev[Developer] --> Portal[Internal developer platform]
-  Portal --> Git[Templates / Git repository]
-  Git --> CI[CI and policy checks]
-  CI --> CD[Deployment controller]
-  CD --> K[Orchestrator]
-  K --> Obs[Telemetry and feedback]
-```
+  Dev[Product developer] --> Portal[Portal CLI or API]
+  Portal --> Template[Templates and golden paths]
+  Template --> Repo[Git repository]
+  Repo --> CI[Build test scan and policy]
+  CI --> Registry[Artifact registry]
+  Registry --> CD[Deployment controller]
+  CD --> Runtime[Container or serverless runtime]
+  Runtime --> Obs[Telemetry and SLOs]
+  Obs --> Dev
+  Portal --> Provision[Infrastructure APIs]
+  Provision --> Cloud[Cloud resources and managed services]
+~~~~
 
-## 3. Trade-offs and design decisions
+A useful platform separates self-service interface, provisioning, delivery, runtime and feedback layers. A portal that merely links unrelated tools provides little value; coherent workflows and safe defaults create leverage.
 
-A platform reduces repeated work but can become a bottleneck if it is rigid or centrally owned without product thinking. Kubernetes adds complexity; use it when scheduling, rollout, service discovery and ecosystem benefits justify its operating cost.
+## 3. Containers and orchestration
 
-Evaluate alternatives against explicit requirements: availability, latency, throughput, consistency, security, regulatory constraints, cost and team capability. Record assumptions and revisit them when the workload changes.
+A container packages an application and user-space dependencies while sharing the host kernel. It is not a virtual machine or a complete security boundary. Images should be reproducible, minimal, scanned, signed and promoted immutably.
 
-## 4. Production best practices
+An orchestrator manages desired state. Kubernetes is a common example:
+- **API server:** exposes and validates the Kubernetes API.
+- **etcd:** stores cluster state.
+- **Scheduler:** selects nodes for unscheduled Pods.
+- **Controller manager:** runs reconciliation loops.
+- **Kubelet:** ensures assigned Pods run on a node.
+- **Container runtime:** starts and manages containers.
+- **Networking components:** provide service connectivity and discovery.
 
-- Define ownership, service objectives and operational runbooks before production.
-- Automate repeatable provisioning, deployment, policy enforcement and recovery.
-- Use least privilege, managed identity and secure secret handling.
-- Instrument critical user journeys with actionable telemetry.
-- Test failure modes and recovery procedures regularly.
-- Measure cost in relation to business outcomes, not only infrastructure utilization.
+### Reconciliation loop
 
-## 5. Interview questions and answers
+~~~~mermaid
+flowchart TD
+  A[Declare desired state] --> B[API server persists state]
+  B --> C[Controller observes desired and actual state]
+  C --> D{States match?}
+  D -- Yes --> E[Continue monitoring]
+  D -- No --> F[Take corrective action]
+  F --> C
+  E --> C
+~~~~
 
-### Q1. What is the central idea behind this topic?
+Controllers continuously reconcile observed state toward desired state. Reconciliation is eventual: a successful API write does not mean an application is immediately ready to serve traffic.
 
-Explain how internal platforms and orchestration improve developer experience while preserving governance and reliability. A strong answer should define the concept, explain its mechanism and connect it to a real workload.
+## 4. Kubernetes workload and traffic primitives
 
-### Q2. What trade-offs should an engineer evaluate?
+- **Pod:** smallest schedulable unit, usually one application container plus tightly coupled sidecars.
+- **Deployment:** manages stateless replicas and rolling updates.
+- **StatefulSet:** provides stable identities and ordered behavior; it does not replace database backup or replication.
+- **DaemonSet:** runs a Pod on selected nodes, often for agents.
+- **Job/CronJob:** runs finite or scheduled work.
+- **Service:** stable virtual endpoint for a set of Pods.
+- **Ingress/Gateway API:** exposes HTTP(S) routes through an implementation.
+- **ConfigMap/Secret:** inject configuration; Secret objects still need encryption-at-rest and access controls.
+- **Requests/limits:** influence scheduling and resource enforcement.
+- **Readiness/liveness/startup probes:** control traffic eligibility, restart decisions and startup grace.
 
-A platform reduces repeated work but can become a bottleneck if it is rigid or centrally owned without product thinking. Kubernetes adds complexity; use it when scheduling, rollout, service discovery and ecosystem benefits justify its operating cost. Compare alternatives against workload requirements rather than assuming one pattern is universally best.
+Readiness determines whether an instance receives traffic. Liveness detects a process that should be restarted. Startup probes give slow applications time before liveness checks begin. Do not make liveness depend on a remote database if a temporary database outage would restart every application replica and amplify an incident.
 
-### Q3. How would you apply this in production?
+## 5. Platform security and software supply chain
 
-Start with requirements and constraints, draw the request/data flow, identify failure domains and trust boundaries, then explain deployment, monitoring, recovery and cost controls.
+- Enforce least-privilege RBAC and separate human, workload and cluster-admin identities.
+- Use workload identity instead of static cloud credentials in Pods.
+- Apply network policies and explicit ingress/egress controls.
+- Scan dependencies and images; generate and verify provenance/SBOM where appropriate.
+- Sign artifacts and deploy immutable digests rather than mutable tags.
+- Apply admission policies for privileged containers, host mounts, allowed registries and resource limits.
+- Store secrets in a managed secret system or encrypted workflow.
+- Patch nodes, runtimes, control planes and add-ons under a lifecycle policy.
 
-### Q4. What common mistake should be avoided?
+A cluster boundary is not a tenant security model by itself. For strong isolation, consider separate clusters/accounts/projects based on threat model and regulatory needs.
 
-Treating a cloud feature as a substitute for sound application design, clear ownership and operational testing. Explain the specific failure mode and mitigation for this chapter's subject.
+## 6. Platform design trade-offs
 
-## 6. Practical exercises
+| Choice | Benefits | Costs and risks |
+|---|---|---|
+| Managed Kubernetes | Less control-plane operation | Provider coupling; node and workload operations remain |
+| Self-managed Kubernetes | Control and customization | Upgrade, availability and security burden |
+| Serverless/container app platform | Lower operational surface | Runtime constraints and platform-specific behavior |
+| IDP with golden paths | Consistency and faster onboarding | Rigid abstractions or central bottlenecks |
+| Direct cloud self-service | Flexibility | Duplication and inconsistent controls |
 
-1. Design a paved road for a new API: repository template, CI, secrets, deployment, SLO dashboard and ownership metadata. Define extension points and guardrails.
-2. Create an architecture diagram and annotate critical dependencies, trust boundaries and failure scenarios.
-3. Compare at least two design alternatives in a decision record. Include assumptions, benefits, drawbacks and a condition that would change your decision.
+Do not adopt Kubernetes because an architecture diagram looks modern. A few services may be simpler and cheaper on managed application runtimes or serverless platforms. Choose orchestration when scheduling, workload density, rollout, service discovery or ecosystem requirements justify the operating cost.
 
-## 7. Key takeaways
+## 7. Reliability and operations
 
-- Explain how internal platforms and orchestration improve developer experience while preserving governance and reliability.
-- Architecture decisions must be grounded in measurable requirements and explicit assumptions.
-- Production readiness includes security, observability, recovery, cost and ownership—not just successful deployment.
+- Define platform SLOs for provisioning, deployment, runtime availability and support.
+- Set resource requests, limits, quotas and capacity headroom.
+- Use disruption budgets and topology spread constraints where appropriate.
+- Use progressive delivery: rolling, canary or blue/green with health checks.
+- Test upgrades, node loss, DNS failure, registry outage and control-plane dependency failure.
+- Monitor saturation and scheduling failures, not only CPU.
+- Provide documented break-glass access and tested recovery.
+- Define support boundaries: platform team owns platform services; product teams own application behavior and data.
+
+## 8. Measuring platform effectiveness
+
+Measure outcomes rather than portal pages or cluster counts:
+- Time from repository creation to first production deployment.
+- Deployment lead time and change failure rate.
+- Time to provision a compliant environment.
+- Adoption of maintained golden paths.
+- Platform availability and provisioning success rate.
+- Developer satisfaction and recurring support requests.
+- Cost per service, environment or transaction.
+
+Metrics should guide improvement, not punish teams. Low adoption may indicate poor fit or missing capabilities rather than developer resistance.
+
+## 9. Interview questions and answers
+
+**Q1. What is platform engineering?**  
+It builds and operates internal products that provide reusable infrastructure and delivery capabilities. Its goal is to reduce cognitive load and improve safe delivery, not centralize every engineering decision.
+
+**Q2. Explain Kubernetes reconciliation.**  
+A controller compares desired state stored through the API with observed cluster state and takes actions to reduce the difference. Controllers keep running, so the system converges over time.
+
+**Q3. Deployment vs StatefulSet?**  
+Deployment is generally for interchangeable stateless replicas. StatefulSet provides stable identity and ordered lifecycle semantics. It does not itself make data durable or highly available.
+
+**Q4. Readiness vs liveness?**  
+Readiness controls traffic eligibility. Liveness detects a process that should restart. Startup probes provide a startup grace period.
+
+**Q5. How do you prevent a platform becoming a bottleneck?**  
+Treat it as a product, publish interfaces and SLOs, automate self-service, support extension points, collect feedback and define an exception path with guardrails.
+
+**Q6. When would you not use Kubernetes?**  
+When a managed runtime or serverless service meets workload needs with lower operational cost. Orchestration is a tool, not an objective.
+
+## 10. Practical exercises
+
+1. Create a golden path for an HTTP API: repository template, CI checks, registry, deployment, secrets, telemetry and ownership metadata.
+2. Deploy a sample service with Deployment, Service, probes, resource requests and rolling update. Observe behavior when a Pod fails.
+3. Design namespace and cluster boundaries for teams with different trust levels. Explain why RBAC alone may be insufficient.
+4. Define five platform SLOs and a dashboard measuring developer outcomes.
+5. Compare Kubernetes with a managed container application platform for a low-traffic internal service.
+
+## 11. Key takeaways
+
+- An IDP is a product and set of workflows, not just a portal or cluster.
+- Kubernetes uses declarative APIs and reconciliation loops to converge toward desired state.
+- Security, resource management, upgrades and observability remain operational responsibilities.
+- Adopt the simplest runtime that meets requirements; abstraction should reduce, not relocate, complexity.
 
 ## Further reading
-
-- Kubernetes documentation; CNCF Platform Engineering resources; CNCF glossary
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [Google Site Reliability Engineering](https://sre.google/books/)
+- [Kubernetes documentation](https://kubernetes.io/docs/)
+- [CNCF Platform Engineering](https://tag-app-delivery.cncf.io/)
 - [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [Google SRE books](https://sre.google/books/)
