@@ -7,7 +7,7 @@
 - Separate render, commit, Effects, and browser paint.
 - Describe scheduling and concurrent rendering without relying on outdated simplifications.
 
-## 1. Beginner: Elements, Components and the UI Tree
+## 1. Elements, Components and the UI Tree
 
 A component is a function or class that describes UI. A React element is an immutable description of what should appear. A DOM element is an actual browser object.
 
@@ -19,7 +19,7 @@ The JSX expression creates a React element description; it does not immediately 
 ### Component tree
 Components compose into a tree. The tree describes ownership and relationships, but it is not a one-to-one map to DOM nodes: Fragments, portals, and components that return null affect the relationship.
 
-## 2. Intermediate: Reconciliation and Keys
+## 2. Reconciliation and Keys
 
 When props or state change, React renders a new element tree and compares it with the previous tree. Reconciliation determines which parts can be reused and which need replacement or update.
 
@@ -30,7 +30,7 @@ React uses heuristics rather than a general-purpose optimal tree-diff algorithm.
 
 A stable key lets React match a logical item after insertion, deletion, or reorder. A changed key indicates a different identity and resets state for that subtree.
 
-## 3. Advanced: Fiber Architecture
+## 3. Fiber Architecture
 
 Fiber is React's internal representation of work in the component tree. A Fiber node stores information needed to process a component, track relationships, pending work, and effects. The architecture allows React to organize rendering work into units and prioritize it.
 
@@ -53,7 +53,7 @@ React calls components and calculates a candidate next tree. In concurrent-capab
 ### Commit phase
 React applies the selected host mutations. Layout Effects and ref work are associated with commit timing; passive Effects are scheduled separately. The browser then paints according to its own rendering pipeline.
 
-## 4. Expert: Concurrent Rendering and Scheduling
+## 4. Concurrent Rendering and Scheduling
 
 Concurrent rendering is not the same as running component code in parallel on multiple JavaScript threads. It means React can schedule and interrupt render work, allowing urgent updates to take precedence over non-urgent work.
 
