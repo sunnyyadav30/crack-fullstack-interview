@@ -22,7 +22,7 @@ By the end of this chapter, you should be able to:
 - Provide captions and fallback content for media.
 - Identify common semantic and media-related markup mistakes.
 
-## 1. Beginner — Text and Semantic Foundations
+## 1. Text and Semantic Foundations
 
 ### 1.1 What is semantic HTML?
 
@@ -187,7 +187,7 @@ Use for groups of terms and their descriptions or values.
 
 List items belong inside `ul` or `ol`. A description list uses `dt` for a term and `dd` for its description or value.
 
-## 2. Intermediate — Semantic Page Structure and Links
+## 2. Semantic Page Structure and Links
 
 ### 2.1 Structural semantic elements
 
@@ -400,7 +400,7 @@ Use `figure` for self-contained content such as an image, diagram, code sample, 
 
 A figure can contain more than an image. Its caption is optional, and the figure can be moved or referenced independently without changing the main flow's meaning.
 
-## 3. Advanced — Responsive Images and Native Media
+## 3. Responsive Images and Native Media
 
 ### 3.1 Why responsive images matter
 
@@ -595,7 +595,7 @@ flowchart TD
     G --> H[Timed text tracks]
 ```
 
-## 4. Expert — Semantic Decisions and Production Patterns
+## 4. Semantic Decisions and Production Patterns
 
 ### 4.1 Semantic structure should survive visual redesign
 
