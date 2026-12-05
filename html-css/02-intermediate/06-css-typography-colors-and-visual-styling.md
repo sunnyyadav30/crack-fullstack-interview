@@ -18,7 +18,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — Typography and color fundamentals
+## 1. Typography and color fundamentals
 
 ### 1.1 Why typography matters
 
@@ -320,7 +320,7 @@ Use shadows and borders to communicate grouping and hierarchy, not as decoration
 
 ---
 
-## 2. Intermediate — Building a consistent visual system
+## 2. Building a consistent visual system
 
 ### 2.1 Establish a type scale
 
@@ -593,7 +593,7 @@ This is useful for icons, borders, outlines, and other details that should follo
 
 ---
 
-## 3. Advanced — Color science and visual effects
+## 3. Color science and visual effects
 
 ### 3.1 Alpha transparency vs opacity
 
@@ -823,7 +823,7 @@ Registration enables browser validation and can make certain custom properties a
 
 ---
 
-## 4. Expert — Typography internals and production design systems
+## 4. Typography internals and production design systems
 
 ### 4.1 Font metrics and line box construction
 
