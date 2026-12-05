@@ -47,18 +47,7 @@ A structured TypeScript learning path from language fundamentals to advanced typ
 
 ## Chapter Format
 
-Every chapter includes:
-
-1. Learning objectives
-2. Beginner, Intermediate, Advanced, and Expert explanations
-3. Internal workings and implementation details where relevant
-4. Practical TypeScript examples
-5. Real-world applications
-6. Advantages, disadvantages, and trade-offs
-7. Best practices and common mistakes
-8. **Commonly asked interview questions with answers**
-9. Practical exercises
-10. Key takeaways and further reading
+Chapters are grouped into difficulty-based folders. Each chapter focuses on its own TypeScript topic and includes learning objectives, conceptual explanations, internal workings where relevant, practical examples, real-world applications, trade-offs, best practices, common mistakes, interview questions with reasoned answers, exercises, key takeaways, and further reading.
 
 ### Interview Preparation
 
