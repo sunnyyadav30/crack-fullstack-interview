@@ -6,7 +6,7 @@
 - Configure a small TypeScript project and interpret compiler diagnostics.
 - Distinguish compile-time guarantees from runtime behavior.
 
-## 1. Beginner: TypeScript Fundamentals
+## 1. TypeScript Fundamentals
 
 ### What is TypeScript?
 TypeScript is a programming language built on JavaScript that adds a static type system and tooling support. TypeScript source is checked by the compiler and normally transformed into JavaScript that a JavaScript runtime can execute.
@@ -44,7 +44,7 @@ const names = ["Ada"];   // inferred as string[]
 
 Annotate public boundaries and complex intent; let inference handle obvious local values.
 
-## 2. Intermediate: Compiler and Development Workflow
+## 2. Compiler and Development Workflow
 
 ### What does tsc do?
 The TypeScript compiler performs several conceptual stages:
@@ -103,7 +103,7 @@ The correct module and resolution settings depend on the runtime, bundler, and p
 ### ECMAScript relationship
 JavaScript language features are standardized through ECMAScript. TypeScript tracks and supports JavaScript features while adding type syntax and compiler-specific capabilities. A TypeScript target controls which JavaScript syntax is downleveled; it does not polyfill missing runtime APIs.
 
-## 3. Advanced: Type System Boundaries
+## 3. Type System Boundaries
 
 ### Types are erased
 ```ts
@@ -143,7 +143,7 @@ const item: HasId = record; // compatible: it has the required structure
 
 **Limitations:** compilation and type design add complexity; types can be bypassed with assertions or `any`; runtime data remains untrusted; advanced types can slow builds.
 
-## 4. Expert: Project-Level Type Safety
+## 4. Project-Level Type Safety
 
 - Enable `strict` early; relaxing strictness later across a large codebase is expensive.
 - Treat compiler configuration as part of architecture and review it like source code.
