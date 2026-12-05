@@ -1154,8 +1154,7 @@ Values such as `env(safe-area-inset-bottom)` provide information about unsafe di
 **15. What is the purpose of object-fit?**  
 It controls how replaced content such as an image or video is resized to fit its content box, including whether it is cropped or letterboxed.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **16. What problem do container queries solve?**  
 They let components respond to the size of their containing region rather than the viewport, making reusable components adapt to different layout contexts.
 
