@@ -503,6 +503,16 @@ Do not globally force non-standard font smoothing in an attempt to make every pl
 
 ### 2.8 Color tokens and themes
 
+A maintainable visual system maps raw values to semantic roles and then to components:
+
+```mermaid
+flowchart TD
+  A[Primitive tokens: blue 600, gray 100] --> B[Semantic tokens: action, surface, text]
+  B --> C[Component styles: button, card, alert]
+  D[Theme override] --> B
+```
+
+
 Centralize colors with custom properties:
 
 ```css
