@@ -2,57 +2,147 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Compare virtual machines, managed container platforms, batch compute and functions.
+- Understand provisioning, scheduling, isolation, scaling and lifecycle at a conceptual level.
+- Select a compute model from workload requirements rather than product popularity.
+- Design stateless compute, graceful shutdown, health checks and safe capacity limits.
 
-- Choose compute abstractions for different workload shapes and understand their execution and scaling characteristics.
-- Explain the core components and how they interact.
-- Apply the concepts to a realistic application architecture.
-- Identify failure modes, security concerns and operational trade-offs.
+## 1. Compute as a managed abstraction
 
-## 1. Core concepts
+Compute is the CPU, memory, network and execution environment used to run software. Cloud services expose different levels of control:
 
-Compute services range from VMs with OS-level control to managed container platforms and function-as-a-service. Selection depends on workload duration, startup latency, state, runtime support, scaling, networking and operational ownership.
+| Model | You commonly manage | Provider/platform commonly manages | Good fit |
+|---|---|---|---|
+| Virtual machine (VM) | Guest OS, runtime, patching, process and capacity configuration | Physical host, virtualization layer and facilities | Legacy software, custom OS, steady workloads |
+| Container on managed platform | Image, application, resource requests/limits and deployment | Host OS integration, scheduler and often node lifecycle | APIs, workers, microservices |
+| Function as a service (FaaS) | Handler code, event contract, permissions and configuration | Runtime fleet, much of scaling and infrastructure lifecycle | Event handlers, short-lived tasks |
+| Managed batch / job service | Job definition, inputs, retries and resource needs | Scheduling and execution infrastructure | Parallel jobs, data processing, scheduled work |
 
-VM lifecycle includes image selection, boot, OS configuration and patching. Container platforms schedule image instances and manage health/restarts. Functions execute code in response to events or requests, often with provider-managed scaling and execution limits.
+The boundary is not absolute. Managed Kubernetes, container apps and serverless container services differ in how much node, networking and runtime control they expose.
 
-## 2. Architecture and practical application
+## 2. Virtual machine lifecycle
 
-Example: a long-running API may use containers; a batch conversion job may run as a scheduled container task; a short event handler may run as a function. Keep durable state outside ephemeral compute.
+A VM is created from an image and assigned virtual CPU, memory, disks and network interfaces. A hypervisor multiplexes physical hardware among guest machines.
 
-## 3. Design considerations and trade-offs
+Typical lifecycle:
 
-VMs maximize control; containers balance portability and operational abstraction; functions minimize server management. Compare startup time, execution limits, concurrency, observability, cost at idle and vendor coupling.
+1. Select image, machine shape, storage and network.
+2. Provision the VM and attach identity/permissions.
+3. Bootstrap configuration and install or start the application.
+4. Register the instance with discovery or a load balancer.
+5. Monitor health, patch and replace failed or outdated instances.
+6. Decommission and securely retire attached resources.
 
-A useful engineering decision should make its assumptions explicit: workload shape, latency target, availability objective, data sensitivity, operating capability and budget. Revisit the decision when those assumptions change.
+VMs provide strong OS-level flexibility, but patching, image hygiene and capacity management remain operational responsibilities.
 
-## 4. Best practices
+## 3. Containers and schedulers
 
-- Start from workload and business requirements rather than selecting a service by popularity.
-- Prefer automation and repeatable configuration over manual console-only changes.
-- Apply least privilege and encrypt data in transit and at rest where appropriate.
-- Define health signals, ownership, backup/recovery and cost visibility before production.
-- Test failure and recovery paths; a documented design is not proof that recovery works.
+A container packages an application and its user-space dependencies into an image. It shares the host kernel while using isolation mechanisms such as namespaces and resource controls. A scheduler places container instances on available compute capacity and maintains desired state.
 
-## 5. Interview questions
+```mermaid
+flowchart TB
+  D[Deployment: desired replicas] --> S[Scheduler]
+  S --> N1[Node A]
+  S --> N2[Node B]
+  N1 --> C1[Container instance]
+  N2 --> C2[Container instance]
+  C1 --> H[Health and metrics]
+  C2 --> H
+```
 
-1. **When would you choose a VM over a container?** Explain the underlying concept, the decision criteria and one production example.
-2. **What are the main trade-offs?** Discuss performance, cost, reliability, security and operational complexity rather than giving a one-sided answer.
-3. **How would you design this for production?** State assumptions, identify dependencies and failure domains, then explain monitoring and recovery.
+A container image is immutable input to deployment; writable container filesystems are generally ephemeral. Persist important data in managed storage or databases. Set CPU and memory requests/limits, configure readiness and liveness appropriately, and handle termination signals.
 
-## 6. Practical exercises
+## 4. Functions and event-driven compute
 
-1. Select compute for a web API, nightly batch job and image-upload event processor. State assumptions and failure/retry behavior.
-2. Draw the architecture and mark trust boundaries, dependencies and likely failure points.
-3. Write down two alternatives and explain why your selected design is appropriate for the stated workload.
+A function is invoked by an HTTP request, queue message, object event, schedule or other trigger. The platform provisions an execution environment, invokes the handler and manages some or all capacity scaling.
 
-## 7. Key takeaways
+Example handler (Node.js-style pseudocode):
 
-- Choose compute abstractions for different workload shapes and understand their execution and scaling characteristics.
-- The correct design depends on workload characteristics and explicit service objectives.
-- Reliability, security, operations and cost must be considered together.
+```js
+export async function handler(event) {
+  const record = parseAndValidate(event);
+  await processRecord(record);
+  return { accepted: true };
+}
+```
+
+The handler should validate input, use least-privilege identity, emit useful telemetry and be safe under retries. Do not assume exactly-once execution. A timeout after a side effect can cause the platform or event source to retry the same event.
+
+Cold starts, maximum duration, payload limits, concurrency quotas, connection management and runtime support vary by provider.
+
+## 5. Choosing a compute model
+
+Ask these questions:
+
+- Is the process long-running, interactive, scheduled or event-triggered?
+- Does it require a custom OS, kernel feature, local disk or specialized hardware?
+- What are startup latency and execution-duration requirements?
+- Is traffic steady, bursty or unpredictable?
+- What concurrency and throughput are required?
+- How will the application handle termination, retries and duplicate work?
+- Who will patch, scale, observe and secure the runtime?
+- What is the total cost at idle and at peak?
+
+A practical mapping: a continuously running API may use containers; a legacy service may need VMs; a nightly parallel transformation may use batch jobs; a short object-upload notification may use a function.
+
+## 6. Scaling and lifecycle patterns
+
+**Horizontal scaling** adds instances; **vertical scaling** increases resources per instance. Stateless services are easier to scale horizontally. Use external durable storage for session and business state.
+
+A robust service should:
+- Expose readiness separately from liveness.
+- Stop accepting new work before shutdown and finish or safely release in-flight work.
+- Bound concurrency and downstream connection pools.
+- Use timeouts, retries with backoff and jitter, and idempotency for repeatable operations.
+- Scale based on useful signals such as queue depth, request rate and saturation—not CPU alone.
+
+## 7. Security and operational considerations
+
+- Use minimal, trusted base images and scan dependencies and images.
+- Run as a non-root user where possible; drop unnecessary capabilities.
+- Avoid baking secrets into images, environment files or source control.
+- Use workload identity and short-lived credentials.
+- Patch guest OS images and container hosts according to the responsibility boundary.
+- Record deployment version, runtime configuration and resource limits.
+- Set quotas and budgets to prevent runaway scaling.
+
+## 8. Trade-offs and common mistakes
+
+| Model | Strength | Limitation |
+|---|---|---|
+| VM | Maximum OS control and compatibility | More patching and capacity operations |
+| Container | Repeatable packaging and flexible orchestration | Requires image, scheduler and platform expertise |
+| Function | Low infrastructure management and event integration | Runtime limits, cold starts and provider coupling |
+| Batch | Efficient for finite parallel workloads | Queueing and completion time need planning |
+
+Common mistakes include treating containers as VMs, storing durable state in ephemeral filesystems, assuming functions execute once, ignoring concurrency limits, and configuring autoscaling without protecting downstream databases.
+
+## 9. Interview questions and answers
+
+1. **VM vs container?** A VM virtualizes hardware and runs its own guest OS; a container isolates processes while sharing the host kernel.
+2. **When would you choose a function?** For bounded, event-driven work when platform-managed scaling is valuable and runtime limits fit the workload.
+3. **Why should compute be stateless?** Stateless instances can be replaced or scaled without migrating user or business state.
+4. **What is a cold start?** The latency incurred when an execution environment must be initialized before handling work.
+5. **How do requests and limits differ in a scheduler?** Requests influence placement and reserved capacity; limits cap consumption, with exact enforcement depending on the platform.
+6. **Why is autoscaling alone insufficient?** It may amplify load on a constrained database or API. Scale consumers and downstream capacity as a system.
+
+## 10. Practical exercises
+
+1. Select compute for an API, image-processing worker, nightly batch task and legacy Windows application. State assumptions and explain rejected alternatives.
+2. Write a container deployment checklist covering image, identity, health probes, resources, logs, shutdown and secrets.
+3. Design an event handler that may receive duplicate messages. Specify idempotency key, retry policy, timeout and dead-letter handling.
+4. Estimate steady-state and burst compute needs. Identify quotas and downstream bottlenecks that must be checked.
+
+## Key takeaways
+
+- Compute abstractions trade control for operational convenience.
+- Workload shape, lifecycle, scaling, runtime constraints and team capability drive the choice.
+- Design for replacement, retries, bounded concurrency and external durable state.
+- Managed compute still requires application-level security, observability and capacity engineering.
 
 ## Further reading
 
-- CNCF Cloud Native Glossary; Twelve-Factor App
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
 - [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [The Twelve-Factor App](https://12factor.net/)
+- [Open Container Initiative](https://opencontainers.org/)
+- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
