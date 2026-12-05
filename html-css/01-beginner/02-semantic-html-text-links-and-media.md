@@ -882,8 +882,7 @@ Captions include dialogue and relevant non-speech audio information, such as sou
 
 Dimensions help establish the media display area and reduce unexpected layout shifts. A poster provides a representative preview before playback begins.
 
-### Expert and Scenario-Based
-
+### Architecture and scenario questions
 **18. When should you use a `div` instead of a semantic element?**
 
 Use `div` when a generic grouping is needed for styling or scripting and no semantic element accurately represents the content. Semantic elements should express genuine meaning, not be used merely to avoid generic containers.
