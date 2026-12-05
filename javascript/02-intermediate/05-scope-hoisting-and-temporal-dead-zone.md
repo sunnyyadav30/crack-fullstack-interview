@@ -218,8 +218,7 @@ For each identifier:
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is scope?**  
 Scope determines where an identifier can be resolved and accessed.
 
@@ -235,8 +234,7 @@ No. It is function-scoped or global-script scoped.
 **5. Are let and const block-scoped?**  
 Yes. They are scoped to the nearest enclosing block.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is hoisting?**  
 A teaching term for declaration instantiation before ordinary statement evaluation; it does not mean source text is physically moved.
 
@@ -252,8 +250,7 @@ Yes. Const prevents rebinding, not mutation of the referenced object.
 **10. What is shadowing?**  
 A nested declaration uses the same identifier name as an outer binding and takes precedence within the inner scope.
 
-### Advanced
-
+### Internals and debugging questions
 **11. Are let and const hoisted?**  
 Their bindings are created during declaration instantiation, but remain uninitialized until evaluation reaches the declaration.
 
@@ -269,8 +266,7 @@ No. Module declarations are module-scoped.
 **15. Is function declaration behavior always identical inside blocks?**  
 No. Details vary by strictness and environment; avoid depending on legacy block-function behavior.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you debug an unexpected ReferenceError?**  
 Inspect lexical nesting, shadowing, and whether a let/const binding is being accessed before initialization.
 
