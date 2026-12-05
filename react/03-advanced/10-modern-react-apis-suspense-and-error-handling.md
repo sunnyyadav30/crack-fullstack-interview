@@ -6,7 +6,7 @@
 - Understand optimistic updates and transitions.
 - Distinguish React APIs from React DOM APIs and framework-specific features.
 
-## 1. Beginner: Suspense and Error Boundaries
+## 1. Suspense and Error Boundaries
 
 ### Suspense
 Suspense displays a fallback while a child is waiting for a supported resource during rendering.
@@ -32,7 +32,7 @@ An Error Boundary catches errors thrown while rendering its descendant tree and 
 
 Error Boundaries do not catch every error: event handler errors, arbitrary asynchronous callbacks, server-side errors, and errors thrown by the boundary itself require other handling strategies.
 
-## 2. Intermediate: Transitions and Deferred UI
+## 2. Transitions and Deferred UI
 
 - `useTransition` marks updates as non-blocking and returns pending status.
 - `startTransition` marks updates as transitions outside the Hook form.
@@ -41,7 +41,7 @@ Error Boundaries do not catch every error: event handler errors, arbitrary async
 
 Use transitions for navigation, filtering, or other non-urgent updates. Keep direct input updates urgent so typing remains responsive.
 
-## 3. Advanced: React 19 Actions and Forms
+## 3. React 19 Actions and Forms
 
 React 19 introduces Actions: functions used with form actions and transition-aware mutation flows.
 
@@ -94,7 +94,7 @@ It provides a temporary optimistic view while an Action is pending. The source o
 ### Form Actions
 React DOM form `action` and button `formAction` can receive functions. React integrates submission with pending state, form data, and Action behavior. Validate input on the server; client types and UI validation are not security boundaries.
 
-## 4. Expert: use, Activity and Resource Boundaries
+## 4. use, Activity and Resource Boundaries
 
 ### The `use` API
 `use(promise)` reads a Promise during render and suspends while pending. Place a Suspense boundary above the component and an Error Boundary to handle rejection. `use(context)` reads a context value. Unlike ordinary Hooks, `use` can be called conditionally and in loops, but not in event handlers or try/catch blocks.
