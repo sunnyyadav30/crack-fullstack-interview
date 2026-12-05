@@ -18,7 +18,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 06 | [Next.js](nextjs/README.md) | App Router, Server Components, Rendering, Caching, APIs, Security |
 | 07 | [Node.js](nodejs/README.md) | 24 chapters: Runtime Internals, Backend Engineering, Performance, Distributed Systems, System Design and Technical Leadership |
 | 08 | [Web Accessibility](web-accessibility/README.md) | 8 chapters: WCAG, Semantic HTML, ARIA, Keyboard Access, Screen Readers, Testing and Accessibility Architecture |
-| 09 | [Web Optimization](#9-web-optimization) | Core Web Vitals, Caching, Lazy Loading, Performance |
+| 09 | [Web Optimization](web-optimization/README.md) | 11 chapters: Core Web Vitals, Rendering, JavaScript, Networking, Caching, Media, Monitoring and Performance Architecture |
 | 10 | [Web Security](#10-web-security) | XSS, CSRF, CORS, CSP, Authentication, OWASP |
 | 11 | [PostgreSQL & SQL](#11-postgresql--sql) | SQL, Joins, Indexing, Transactions, Query Optimization |
 | 12 | [Cloud Computing](#12-cloud-computing) | Cloud Models, Scalability, Availability, Fault Tolerance |
