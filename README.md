@@ -16,7 +16,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 04 | [TypeScript](typescript/README.md) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
 | 05 | [React.js](react/README.md) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
 | 06 | [Next.js](nextjs/README.md) | App Router, Server Components, Rendering, Caching, APIs, Security |
-| 07 | [Node.js](#7-nodejs) | Architecture, Event Loop, Streams, Modules, Asynchronous Programming |
+| 07 | [Node.js](nodejs/README.md) | 24 chapters: Runtime Internals, Backend Engineering, Performance, Distributed Systems, System Design and Technical Leadership |
 | 08 | [Web Accessibility](#8-web-accessibility) | WCAG, ARIA, Keyboard Navigation, Screen Readers |
 | 09 | [Web Optimization](#9-web-optimization) | Core Web Vitals, Caching, Lazy Loading, Performance |
 | 10 | [Web Security](#10-web-security) | XSS, CSRF, CORS, CSP, Authentication, OWASP |
@@ -27,7 +27,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
 | 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
 
-> **Repository status:** Six subjects currently have detailed chapter roadmaps and learning content: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, and Next.js. The remaining ten topics are part of the learning roadmap and will be developed separately.
+> **Repository status:** Seven subjects currently have detailed chapter roadmaps and learning content: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, and Node.js. The remaining ten topics are part of the learning roadmap and will be developed separately.
 
 ### Learning Levels
 
