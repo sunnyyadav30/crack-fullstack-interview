@@ -141,6 +141,74 @@ No. Fiber is an implementation detail. Use public APIs, DevTools, Profiler, and 
 - Render can be restarted; commit applies the selected result.
 - Concurrent rendering is interruptible scheduling, not multi-threaded component execution.
 
+## 12. Reconciliation Walkthrough: Why Keys Matter
+
+Consider a list whose items own local input state. When an item is inserted at the beginning, React must determine which previous child corresponds to each new child.
+
+With index keys:
+
+```tsx
+{items.map((item, index) => (
+  <EditableRow key={index} item={item} />
+))}
+```
+
+The key represents a position, not the logical item. After insertion, the component previously associated with index 0 may now receive a different item while retaining its state. This can make typed input appear to move to the wrong row.
+
+With stable identifiers:
+
+```tsx
+{items.map((item) => (
+  <EditableRow key={item.id} item={item} />
+))}
+```
+
+React can match each sibling by its logical identity. Keys need to be unique among siblings and stable across renders; generating a new random key during every render defeats identity preservation.
+
+### Type, position, and key
+
+A useful mental model is that component identity is determined by its position in the rendered tree, element/component type, and key where supplied. Changing the key intentionally tells React that the subtree represents a different identity, which resets its state.
+
+## 13. Render, Commit and Effects: A More Precise View
+
+The render phase calculates the next UI. It can call components, compare the resulting elements, and prepare work. In concurrent-capable rendering, React may pause, restart, or abandon this work. Because a render may not commit, render functions must not mutate external state or perform side effects.
+
+The commit phase applies the selected changes to the host environment. Ref updates and layout Effects are associated with commit timing. Passive Effects are scheduled separately, and their exact timing relative to browser paint can depend on the update and scheduling context. Use `useLayoutEffect` only when work must happen after DOM mutations but before the browser paints, such as measuring layout to avoid a visible jump. Prefer `useEffect` for ordinary external synchronization.
+
+```mermaid
+flowchart TD
+  A[Update scheduled] --> B[Render phase]
+  B --> C{Work still valid?}
+  C -->|No / interrupted| D[Restart or wait]
+  D --> B
+  C -->|Yes| E[Commit host changes]
+  E --> F[Ref and layout work]
+  F --> G[Browser paint opportunity]
+  G --> H[Passive Effects scheduled]
+```
+
+This is a conceptual lifecycle, not a strict timing contract for every interaction. Do not write application correctness logic that depends on undocumented scheduler timing.
+
+### Strict Mode as a development diagnostic
+
+Strict Mode can intentionally re-run render-related logic and Effect setup/cleanup in development to reveal impure rendering and missing cleanup. It does not mean production always performs duplicate work. Fix the underlying purity or cleanup issue rather than suppressing the diagnostic.
+
+## 14. Practical Debugging Checklist
+
+When UI state appears to jump or reset:
+1. Check whether list keys are stable and unique among siblings.
+2. Check whether the component type changes at the same tree position.
+3. Check whether a key changes between renders.
+4. Check whether the component is conditionally removed and re-created.
+5. Check whether state is stored at the correct ownership level.
+
+When an Effect appears to run unexpectedly:
+1. Confirm the component is not remounting.
+2. Check dependency identity and values.
+3. Check Strict Mode development behavior.
+4. Confirm cleanup reverses the external setup.
+5. Use the Profiler and logs to distinguish render, commit, and Effect execution.
+
 ## Further Reading
 - [Render and Commit](https://react.dev/learn/render-and-commit)
 - [Preserving and Resetting State](https://react.dev/learn/preserving-and-resetting-state)
