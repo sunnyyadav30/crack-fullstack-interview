@@ -19,7 +19,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-# 1. Basic — How network communication works
+## 1. How network communication works
 
 ## 1.1 What is a computer network?
 
@@ -248,7 +248,7 @@ Real systems can combine these models. A distributed application may use client-
 
 ---
 
-# 2. Intermediate — Local delivery, routing, and transport
+## 2. Local delivery, routing, and transport
 
 ## 2.1 Switches and routers
 
@@ -587,7 +587,7 @@ Incorrect MTU handling can cause symptoms such as connections that establish but
 
 ---
 
-# 3. Advanced — Network behaviour and troubleshooting
+## 3. Network behaviour and troubleshooting
 
 ## 3.1 Connection lifecycle
 
@@ -816,7 +816,7 @@ A useful order:
 
 ---
 
-# 4. Expert — Network architecture and performance
+## 4. Network architecture and performance
 
 ## 4.1 Network segmentation and VLANs
 
@@ -985,7 +985,7 @@ An **SLO (Service Level Objective)** defines a target for a service-level indica
 
 # 5. Interview questions and answers
 
-## Basic
+## Foundational interview questions
 
 ### 1. What is a computer network?
 
@@ -1019,7 +1019,7 @@ A port number identifies a transport-layer endpoint so the operating system can 
 
 A traditional switch forwards frames within a local network using MAC addresses. A router forwards IP packets between networks using routing information.
 
-## Intermediate
+## Applied interview questions
 
 ### 9. What is a default gateway?
 
@@ -1077,7 +1077,7 @@ Latency measures delay. Bandwidth describes the capacity of a link. High bandwid
 
 MTU is the maximum network-layer packet size that can be transmitted over a link without fragmentation on that link.
 
-## Advanced
+## Protocol and internals interview questions
 
 ### 23. Why does a router replace the link-layer header?
 
@@ -1119,7 +1119,7 @@ A path MTU or fragmentation problem, blocked ICMP Packet Too Big messages, or an
 
 A stateless firewall evaluates packets independently against rules. A stateful firewall tracks connection state and can make decisions based on the traffic flow.
 
-## Expert
+## Architecture and scenario interview questions
 
 ### 33. What is BGP?
 
