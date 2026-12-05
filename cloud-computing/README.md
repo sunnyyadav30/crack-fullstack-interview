@@ -1,24 +1,34 @@
 # Cloud Computing — Learning Roadmap
 
-A progressive, interview-oriented guide to cloud computing, from foundational concepts and service models to distributed cloud architecture, reliability engineering, governance and cost optimization.
+A progressive, interview-oriented guide to cloud computing, from foundational infrastructure abstractions to distributed architecture, reliability engineering, governance and cost optimization.
 
-This curriculum focuses on **cloud-agnostic concepts and engineering practices**. Provider-specific services, consoles and implementation details belong in the dedicated [Amazon Web Services (AWS)](../README.md#13-amazon-web-services-aws) track.
+This curriculum teaches **provider-neutral cloud concepts and engineering practices**. AWS, Azure and Google Cloud may appear as explicitly labelled implementation examples; provider-specific services and configurations belong in their dedicated tracks.
+
+## Scope and version policy
+
+Cloud computing is a collection of standards, architectural patterns and managed capabilities, not one versioned framework. Therefore this curriculum does not pin a single cloud-provider release.
+
+- Explain concepts independently of a provider wherever possible.
+- Label provider-specific examples and do not assume equivalent services behave identically.
+- Identify tool assumptions for Terraform, container runtimes, CLIs and Kubernetes. Verify current versions and syntax in official documentation before production use.
+- Reference standards and specifications through their authoritative sources.
+- Call out deprecated conventions and evolving platform behavior when relevant.
 
 ## Learning levels
 
-- **Beginner:** Cloud foundations, deployment models, virtualization, containers and core networking concepts.
-- **Intermediate:** Compute, storage, networking, identity, databases, observability and application deployment patterns.
-- **Advanced:** Distributed architecture, elasticity, resilience, security, governance, automation and FinOps.
-- **Expert:** Multi-region and hybrid architecture, platform engineering, reliability strategy, cloud-native design and architecture interviews.
+- **Beginner:** Cloud foundations, deployment models, service models, virtualization and containers.
+- **Intermediate:** Compute, storage, networking, identity, databases, messaging and application delivery.
+- **Advanced:** Cloud-native architecture, scalability, resilience, distributed systems, security, IaC, SRE and FinOps.
+- **Expert:** Multi-region and hybrid architecture, platform engineering, governance, architecture reviews and migration strategy.
 
 ## Learning path
 
 | Level | Focus | Chapters |
 |---|---|---:|
-| Beginner | Cloud foundations, models, infrastructure abstraction and core building blocks | 5 |
-| Intermediate | Cloud infrastructure, networking, storage, identity and operations | 7 |
-| Advanced | Cloud-native architecture, reliability, security, automation and cost | 7 |
-| Expert | Large-scale architecture, governance, strategy and system design | 5 |
+| Beginner | Cloud foundations and infrastructure abstractions | 5 |
+| Intermediate | Cloud infrastructure and application building blocks | 7 |
+| Advanced | Production architecture, reliability and operations | 7 |
+| Expert | Enterprise architecture, governance and strategy | 5 |
 | **Total** | | **24** |
 
 ## Table of contents
@@ -61,28 +71,30 @@ This curriculum focuses on **cloud-agnostic concepts and engineering practices**
 
 ## Chapter learning standard
 
-Each chapter focuses on one subject and includes, as appropriate:
+Each chapter focuses on its own subject. Structure is adapted to the topic and difficulty rather than mechanically repeating identical sections. Depending on the subject, chapters include:
 
-- Learning objectives and prerequisites.
-- Clear conceptual explanations, progressing from core principles to implementation details.
-- Internal workings and architecture flows, with Mermaid diagrams where they clarify a system.
-- Practical examples and provider-neutral configuration or code where useful.
-- Real-world application scenarios and production considerations.
-- Advantages, disadvantages, trade-offs and design alternatives.
-- Best practices, security considerations and common mistakes.
-- Interview questions with reasoned answers, including scenario-based questions.
-- Practical exercises, key takeaways and authoritative further reading.
+- Measurable learning objectives and prerequisites.
+- Precise terminology, conceptual models and internal workings.
+- Architecture diagrams and step-by-step execution or request flows.
+- Practical examples: commands, configuration, code, policies or calculations.
+- Worked scenarios with assumptions and expected behavior or output.
+- Production concerns: security, reliability, observability, scaling and cost.
+- Advantages, limitations, trade-offs and alternative designs.
+- Topic-specific mistakes, troubleshooting and remediation.
+- Technical and scenario-based interview questions with reasoned answers.
+- Practical exercises with concrete tasks and validation criteria.
+- Key takeaways and authoritative, topic-specific references.
 
-Difficulty is assigned by chapter folder. Chapters do not repeat four separate Beginner, Intermediate, Advanced and Expert sections.
+Depth is appropriate to the chapter's folder. Beginner chapters establish accurate mental models and safe introductory practice; later chapters build toward production operation and architecture decisions. Chapters do not repeat four separate Beginner, Intermediate, Advanced and Expert sections.
 
 ## Scope boundaries
 
-- **Cloud Computing vs AWS:** This track explains vendor-neutral principles. AWS service-specific features, IAM policies, EC2, S3, Lambda, VPC, RDS and CloudFront implementation belong in [Amazon Web Services (AWS)](../README.md#13-amazon-web-services-aws).
-- **Containers vs Kubernetes:** Container fundamentals and orchestration concepts are covered here; deep Kubernetes APIs and operational workflows can be expanded in a dedicated Kubernetes track.
-- **Networking:** Cloud networking primitives and architecture are covered here. General TCP/IP, DNS, HTTP and browser networking fundamentals belong in [Web Fundamentals](../web-fundamentals/README.md).
-- **Application runtime:** Runtime-specific behavior belongs in the relevant language track, such as [Node.js](../nodejs/README.md).
-- **System design:** Cloud-specific architecture examples belong here; broader distributed-systems theory and product-scale system design should be cross-referenced with the System Design track.
-- **Security:** Cloud identity, infrastructure boundaries and provider responsibility are covered here; general web and application threats belong in [Web Security](../web-security/README.md).
+- **Cloud Computing vs AWS:** This track explains vendor-neutral principles. AWS-specific services, IAM policies and implementations for EC2, S3, Lambda, VPC, RDS and CloudFront belong in [Amazon Web Services (AWS)](../README.md#13-amazon-web-services-aws). Other providers may be used for clearly labelled comparisons.
+- **Containers vs Kubernetes:** Chapter 05 explains container fundamentals and isolation. Chapter 21 covers orchestration architecture conceptually. Deep Kubernetes APIs, manifests and operations can be expanded in a dedicated Kubernetes track.
+- **Networking:** This track covers cloud network constructs and their interaction with application infrastructure. General TCP/IP, DNS, HTTP and browser networking fundamentals belong in [Web Fundamentals](../web-fundamentals/README.md).
+- **Application runtime:** Runtime-specific behavior belongs in language tracks such as [Node.js](../nodejs/README.md).
+- **System design:** Cloud-specific architecture and infrastructure decisions belong here. Broader product-scale distributed-system design should be cross-referenced with the System Design track.
+- **Security:** Cloud identity, infrastructure boundaries and provider responsibility are covered here; general application vulnerabilities belong in [Web Security](../web-security/README.md).
 
 ## Prerequisites
 
@@ -92,8 +104,10 @@ Basic software engineering knowledge, familiarity with client-server application
 
 - [NIST SP 800-145 — The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
 - [NIST SP 500-292 — Cloud Computing Reference Architecture](https://csrc.nist.gov/pubs/sp/500/292/final)
-- [CNCF — Cloud Native Glossary](https://glossary.cncf.io/)
-- [CNCF — Cloud Native Landscape](https://landscape.cncf.io/)
+- [NIST Cloud Computing publications](https://csrc.nist.gov/projects/cloud-computing)
+- [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [Open Container Initiative specifications](https://opencontainers.org/)
+- [Kubernetes documentation](https://kubernetes.io/docs/)
 - [The Twelve-Factor App](https://12factor.net/)
 - [Google Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)
 - [FinOps Framework](https://www.finops.org/framework/)
@@ -101,4 +115,4 @@ Basic software engineering knowledge, familiarity with client-server application
 
 ---
 
-**Understand the cloud abstractions. Design for failure. Operate with confidence.**
+**Understand the abstractions. Build with evidence. Design for failure. Operate with confidence.**
