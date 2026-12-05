@@ -747,8 +747,7 @@ Key takeaways:
 - Treat disaster recovery as a tested operational capability.
 - Communicate trade-offs clearly and keep the architecture no more complex than necessary.
 
-## 21. Expert level completion
-
+## Chapter completion checklist
 This chapter completes the planned Expert Web Fundamentals sequence:
 
 - Chapter 12 — Distributed Web Architecture
