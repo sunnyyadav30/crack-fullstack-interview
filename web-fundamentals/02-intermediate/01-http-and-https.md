@@ -17,7 +17,7 @@ After completing this chapter, you should be able to:
 - Explain caching, redirects, HTTPS, TLS, and certificate validation.
 - Apply these concepts when designing APIs and debugging applications.
 
-## 2. Beginner: Understanding HTTP
+## 2. Understanding HTTP
 
 ### 2.1 What Is HTTP?
 
@@ -84,7 +84,7 @@ HTTP is designed so that each request can be interpreted independently at the pr
 
 HTTPS does not prove that a website is honest or free of vulnerabilities. It protects communication with the authenticated endpoint.
 
-## 3. Intermediate: HTTP Message Structure
+## 3. HTTP Message Structure
 
 ### 3.1 Anatomy of an HTTP Request
 
@@ -346,7 +346,7 @@ Common media types:
 
 Do not confuse Content-Type with Content-Encoding. Content-Type describes the media type; Content-Encoding describes an encoding applied to the representation, such as gzip or br.
 
-## 4. Advanced: HTTP Behavior and Application Design
+## 4. HTTP Behavior and Application Design
 
 ### 4.1 Content Negotiation
 
@@ -552,7 +552,7 @@ Location: https://example.com/new-path
 
 Choose redirect codes deliberately, especially when redirecting requests with bodies.
 
-## 5. Expert: HTTPS, TLS, and Security
+## 5. HTTPS, TLS, and Security
 
 ### 5.1 What HTTPS Protects
 
