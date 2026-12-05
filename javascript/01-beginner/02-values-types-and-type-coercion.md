@@ -331,8 +331,7 @@ Validation should express the domain's actual rules: allowed format, range, prec
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What are JavaScript's primitive types?**  
 Undefined, null, boolean, number, bigint, string, and symbol.
 
@@ -348,8 +347,7 @@ Use `Array.isArray(value)`.
 **5. Is an empty array truthy?**  
 Yes. All objects, including arrays, are truthy.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the difference between `==` and `===`?**  
 Loose equality applies abstract equality conversion rules; strict equality does not coerce operand types.
 
@@ -365,8 +363,7 @@ Loose equality converts the array to a primitive; an empty array stringifies to 
 **10. What values are falsy?**  
 False, positive/negative zero, 0n, empty string, null, undefined, and NaN.
 
-### Advanced
-
+### Internals and debugging questions
 **11. Why does `"5" + 2` differ from `"5" - 2`?**  
 Addition can concatenate strings after primitive conversion; subtraction performs numeric conversion.
 
@@ -382,8 +379,7 @@ For integer values outside Number's safe integer range, provided APIs and serial
 **15. Why is Number.isNaN safer than isNaN?**  
 It does not coerce its argument before checking.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you design safe numeric parsing for user input?**  
 Validate the input type and format, convert explicitly, then validate finiteness, range, integer-ness, and domain constraints.
 
