@@ -947,8 +947,7 @@ The mobile source order should be reviewed to ensure it matches the intended rea
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the difference between Flexbox and Grid?**  
 Flexbox is primarily a one-dimensional layout model for arranging items along a main axis. Grid is a two-dimensional model for controlling rows and columns together.
 
@@ -970,8 +969,7 @@ It defines spacing between rows and/or columns in layout containers such as Flex
 **7. What is the `fr` unit in CSS Grid?**  
 It represents a fraction of leftover space distributed among flexible grid tracks, subject to track sizing constraints.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What are `flex-grow`, `flex-shrink`, and `flex-basis`?**  
 They control how a flex item receives positive free space, participates in negative free-space distribution, and establishes its initial main-size basis.
 
