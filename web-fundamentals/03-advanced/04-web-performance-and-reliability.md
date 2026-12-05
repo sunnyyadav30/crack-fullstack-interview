@@ -836,8 +836,7 @@ Key takeaways:
 - Use SLIs, SLOs, and error budgets to align engineering work with user impact.
 - Treat incident response and post-incident learning as part of reliability engineering.
 
-## 19. Advanced level completion
-
+## Chapter completion checklist
 This chapter completes the planned Advanced Web Fundamentals sequence:
 
 - Chapter 08 — Browser-to-Server Lifecycle
