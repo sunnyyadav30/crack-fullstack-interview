@@ -189,12 +189,6 @@ Some bundlers transpile quickly without the full TypeScript checker. CI should r
 4. Enable declaration and source-map output and inspect generated files.
 5. Create two referenced projects and build them with `tsc --build`.
 
-## 11. Key Takeaways
-- Modules define file-level boundaries; type-only imports avoid runtime dependencies.
-- Declaration files describe JavaScript APIs for the type checker.
-- Module resolution must match the actual execution environment.
-- Project references and diagnostics help scale and troubleshoot large codebases.
-
 ## 12. Module Resolution in Real Projects
 
 TypeScript's module resolver must agree with the environment that eventually loads the emitted JavaScript. The same import can behave differently under Node.js ESM, CommonJS, or a bundler.
@@ -244,6 +238,12 @@ A good declaration should:
 - Be tested against real consumer examples.
 
 Module declarations and global augmentations should be scoped narrowly. An ambient declaration can make the compiler accept an import, but it does not install a package or implement a missing runtime function.
+
+## 11. Key Takeaways
+- Modules define file-level boundaries; type-only imports avoid runtime dependencies.
+- Declaration files describe JavaScript APIs for the type checker.
+- Module resolution must match the actual execution environment.
+- Project references and diagnostics help scale and troubleshoot large codebases.
 
 ## Further Reading
 - [Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html)
