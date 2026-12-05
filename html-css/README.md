@@ -22,9 +22,9 @@ Build a reliable foundation in HTML as a document language and CSS as a presenta
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 01 | [HTML Fundamentals and Document Structure](01-basic/01-html-fundamentals-and-document-structure.md) | HTML syntax, elements, tags, attributes, nesting, doctype, head, body, DOM overview |
-| 02 | [Semantic HTML, Text, Links and Media](01-basic/02-semantic-html-text-links-and-media.md) | headings, paragraphs, lists, links, semantic elements, images, audio, video, embedded content |
-| 03 | [CSS Fundamentals, Selectors and Cascade](01-basic/03-css-fundamentals-selectors-and-cascade.md) | CSS syntax, selectors, specificity, inheritance, cascade, units, colors, custom properties basics |
+| 01 | [HTML Fundamentals and Document Structure](01-beginner/01-html-fundamentals-and-document-structure.md) | HTML syntax, elements, tags, attributes, nesting, doctype, head, body, DOM overview |
+| 02 | [Semantic HTML, Text, Links and Media](01-beginner/02-semantic-html-text-links-and-media.md) | headings, paragraphs, lists, links, semantic elements, images, audio, video, embedded content |
+| 03 | [CSS Fundamentals, Selectors and Cascade](01-beginner/03-css-fundamentals-selectors-and-cascade.md) | CSS syntax, selectors, specificity, inheritance, cascade, units, colors, custom properties basics |
 
 ## 2. Intermediate
 
