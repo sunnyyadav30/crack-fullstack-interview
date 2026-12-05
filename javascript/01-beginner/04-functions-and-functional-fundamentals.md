@@ -306,8 +306,7 @@ JavaScript engines have implementation limits for call-stack depth; proper tail 
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is a function?**  
 A callable value that encapsulates behavior and can accept inputs and return a result.
 
@@ -323,8 +322,7 @@ Undefined.
 **5. What is an arrow function?**  
 A function expression with concise syntax and lexical this behavior.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What are default parameters?**  
 Fallback values used when an argument is omitted or explicitly undefined.
 
@@ -340,8 +338,7 @@ Functions can be treated like values: assigned, passed, returned, and stored.
 **10. Do arrow functions have an arguments object?**  
 No. They resolve arguments lexically from an enclosing non-arrow function if one exists.
 
-### Advanced
-
+### Internals and debugging questions
 **11. What is a pure function?**  
 A function with deterministic output for the same inputs and no observable side effects.
 
@@ -357,8 +354,7 @@ Transforming a multi-argument function into nested single-argument functions.
 **15. What is partial application?**  
 Fixing some arguments of a function to create a more specialized function.
 
-### Expert
-
+### Engineering scenario questions
 **16. How do pure functions help testing?**  
 They have fewer dependencies and can be tested by asserting output for given inputs.
 
