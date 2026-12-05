@@ -1136,8 +1136,7 @@ Letter spacing adjusts character spacing; word spacing adjusts the spacing betwe
 **15. How do you truncate a single line of text with an ellipsis?**  
 Use a constrained box with `overflow: hidden`, `white-space: nowrap`, and `text-overflow: ellipsis`.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **16. What causes layout shift when a web font loads?**  
 The fallback and final fonts can have different glyph widths and vertical metrics, causing text to reflow and change element dimensions.
 
