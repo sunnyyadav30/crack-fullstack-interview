@@ -6,7 +6,7 @@
 - Build reusable generic functions, classes, and interfaces.
 - Use constraints and inference to preserve useful type information.
 
-## 1. Beginner: Classes and Constructors
+## 1. Classes and Constructors
 
 ```ts
 class User {
@@ -41,7 +41,7 @@ class Wallet {
 ```
 TypeScript's `private` is primarily a compile-time restriction; JavaScript `#` fields provide runtime privacy.
 
-## 2. Intermediate: Inheritance and Abstraction
+## 2. Inheritance and Abstraction
 
 ```ts
 interface Serializable {
@@ -71,7 +71,7 @@ class Invoice extends Entity {
 
 Use inheritance for genuine substitutability and shared behavior. Prefer composition when behavior needs to be combined flexibly.
 
-## 3. Advanced: Generics
+## 3. Generics
 
 Generics parameterize types so reusable code preserves the relationship between inputs and outputs.
 
@@ -117,7 +117,7 @@ type Page<T, Metadata = {}> = {
 ```
 Type arguments are often inferred. Add explicit type arguments when inference is ambiguous or a public contract should be made clear.
 
-## 4. Expert: Generic API Design
+## 4. Generic API Design
 - Constrain only what the implementation truly requires.
 - Prefer inference-friendly parameter positions.
 - Avoid unnecessary generic parameters that do not connect multiple types.
