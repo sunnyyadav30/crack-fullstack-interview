@@ -6,7 +6,7 @@
 - Explain compiler configuration and the major compiler stages.
 - Use project references and incremental compilation appropriately.
 
-## 1. Beginner: Modules
+## 1. Modules
 
 A file with a top-level import or export is treated as a module. Files without imports/exports may be treated as scripts and share global scope, depending on configuration.
 
@@ -29,7 +29,7 @@ export type { User };
 ```
 Type-only imports are erased and clarify that a symbol is needed only for checking. They help avoid accidental runtime dependencies.
 
-## 2. Intermediate: Resolution and Declarations
+## 2. Resolution and Declarations
 
 ### Module resolution
 TypeScript resolves an import by considering the configured module-resolution strategy, package metadata, file extensions, and path mappings. Common strategies include `NodeNext` for Node's ESM/CommonJS rules and `Bundler` for bundler-oriented applications.
@@ -63,7 +63,7 @@ Module augmentation extends an existing module's declarations, often to add plug
 
 Namespaces group names and remain useful in certain declaration or legacy script scenarios, but ES modules are the default choice for modern application code.
 
-## 3. Advanced: Compiler Configuration and Pipeline
+## 3. Compiler Configuration and Pipeline
 
 Useful compiler options:
 - `strict`: enables strict family of checks.
@@ -89,7 +89,7 @@ flowchart TD
 
 The compiler builds syntax and symbol information, checks assignability and inference, then emits configured outputs. Transpilers may implement only part of this pipeline; a fast transpile step is not necessarily a type check.
 
-## 4. Expert: Large Projects
+## 4. Large Projects
 
 ### Project references
 Project references split a large codebase into buildable TypeScript projects. They support dependency-aware builds and declaration boundaries.
