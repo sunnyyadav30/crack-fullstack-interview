@@ -118,12 +118,41 @@ Common mistakes include confusing RTO with RPO, treating replication as backup, 
 
 ## 10. Interview questions and answers
 
-1. **HA vs disaster recovery?** HA handles expected component or zone failures with limited interruption; DR restores service after a larger disruptive event, often regional.
-2. **RTO vs RPO?** RTO is target restoration time; RPO is acceptable data-loss window.
-3. **Why doesn't replication replace backups?** Replication can copy accidental deletion or corruption to replicas.
-4. **Active-active vs active-passive?** Active-active serves traffic from multiple locations; active-passive keeps a standby for takeover.
-5. **How do you calculate availability of serial dependencies?** Under an independence assumption, multiply component availabilities; correlated failure invalidates the simple estimate.
-6. **How do you prove a DR plan works?** Perform restore/failover exercises and measure actual RTO, RPO, data integrity and user-journey recovery.
+### Q1. Distinguish availability, reliability, resilience and fault tolerance.
+**Answer:** Availability measures whether a service is usable; reliability is the probability it performs correctly over time; resilience is its ability to withstand and recover from disruption; fault tolerance is continued operation despite specified faults. They overlap but are not interchangeable.
+
+### Q2. What is the difference between redundancy and fault tolerance?
+**Answer:** Redundancy provides duplicate components or paths. Fault tolerance requires the system to detect or mask failures and continue within defined behavior. Duplicate components without independent failure domains or tested failover may not improve resilience.
+
+### Q3. How do you calculate availability for serial dependencies?
+**Answer:** If all independent components must work, approximate system availability as the product of component availabilities. Real dependencies may be correlated, so the calculation is a model rather than a guarantee.
+
+### Q4. Explain RTO and RPO with an example.
+**Answer:** RTO is the target time to restore service after disruption; RPO is the maximum acceptable data-loss interval. For example, an RPO of five minutes requires recovery data no more than five minutes behind the agreed point, while an RTO of one hour sets the restoration target.
+
+### Q5. Compare backup, replication and high availability.
+**Answer:** Backups provide recoverable points in time; replication maintains copies for availability or locality; high availability uses redundancy and failover to reduce interruption. Replication may propagate corruption, so it does not replace backup.
+
+### Q6. What is a single point of failure?
+**Answer:** A component or dependency whose failure causes unacceptable service loss. Find them by tracing the full dependency graph, including DNS, identity, networking, databases, secrets, deployment systems and operators.
+
+### Q7. Compare active-active and active-passive recovery.
+**Answer:** Active-active serves traffic from multiple locations and may reduce failover time but adds consistency and conflict complexity. Active-passive has a standby target that must be promoted or activated, often with simpler normal operation but longer recovery.
+
+### Q8. What is a quorum, and why does it matter?
+**Answer:** A quorum is the minimum set of votes or replicas required to make a decision safely. It prevents conflicting leaders in many distributed systems, but loss of quorum can make writes unavailable to preserve consistency.
+
+### Q9. How should a disaster-recovery test be conducted?
+**Answer:** Define scope and success criteria, verify backups and prerequisites, simulate the selected failure, execute runbooks, validate application and data integrity, measure RTO/RPO, record gaps and remediate. Test failback as well as failover.
+
+### Q10. What is graceful degradation?
+**Answer:** The system preserves critical functions while reducing nonessential capabilities when dependencies fail or capacity is constrained. Examples include serving cached data, disabling recommendations or queuing noncritical work.
+
+### Q11. How can retry logic reduce availability?
+**Answer:** Unbounded or synchronized retries amplify load on a failing dependency and cause cascading failure. Use deadlines, exponential backoff with jitter, retry budgets and idempotency; do not retry non-transient errors blindly.
+
+### Q12. How do you choose between multi-zone and multi-region resilience?
+**Answer:** Match the design to business impact, regional failure probability, RTO/RPO, data consistency, regulatory placement, cost and operational capability. Multi-region is not automatically necessary or safer for every workload.
 
 ## 11. Practical exercises
 

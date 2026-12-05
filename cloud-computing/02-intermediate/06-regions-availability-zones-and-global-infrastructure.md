@@ -107,12 +107,35 @@ Common mistakes:
 
 ## 8. Interview questions and answers
 
-1. **Region vs availability zone?** A region is a geographic cloud area; AZs are isolated failure domains within it. Multi-AZ is generally the first step toward zonal resilience.
-2. **Does multi-AZ mean disaster recovery?** Not by itself. It addresses selected zonal failures. Regional recovery requires a separate strategy for data, traffic, dependencies and operations.
-3. **What is the difference between RTO and RPO?** RTO is the target time to restore service; RPO is the maximum acceptable data-loss window measured in time.
-4. **Why might the nearest region be a poor choice?** It may lack required services, violate residency requirements, cost more or have inadequate operational support.
-5. **What does an edge location do?** It brings supported caching, network or compute capabilities closer to users; dynamic origin work may still execute in a region.
-6. **How would you validate multi-zone resilience?** Simulate loss of a zone or dependency, observe routing and data failover, and compare measured recovery with SLOs.
+### Q1. What is a cloud region?
+**Answer:** A region is a distinct geographic area containing cloud infrastructure and services. Region selection affects latency, data residency, service availability, pricing and disaster-recovery options.
+
+### Q2. What is an availability zone?
+**Answer:** An availability zone is an isolated location or failure domain within a region, designed to reduce correlated failures. The exact physical composition and connectivity guarantees are provider-specific.
+
+### Q3. Does deploying two application instances in one zone provide zone-level resilience?
+**Answer:** No. Both instances may share power, networking or other zonal dependencies. Zone-level resilience requires distributing the relevant application and data dependencies across independent zones and validating failover.
+
+### Q4. Does multi-AZ deployment equal disaster recovery?
+**Answer:** Not necessarily. Multi-AZ generally addresses selected zonal failures within a region. Regional disaster recovery requires a separate plan for data replication, dependencies, traffic routing, identity, operations and recovery objectives.
+
+### Q5. How do you choose a primary region?
+**Answer:** Consider user latency, data residency, regulatory obligations, service availability, quota, cost, connectivity, operational support and recovery strategy. Proximity alone is insufficient.
+
+### Q6. What is an edge location?
+**Answer:** An edge location provides supported network, caching or compute capabilities closer to users. Static content may be served at the edge while dynamic requests still reach a regional origin.
+
+### Q7. Explain RTO and RPO.
+**Answer:** Recovery Time Objective is the target duration to restore service. Recovery Point Objective is the maximum acceptable data-loss window, expressed as time. Both should be derived from business impact and tested.
+
+### Q8. What is the difference between active-active and active-passive regional design?
+**Answer:** Active-active serves traffic from multiple regions concurrently, increasing complexity around consistency, routing and conflict handling. Active-passive keeps a secondary region ready for failover, often simplifying normal operations but potentially increasing recovery time.
+
+### Q9. What should a multi-zone failure test validate?
+**Answer:** It should verify traffic rerouting, application capacity, database behavior, quorum or replication, dependent services, alerting and operator procedures. Measure actual recovery against SLO, RTO and RPO targets.
+
+### Q10. Why might a second region not improve resilience as expected?
+**Answer:** Shared identity, DNS, CI/CD, control-plane dependencies, data corruption or human error can affect both regions. Independence must be evaluated across the full dependency graph, not just compute placement.
 
 ## 9. Practical exercises
 

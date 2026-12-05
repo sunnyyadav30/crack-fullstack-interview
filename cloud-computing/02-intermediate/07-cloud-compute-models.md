@@ -119,12 +119,38 @@ Common mistakes include treating containers as VMs, storing durable state in eph
 
 ## 9. Interview questions and answers
 
-1. **VM vs container?** A VM virtualizes hardware and runs its own guest OS; a container isolates processes while sharing the host kernel.
-2. **When would you choose a function?** For bounded, event-driven work when platform-managed scaling is valuable and runtime limits fit the workload.
-3. **Why should compute be stateless?** Stateless instances can be replaced or scaled without migrating user or business state.
-4. **What is a cold start?** The latency incurred when an execution environment must be initialized before handling work.
-5. **How do requests and limits differ in a scheduler?** Requests influence placement and reserved capacity; limits cap consumption, with exact enforcement depending on the platform.
-6. **Why is autoscaling alone insufficient?** It may amplify load on a constrained database or API. Scale consumers and downstream capacity as a system.
+### Q1. Compare VMs, containers, functions and batch compute.
+**Answer:** VMs offer OS-level control; containers package processes for orchestrated execution; functions provide event-triggered execution with provider-managed infrastructure; batch services schedule finite jobs. Workload lifecycle and control requirements determine the fit.
+
+### Q2. What happens when a VM is provisioned?
+**Answer:** The control plane validates identity, policy and quota, selects capacity, allocates virtual CPU/memory/storage/network, boots an image and applies initialization. The application may still need to start and pass readiness checks after the VM is running.
+
+### Q3. How do container schedulers use requests and limits?
+**Answer:** Requests describe expected resources and influence placement/reservation. Limits cap consumption according to platform behavior. Incorrect requests cause poor bin-packing or contention; overly tight limits can throttle or terminate workloads.
+
+### Q4. Why should containers be treated as ephemeral?
+**Answer:** Orchestrators may replace or reschedule instances during deployments, failures or scaling. Persist durable state in databases or storage services and make startup/shutdown repeatable.
+
+### Q5. What is the difference between readiness and liveness probes?
+**Answer:** Readiness indicates whether an instance should receive traffic. Liveness indicates whether it should be restarted. A failing dependency should not automatically cause every application instance to restart if the process can recover or serve degraded traffic.
+
+### Q6. How should a service handle graceful termination?
+**Answer:** Stop accepting new work, deregister from routing, finish or safely release in-flight operations, flush required state and exit within the termination window. Use idempotency and durable queues for work that cannot finish before shutdown.
+
+### Q7. Why are serverless handlers expected to be idempotent?
+**Answer:** Event delivery can be repeated after timeouts or ambiguous outcomes. An idempotent handler makes duplicate processing safe, often using a stable event identifier and durable record of completed effects.
+
+### Q8. What causes serverless cold starts?
+**Answer:** A new execution environment may need runtime initialization, dependency loading and network setup. Reduce package size and initialization work, reuse safe clients, and measure p95/p99 latency under realistic concurrency.
+
+### Q9. Why can autoscaling make an outage worse?
+**Answer:** Scaling application instances can increase database connections, queue consumers or downstream API calls beyond their capacity. Use bounded concurrency, backpressure, connection pooling, queue-based scaling and downstream-aware limits.
+
+### Q10. How would you select compute for a long-running API, event handler and nightly ETL?
+**Answer:** A container or VM may suit a continuously running API depending on control needs; a function or managed consumer can suit bounded event handling; batch compute suits finite ETL with explicit resource and retry requirements. Compare latency, duration, concurrency, state, cost and operations.
+
+### Q11. What should be included in a secure compute image pipeline?
+**Answer:** Trusted minimal base images, dependency and vulnerability scanning, signed provenance where supported, non-root execution, secret exclusion, patching, reproducible builds and controlled promotion between environments.
 
 ## 10. Practical exercises
 

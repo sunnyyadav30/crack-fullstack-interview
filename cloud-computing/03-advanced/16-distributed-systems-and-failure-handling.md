@@ -113,13 +113,44 @@ Monitor latency percentiles, error rates, queue age, retry volume, circuit state
 
 ## 11. Interview questions and answers
 
-1. **What is partial failure?** Some components or communication paths fail while the rest of the system remains operational.
-2. **What does CAP say?** During a network partition, a system must choose between consistency and availability for affected operations.
-3. **Why use exponential backoff with jitter?** It spreads retry load and reduces synchronized retry storms.
-4. **What is idempotency?** Repeated execution with the same operation identity has one intended business effect.
-5. **Circuit breaker vs retry?** Retry attempts a transient operation again; circuit breaker stops calls when a dependency appears unhealthy.
-6. **What is a saga?** A sequence of local transactions coordinated through events or commands, with compensating actions for failures.
-7. **Why are distributed locks difficult?** Network partitions, lease expiry and paused clients can leave stale owners acting after ownership has changed.
+### Q1. Why are distributed systems difficult to reason about?
+**Answer:** Components communicate over networks with variable latency and partial failure. Clocks are imperfect, messages can be delayed or duplicated, and a node may fail independently while others continue.
+
+### Q2. What is a partial failure?
+**Answer:** Some components or communication paths fail while the rest of the system remains operational. Callers may not know whether a remote operation completed, which is why timeouts, idempotency and explicit state transitions matter.
+
+### Q3. Explain at-most-once, at-least-once and effectively-once processing.
+**Answer:** At-most-once avoids duplicates but may lose work; at-least-once retries until acknowledged but can duplicate; effectively-once behavior is built through idempotency, deduplication and transactional boundaries. Exactly-once claims are scoped to specific systems and semantics.
+
+### Q4. Why is idempotency important in distributed APIs?
+**Answer:** A client may retry after a timeout without knowing whether the server committed the operation. An idempotency key lets the server recognize repeats and return the original result rather than applying the side effect twice.
+
+### Q5. What is the purpose of a timeout?
+**Answer:** A timeout bounds how long a caller waits and prevents resource exhaustion from indefinitely stuck operations. Set timeouts across connection, request and overall deadline layers based on latency objectives.
+
+### Q6. Compare retries and circuit breakers.
+**Answer:** Retries attempt transient failures again; circuit breakers stop calls to a dependency that is persistently failing, allowing recovery and protecting callers. Retries must be bounded and compatible with idempotency; circuit breakers need meaningful thresholds and fallback behavior.
+
+### Q7. What is eventual consistency?
+**Answer:** Replicas may temporarily return different values after a write but converge if updates stop and propagation succeeds. Applications must tolerate stale reads or use stronger coordination for operations that require read-after-write behavior.
+
+### Q8. What is the CAP theorem commonly misunderstood to mean?
+**Answer:** During a network partition, a distributed data system must choose between consistency and availability for affected operations under the theorem's model. It does not say systems permanently choose only two of three properties in all conditions; latency and partition handling also matter.
+
+### Q9. What is a distributed transaction, and why are sagas used?
+**Answer:** A distributed transaction coordinates changes across multiple services or stores. Sagas decompose a workflow into local transactions with compensating actions, trading global atomicity for availability and explicit recovery logic.
+
+### Q10. What is the difference between orchestration and choreography in a saga?
+**Answer:** Orchestration uses a coordinator to direct steps and track workflow state. Choreography uses events and local reactions without a central coordinator. Orchestration improves visibility but centralizes workflow logic; choreography reduces central coupling but can be harder to trace.
+
+### Q11. How do you avoid cascading failures?
+**Answer:** Bound concurrency and queues, use timeouts and retry budgets, isolate dependencies with bulkheads, apply circuit breakers where appropriate, shed noncritical load and monitor saturation. Ensure fallback behavior is safe.
+
+### Q12. What is the role of correlation IDs and distributed tracing?
+**Answer:** They connect logs and spans across service boundaries so engineers can reconstruct a request path and identify latency or failure points. Propagate context consistently and avoid placing secrets or personal data in trace attributes.
+
+### Q13. Why is clock synchronization not sufficient for ordering distributed events?
+**Answer:** Clocks can drift and network delays distort observed timestamps. Use sequence numbers, versions, causal metadata or consensus mechanisms when ordering semantics matter; wall-clock timestamps are useful diagnostics but not a universal total order.
 
 ## 12. Practical exercises
 

@@ -104,12 +104,38 @@ A growing queue can mean a consumer outage, insufficient capacity, downstream th
 
 ## 9. Interview questions and answers
 
-1. **When choose SQL vs NoSQL?** Choose from consistency, relationships, transaction boundaries, access patterns, scale and operational needs—not from a generic scalability claim.
-2. **Queue vs event stream?** A queue distributes work; a stream retains an ordered log with offsets and replay semantics, often supporting multiple independent consumers.
-3. **What is idempotency?** Repeating the same operation produces the same business outcome, preventing duplicate delivery from duplicating side effects.
-4. **What is the transactional outbox?** A pattern that commits business state and an event record atomically, then publishes the event asynchronously.
-5. **Why use a dead-letter queue?** To isolate messages that repeatedly fail so they can be diagnosed and safely replayed or discarded.
-6. **How do you scale database reads?** Optimize queries and indexes, cache carefully, use replicas where staleness is acceptable, and validate connection and replication limits.
+### Q1. How do you choose between relational and NoSQL databases?
+**Answer:** Start with access patterns, transaction boundaries, consistency, schema evolution, query needs, scale and operational requirements. Relational systems fit structured relationships and rich transactions; NoSQL covers several models optimized for particular access patterns, not one universal alternative.
+
+### Q2. What is the difference between vertical and horizontal database scaling?
+**Answer:** Vertical scaling increases resources on a node and is often simpler but bounded. Horizontal scaling distributes data or reads across nodes and introduces partitioning, replication, routing and consistency complexity.
+
+### Q3. Explain read replicas and their limitation.
+**Answer:** Read replicas copy data from a primary to serve read traffic or support recovery. Replication may be asynchronous, so reads can be stale and failover requires promotion and client reconnection logic.
+
+### Q4. What is database connection pooling?
+**Answer:** A pool reuses a bounded set of database connections instead of opening one per request. It reduces connection overhead but must be sized against database limits and application concurrency to avoid overload.
+
+### Q5. What is a message queue used for?
+**Answer:** A queue decouples producers from consumers, buffers bursts and enables asynchronous processing. It improves isolation but introduces eventual processing, retry, ordering and duplicate-delivery considerations.
+
+### Q6. Compare queues and publish-subscribe messaging.
+**Answer:** A queue commonly distributes work among competing consumers; pub/sub distributes events to multiple subscribers. Actual delivery, ordering and retention semantics depend on the service.
+
+### Q7. Why should consumers be idempotent?
+**Answer:** At-least-once delivery and ambiguous acknowledgements can cause repeated messages. Consumers should use stable message IDs, deduplication records or idempotent state transitions so retries do not repeat irreversible effects.
+
+### Q8. What is a dead-letter queue?
+**Answer:** It stores messages that exceed retry or delivery policies for inspection and controlled redrive. Monitor its depth and age; a DLQ without ownership and remediation is merely hidden data loss.
+
+### Q9. What is backpressure?
+**Answer:** Backpressure limits producers or consumer concurrency when downstream capacity is saturated. Queue depth, processing latency and rejection rates can drive controlled admission rather than allowing unbounded work to exhaust dependencies.
+
+### Q10. How would you design a reliable event-processing pipeline?
+**Answer:** Define event schema and versioning, durable publication, delivery guarantees, idempotent consumers, bounded retries with backoff, DLQ handling, ordering requirements, observability and replay strategy. Include data privacy and access controls.
+
+### Q11. What are common pitfalls when using managed databases?
+**Answer:** Ignoring connection limits, backup restore tests, failover behavior, version upgrades, maintenance windows, storage growth, replica lag, parameter compatibility and provider-specific limits. Managed service does not eliminate database engineering.
 
 ## 10. Practical exercises
 

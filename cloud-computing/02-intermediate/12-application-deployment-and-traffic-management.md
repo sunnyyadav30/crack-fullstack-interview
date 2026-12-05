@@ -111,12 +111,38 @@ Global traffic managers can route users across regions, but application and data
 
 ## 9. Interview questions and answers
 
-1. **Readiness vs liveness?** Readiness controls whether an instance receives traffic; liveness determines whether it should be restarted.
-2. **Rolling vs blue-green vs canary?** Rolling replaces gradually, blue-green switches between environments, and canary gradually exposes a subset of traffic to a candidate.
-3. **How do you achieve zero-downtime deployment?** Maintain serving capacity, use readiness and draining, deploy backward-compatible changes and verify user-facing SLOs.
-4. **Why can database changes prevent rollback?** New code may write data old code cannot read. Expand-and-contract preserves compatibility during the rollout window.
-5. **What metrics gate a canary?** Error rate, latency, saturation and business outcomes with sufficient traffic and a defined evaluation window.
-6. **Why isn't DNS failover immediate?** Recursive resolvers and clients cache records, and existing connections may persist beyond a DNS change.
+### Q1. What is the purpose of a load balancer?
+**Answer:** It distributes incoming requests across healthy targets according to configured algorithms and health checks. It can improve utilization and availability but cannot fix an unhealthy application or shared backend bottleneck.
+
+### Q2. Compare Layer 4 and Layer 7 load balancing.
+**Answer:** Layer 4 routes based on transport-level information such as IP and port. Layer 7 understands application protocols such as HTTP and can route by host, path or headers. Layer 7 offers richer routing at the cost of more protocol awareness and processing.
+
+### Q3. What is the difference between liveness and readiness?
+**Answer:** Liveness indicates whether a process should be restarted; readiness indicates whether it should receive traffic. Readiness should reflect the ability to serve requests, while liveness should avoid restart loops caused by temporary dependency failures.
+
+### Q4. Compare rolling, blue-green and canary deployments.
+**Answer:** Rolling replaces instances gradually; blue-green switches traffic between two complete environments; canary exposes a small traffic share to a new version before wider rollout. They trade infrastructure cost, rollback speed, blast radius and operational complexity.
+
+### Q5. How does a canary deployment reduce risk?
+**Answer:** It limits exposure and compares key metrics for the new version against the baseline. Define success and abort thresholds in advance, include representative traffic and ensure rollback is fast and safe.
+
+### Q6. What is connection draining?
+**Answer:** It stops sending new requests to a target while allowing existing connections or in-flight requests to finish within a configured window. Applications still need graceful shutdown and bounded request duration.
+
+### Q7. Why can DNS-based failover be slow?
+**Answer:** Resolvers and clients cache records, and TTL is not a guarantee that all clients refresh immediately. DNS failover also needs health detection and a healthy alternate endpoint; application clients may cache addresses independently.
+
+### Q8. What is the purpose of a CDN?
+**Answer:** A content delivery network caches and serves eligible content from edge locations closer to users, reducing origin load and latency. Cache keys, invalidation, TTLs, authorization and dynamic content behavior must be designed carefully.
+
+### Q9. How should deployment secrets and configuration be handled?
+**Answer:** Separate configuration from images and source, inject secrets through managed identity and secret services, scope access by environment, validate configuration before rollout and audit changes. Avoid leaking secrets in logs or deployment output.
+
+### Q10. What is a safe rollback strategy for a database schema change?
+**Answer:** Prefer backward-compatible expand-and-contract migrations: add compatible schema, deploy code that supports old and new forms, migrate data, then remove obsolete schema only after all old code is gone. A code rollback alone may not reverse destructive data changes.
+
+### Q11. How would you diagnose elevated 5xx errors after deployment?
+**Answer:** Correlate error rate, latency and saturation with deployment versions and traffic cohorts. Inspect application logs/traces, health checks, configuration, dependency failures and resource limits; shift traffic or roll back when predefined safety thresholds are breached.
 
 ## 10. Practical exercises
 

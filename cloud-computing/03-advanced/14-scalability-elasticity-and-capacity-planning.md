@@ -119,12 +119,41 @@ Autoscaling can reduce idle cost, but rapid scale-out may create expensive peaks
 
 ## 10. Interview questions and answers
 
-1. **Scalability vs elasticity?** Scalability is the ability to handle increased load; elasticity is automatic or rapid adjustment of resources as load changes.
-2. **Vertical vs horizontal scaling?** Vertical adds resources to one node; horizontal adds nodes and distributes work.
-3. **What is a hot partition?** A partition receiving disproportionate traffic, limiting throughput despite spare capacity elsewhere.
-4. **How do you choose an autoscaling metric?** Select a metric correlated with user demand and the actual bottleneck, then validate with load tests.
-5. **What is Little's Law?** Average in-system work equals arrival rate multiplied by average time in system.
-6. **Why can autoscaling cause an outage?** Scale-out can overwhelm databases, quotas or downstream APIs; synchronized retries can amplify load.
+### Q1. Compare vertical and horizontal scaling.
+**Answer:** Vertical scaling increases resources on one node; horizontal scaling adds nodes and distributes work. Vertical scaling is simpler but bounded by machine limits and may require restarts. Horizontal scaling improves capacity and fault isolation but requires distributed state and coordination.
+
+### Q2. What is the difference between scalability and elasticity?
+**Answer:** Scalability is the ability to handle growth while meeting objectives. Elasticity is the ability to adjust capacity dynamically as demand changes. Autoscaling is one mechanism for elasticity, not proof of application scalability.
+
+### Q3. What is Little's Law, and how is it useful?
+**Answer:** For a stable system, average concurrency (L) equals arrival rate (lambda) multiplied by average time in system (W): (L=lambda W). It helps estimate in-flight requests or queue population, but assumptions about steady state and measurement boundaries matter.
+
+### Q4. How do you estimate peak capacity?
+**Answer:** Start with forecast traffic, request mix and service-time distributions. Estimate concurrency and resource demand, load-test realistic dependencies, add headroom for bursts and failures, and validate quotas and scale-up delay.
+
+### Q5. Why can CPU-based autoscaling be misleading?
+**Answer:** CPU may not reflect bottlenecks such as queue depth, memory pressure, database connections, request latency or external API limits. Use workload-relevant signals and combine them with safe minimums, maximums and stabilization windows.
+
+### Q6. Explain the thundering-herd problem during scale-out.
+**Answer:** Newly started instances may simultaneously reconnect, warm caches or fetch configuration, overwhelming a dependency. Use jitter, gradual ramp-up, connection limits, caching and staggered initialization.
+
+### Q7. What is backpressure and how does it protect a system?
+**Answer:** Backpressure limits admission or production when consumers or dependencies cannot keep up. It prevents unbounded queues and resource exhaustion through bounded buffers, rejection, load shedding or producer throttling.
+
+### Q8. How do you plan capacity for a zonal failure?
+**Answer:** Ensure surviving zones have enough reserved or obtainable capacity to absorb displaced load while respecting quotas and dependency limits. Test degraded-zone scenarios rather than sizing only for normal distribution.
+
+### Q9. What is the role of load testing?
+**Answer:** Load tests validate throughput, latency percentiles, resource saturation, scaling behavior and bottlenecks under controlled conditions. Include realistic data, request mix, warm-up, dependency limits and failure tests; avoid extrapolating from simplistic synthetic traffic.
+
+### Q10. How do you identify a scaling bottleneck?
+**Answer:** Correlate throughput and latency with CPU, memory, I/O, queue depth, connection pools, locks and downstream metrics. Change one constraint at a time and validate whether capacity or architecture is limiting performance.
+
+### Q11. What are common autoscaling failure modes?
+**Answer:** Delayed metrics, oscillation, cold starts, quota exhaustion, scale-in during active work, downstream overload and scaling on the wrong signal. Use stabilization, graceful termination, bounded concurrency and tested policies.
+
+### Q12. How would you explain the cost/performance trade-off of overprovisioning?
+**Answer:** Headroom reduces saturation and supports bursts or failure recovery but increases idle spend. Choose headroom based on workload variability, recovery requirements and marginal cost; use schedules or elasticity where safe.
 
 ## 11. Practical exercises
 

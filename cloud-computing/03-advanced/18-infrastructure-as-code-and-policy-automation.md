@@ -119,12 +119,41 @@ For data stores, design migration and backup procedures separately from resource
 
 ## 10. Interview questions and answers
 
-1. **Declarative vs imperative IaC?** Declarative describes desired state; imperative describes steps. Declarative tools reconcile differences, while imperative scripts require explicit sequencing.
-2. **What is state?** A mapping between declared resources and real infrastructure, often including attributes and sensitive values.
-3. **What is drift?** A difference between declared and actual infrastructure, whether caused by manual changes or external processes.
-4. **Why lock state?** To prevent concurrent operations from corrupting shared state or producing conflicting changes.
-5. **How do you secure an IaC pipeline?** Use short-lived identity, least privilege, protected state, policy checks, reviewed plans and controlled apply permissions.
-6. **What is policy as code?** Machine-evaluable policy that validates or constrains infrastructure and deployment changes.
+### Q1. What is Infrastructure as Code (IaC)?
+**Answer:** IaC describes infrastructure in version-controlled, reviewable files and applies changes through repeatable automation. It improves consistency and traceability but still requires testing, access control and operational governance.
+
+### Q2. Compare declarative and imperative provisioning.
+**Answer:** Declarative tools describe the desired end state and reconcile actual state toward it. Imperative scripts specify actions to execute. Declarative models improve repeatability for managed resources, while imperative logic remains useful for procedural tasks.
+
+### Q3. What is state in an IaC tool?
+**Answer:** State maps declared resources to real infrastructure and records attributes needed to plan changes. Protect it with access controls, encryption, locking and backups; concurrent or manually altered state can cause destructive plans.
+
+### Q4. Why is a plan or preview step important?
+**Answer:** It shows intended creates, updates and deletes before applying changes. Review plans for replacements, data destruction, public exposure and privilege changes; plans can become stale if infrastructure changes concurrently.
+
+### Q5. How should secrets be handled in IaC?
+**Answer:** Do not commit plaintext secrets or expose them in plan output and state. Use secret references, short-lived credentials and encrypted remote state with restricted access; understand that some tools may persist sensitive values even when marked sensitive.
+
+### Q6. What is configuration drift?
+**Answer:** Drift occurs when actual infrastructure differs from the declared desired state, often due to manual changes or out-of-band automation. Detect it through periodic plans or policy checks and reconcile through reviewed changes.
+
+### Q7. How do you structure IaC modules?
+**Answer:** Create reusable modules around stable domain or platform capabilities with explicit inputs, outputs and versioning. Avoid over-generalization; modules should expose safe defaults and allow controlled extension.
+
+### Q8. What is policy as code?
+**Answer:** Policy as code expresses governance rules in machine-evaluable form and applies them in CI, deployment or runtime checks. Examples include restricting public storage, enforcing approved regions and requiring encryption.
+
+### Q9. Compare preventive and detective policy controls.
+**Answer:** Preventive controls block noncompliant changes before deployment; detective controls identify violations after or during operation. Use both because preventive systems may have exceptions or gaps and drift can occur.
+
+### Q10. How do you safely manage IaC changes across environments?
+**Answer:** Promote reviewed artifacts through isolated environments, use separate state and scoped credentials, validate plans, require approvals for production and keep rollback/recovery procedures. Avoid unreviewed environment-specific manual edits.
+
+### Q11. What should an IaC CI pipeline validate?
+**Answer:** Formatting, static checks, module tests, security scanning, policy evaluation, plan review, change approval and controlled apply. Also validate provider versions, state access and dependency ordering.
+
+### Q12. How should destructive infrastructure changes be handled?
+**Answer:** Identify dependent workloads and data, require explicit review, verify backups and recovery, schedule change windows if needed, and apply in small steps. A successful IaC apply does not prove the business service remains healthy.
 
 ## 11. Practical exercises
 

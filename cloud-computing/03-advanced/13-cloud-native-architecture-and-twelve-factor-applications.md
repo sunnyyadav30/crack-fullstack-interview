@@ -103,12 +103,41 @@ Common mistakes:
 
 ## 8. Interview questions and answers
 
-1. **What makes an application cloud-native?** It is designed for automation, replaceable infrastructure, observable operation, externalized state and resilient distributed execution; it does not require a specific platform.
-2. **Why should processes be stateless?** It allows instances to be replaced and scaled without losing durable application state.
-3. **What is the build-release-run separation?** Build creates an artifact, release combines it with deploy-specific configuration, and run executes that release.
-4. **When would you choose a modular monolith over microservices?** When one team can coordinate releases, domain boundaries are still evolving or distributed operations would outweigh independent deployment benefits.
-5. **What is dev/prod parity?** Keeping environments similar in dependencies, backing services and execution behavior to reduce deployment surprises.
-6. **How do you handle background work in disposable processes?** Use durable queues, acknowledgments after successful work, idempotency and graceful shutdown/checkpointing.
+### Q1. What makes an application cloud-native?
+**Answer:** Cloud-native applications are designed to exploit automation, elastic infrastructure, managed services and distributed deployment. Typical properties include declarative configuration, observable behavior, resilience, independent delivery and loosely coupled components; simply running in containers is not sufficient.
+
+### Q2. Explain the Twelve-Factor App methodology.
+**Answer:** It is a set of practices for building portable, deployable services, including codebase discipline, dependency declaration, externalized configuration, backing services, build/release/run separation, stateless processes, port binding, concurrency, disposability, development/production parity, logs as event streams and admin processes.
+
+### Q3. Why should configuration be externalized?
+**Answer:** The same build artifact can be promoted across environments without embedding environment-specific values. Configuration must still be validated, versioned and protected; secrets should be delivered through a secret manager or workload identity.
+
+### Q4. Why are stateless processes easier to scale?
+**Answer:** Any healthy instance can handle a request because durable state is externalized. This simplifies replacement and load balancing, though databases, caches and session stores still need capacity and consistency design.
+
+### Q5. What is the difference between a build, release and run stage?
+**Answer:** Build turns source into an immutable artifact; release combines that artifact with environment configuration; run executes the release. Separating them improves traceability, rollback and reproducibility.
+
+### Q6. How should logs be handled in cloud-native systems?
+**Answer:** Emit structured event streams to a centralized platform rather than relying on local files. Include correlation IDs and useful context while avoiding secrets and sensitive personal data.
+
+### Q7. What is service decomposition, and when should a monolith remain?
+**Answer:** Decomposition splits capabilities into independently owned and deployed services. A modular monolith is often preferable when domain boundaries, team ownership or independent scaling do not justify network, consistency and operational complexity.
+
+### Q8. What are the risks of synchronous service-to-service calls?
+**Answer:** Latency and failure propagate through dependency chains; retries can amplify load and cause cascading failures. Use deadlines, bounded retries, circuit breaking where appropriate, bulkheads and asynchronous messaging for decoupled workflows.
+
+### Q9. What does disposability mean?
+**Answer:** Processes start quickly and shut down gracefully so they can be replaced or scaled without corrupting work. Applications should handle termination signals, stop accepting new work and persist important state externally.
+
+### Q10. How would you make a cloud-native service observable?
+**Answer:** Instrument metrics, structured logs and distributed traces around user journeys and dependencies. Define SLIs/SLOs, propagate trace context, monitor saturation and errors, and make telemetry actionable without excessive cardinality or sensitive data leakage.
+
+### Q11. How do you manage backing-service failures?
+**Answer:** Set timeouts and bounded retries, use idempotency, circuit breakers or bulkheads where appropriate, queue work when asynchronous buffering is valid, and provide graceful degradation. Define what the service can safely do when a dependency is unavailable.
+
+### Q12. What is development/production parity, and why does it matter?
+**Answer:** It minimizes differences in dependencies, configuration and backing services across development, test and production. Parity reduces environment-specific defects, but local environments may still use lightweight substitutes; integration tests must validate behavior against production-like services.
 
 ## 9. Practical exercises
 

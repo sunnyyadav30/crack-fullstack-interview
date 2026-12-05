@@ -124,13 +124,41 @@ Connect cost to architecture: cross-region replication, chatty service calls, ov
 
 ## 10. Interview questions and answers
 
-1. **Monitoring vs observability?** Monitoring checks known conditions; observability supports investigation of internal state from telemetry.
-2. **SLI vs SLO vs SLA?** SLI is a measure, SLO is an internal target, and SLA is an external agreement with consequences.
-3. **What is an error budget?** The tolerated unreliability implied by an SLO, used to balance feature delivery and reliability work.
-4. **What makes a good alert?** It is actionable, owned, timely and tied to user or business impact.
-5. **What is FinOps?** A collaborative practice for informing, optimizing and operating cloud spend to maximize business value.
-6. **How do you reduce cloud cost safely?** Establish allocation and unit economics, identify waste, right-size or optimize, then validate performance, availability and security.
-7. **Why track p99 latency?** It reveals slow experiences hidden by averages and can expose queueing or dependency tail behavior.
+### Q1. Distinguish monitoring and observability.
+**Answer:** Monitoring checks known conditions through dashboards and alerts. Observability is the ability to infer internal system state from emitted telemetry such as metrics, logs and traces, including questions not anticipated in advance.
+
+### Q2. Compare metrics, logs and traces.
+**Answer:** Metrics are numerical time series suited to trends and alerting; logs are discrete events with context; traces connect spans across a request path. Correlation among all three speeds diagnosis.
+
+### Q3. What is an SLI, SLO and SLA?
+**Answer:** An SLI is a measured indicator of service behavior; an SLO is an internal target for that indicator over a window; an SLA is a formal agreement that may include consequences. SLOs should reflect user experience.
+
+### Q4. What is an error budget?
+**Answer:** It is the tolerated unreliability implied by an SLO over a period. Teams use it to balance release velocity and reliability investment; repeated budget exhaustion should trigger risk reduction.
+
+### Q5. How should alerts be designed?
+**Answer:** Alert on user-impacting symptoms and actionable conditions, not every metric fluctuation. Include severity, ownership, runbook and deduplication; use multi-window burn-rate alerts for fast and slow SLO degradation where appropriate.
+
+### Q6. What is cardinality in metrics, and why can it be dangerous?
+**Answer:** Cardinality is the number of distinct label combinations. Unbounded labels such as user IDs or request IDs create excessive time series, cost and query load. Keep high-cardinality identifiers in logs or traces.
+
+### Q7. What is distributed tracing useful for?
+**Answer:** It shows the sequence and timing of operations across services, revealing where latency or errors occur. Propagate trace context and sample intelligently while preserving enough data for critical paths.
+
+### Q8. Explain toil in SRE.
+**Answer:** Toil is repetitive, manual, automatable operational work that scales with service growth and provides little enduring value. SRE teams reduce toil through engineering and automation while preserving necessary human judgment.
+
+### Q9. What is FinOps?
+**Answer:** FinOps is an operating practice that brings engineering, finance and business teams together to maximize technology value through shared cost visibility, accountability, forecasting and optimization.
+
+### Q10. How do you optimize cloud cost without harming reliability?
+**Answer:** Start with unit economics and workload profiles, then remove idle resources, right-size, improve storage lifecycle and commitments where predictable. Validate changes against latency, availability, capacity headroom and recovery requirements.
+
+### Q11. Why is cost allocation important?
+**Answer:** Tags, accounts/projects and ownership metadata connect spend to products and teams. Reliable allocation enables showback, prioritization and accountability; shared platform costs need a transparent allocation method.
+
+### Q12. What should an incident review contain?
+**Answer:** User impact, timeline, contributing conditions, detection and response gaps, what went well, corrective actions with owners and due dates, and learning without blame. Actions should improve system defenses rather than merely remind individuals.
 
 ## 11. Practical exercises
 

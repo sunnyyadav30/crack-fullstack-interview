@@ -102,12 +102,38 @@ For large downloads, measure CDN cache hit ratio and origin egress. For database
 
 ## 9. Interview questions and answers
 
-1. **Object vs block vs file?** Object is API/key based, block exposes addressable volumes, and file provides shared hierarchical filesystem semantics.
-2. **Is replication a backup?** No. Replication can copy logical corruption and deletion. Independent recovery points and tested restores are required.
-3. **What do IOPS and throughput measure?** IOPS counts operations per second; throughput measures bytes per second. Latency and queue depth also matter.
-4. **How would you support direct browser uploads securely?** Authorize the user in the API, issue a short-lived scoped signed URL, validate the uploaded object and persist trusted metadata.
-5. **What is object versioning useful for?** Recovering earlier object versions after overwrite or deletion, subject to retention and access controls.
-6. **How do you choose a storage tier?** Use access frequency, retrieval latency, retention, minimum duration, request and transfer costs.
+### Q1. Compare object, block and file storage.
+**Answer:** Object storage exposes objects through an API and keys; block storage exposes addressable volumes to a host; file storage exposes a hierarchical shared filesystem. Choose by access semantics, latency, sharing and application compatibility.
+
+### Q2. Why is object storage not a drop-in replacement for a filesystem?
+**Answer:** Object APIs generally do not provide all POSIX operations, locking and in-place mutation semantics. Applications should use object-aware workflows, often storing metadata separately and treating objects as immutable versions.
+
+### Q3. Explain IOPS, throughput and latency.
+**Answer:** IOPS counts I/O operations per second; throughput measures bytes transferred per second; latency is the time for an operation to complete. Workloads may be limited by any one of them, so benchmark realistic request sizes and concurrency.
+
+### Q4. What should be considered when selecting a block volume for a database?
+**Answer:** Evaluate read/write latency, sustained and burst IOPS, throughput, queue depth, filesystem behavior, snapshot consistency, attachment limits and recovery. Benchmark under representative load rather than relying only on advertised maximums.
+
+### Q5. When is managed file storage appropriate?
+**Answer:** It fits workloads needing shared path-based access such as legacy applications or shared content. Check protocol support, locking, identity integration, metadata performance, throughput and failure behavior.
+
+### Q6. Distinguish durability, availability and consistency.
+**Answer:** Durability concerns whether data is retained; availability concerns whether it can be accessed; consistency describes what reads observe after writes. High durability does not guarantee immediate availability or a particular consistency model.
+
+### Q7. Why is replication not a substitute for backup?
+**Answer:** Replication may copy accidental deletion, corruption or malicious changes to replicas. Independent backups, immutable retention and tested restore procedures provide recovery points against these failures.
+
+### Q8. How can direct browser uploads be secured?
+**Answer:** Authenticate and authorize the user in the application, issue a short-lived signed URL scoped to an expected object and operation, enforce size/type constraints, scan untrusted content and persist validated metadata. Do not trust the client-provided filename or content type.
+
+### Q9. What determines the right object-storage lifecycle policy?
+**Answer:** Data access frequency, retention obligations, retrieval latency, minimum storage duration, retrieval fees, legal holds and recovery requirements. Test lifecycle rules against versioning and retention controls before enabling deletion.
+
+### Q10. How would you design a backup strategy for a critical database?
+**Answer:** Define RPO/RTO, use database-consistent backups or snapshots, protect copies in a separate failure/security boundary, encrypt and restrict access, retain point-in-time recovery logs and regularly test restores including application validation.
+
+### Q11. What costs are often missed in storage estimates?
+**Answer:** Requests, retrieval, early deletion, snapshots, replication, provisioned performance, inter-region transfer and egress. Estimate by workload access pattern rather than capacity alone.
 
 ## 10. Practical exercises
 

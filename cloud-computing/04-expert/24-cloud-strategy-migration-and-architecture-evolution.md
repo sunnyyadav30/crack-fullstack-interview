@@ -134,23 +134,65 @@ Avoid premature microservices decomposition. A modular monolith, managed databas
 
 ## 10. Interview questions and answers
 
-**Q1. What should a cloud strategy contain?**  
-Business outcomes, workload placement principles, operating model, security and governance, skills, financial model, migration roadmap and measurable success criteria.
+### Q1. What should a cloud strategy contain?
+**Answer:** Measurable business outcomes, workload placement principles, operating model, security and governance, skills, financial model, migration roadmap and a method to measure realized value.
 
-**Q2. How do you choose between rehost and refactor?**  
-Compare urgency, business value, technical debt, risk, dependencies, cost and team readiness. Rehost can reduce immediate migration risk; refactor is justified when long-term value outweighs delivery and operational risk.
+### Q2. How do you assess a workload before migration?
+**Answer:** Inventory business owner, runtime, dependencies, data volume and classification, performance, availability, RTO/RPO, licensing, current cost, technical debt, support constraints and team readiness. Validate the inventory through traffic and dependency discovery.
 
-**Q3. How do you prioritize migration waves?**  
-Use business criticality, dependency relationships, technical complexity, readiness, risk and value. Pilot repeatable patterns before high-impact workloads.
+### Q3. Explain the common migration “R” strategies.
+**Answer:** Rehost moves with minimal changes; relocate moves a platform largely as-is; replatform makes targeted platform changes; refactor redesigns the application; repurchase replaces it with a product or SaaS; retain keeps it in place; retire removes it. Terminology varies across frameworks.
 
-**Q4. How do you migrate a database with minimal downtime?**  
-Seed the target, replicate changes, monitor lag and consistency, rehearse cutover, coordinate or pause writes, validate data and application behavior, then switch traffic. Define rollback and reverse-sync behavior first.
+### Q4. How do you choose between rehost and refactor?
+**Answer:** Compare urgency, business value, technical debt, risk, dependencies, cost and team readiness. Rehost may reduce immediate migration risk; refactor is justified when long-term benefits outweigh delivery and operational risk.
 
-**Q5. Why is lift-and-shift not always successful?**  
-It may move technical debt, inefficient architecture and poor operating practices without improving outcomes. It can still be rational when speed or data-center exit is the primary objective.
+### Q5. How should migration waves be prioritized?
+**Answer:** Group workloads by dependency, criticality, complexity, readiness and business value. Begin with pilots that validate landing zone, connectivity, identity, deployment, monitoring, cutover and rollback patterns.
 
-**Q6. When can the legacy environment be decommissioned?**  
-After business and technical acceptance, integrity validation, retention checks, dependency verification, security review and expiry of the rollback window.
+### Q6. How do you migrate a database with minimal downtime?
+**Answer:** Seed the target, replicate ongoing changes, monitor lag and consistency, rehearse cutover, coordinate or pause writes, validate data and application behavior, then switch traffic. Define reverse-sync and rollback behavior before the migration.
+
+### Q7. What is the difference between offline migration and online replication?
+**Answer:** Offline migration copies data during a planned outage and is simpler but may require long downtime. Online replication seeds the target and continuously applies changes, enabling shorter cutover at the cost of synchronization complexity.
+
+### Q8. Why is dual-write risky?
+**Answer:** The two writes can succeed independently, fail partially or arrive in different orders. It requires idempotency, reconciliation and clear ownership of truth; change-data capture or an outbox pattern may be safer depending on the system.
+
+### Q9. What should a migration cutover plan include?
+**Answer:** Preconditions, freeze or synchronization strategy, traffic switch, validation checks, decision authority, monitoring, customer communication, rollback criteria and a staffed stabilization window. Rehearse it with production-like data and timing.
+
+### Q10. Why is rollback more complicated after new writes occur?
+**Answer:** The new environment may contain state not present in the old system. Switching traffic back can lose or split writes unless reverse replication, reconciliation or a safe read-only window is planned.
+
+### Q11. What costs belong in a migration business case?
+**Answer:** Cloud compute, storage, database, network, backup, logging, security, support, licensing, transfer, migration tooling, parallel-run costs, engineering, training and decommissioning. Compare unit economics and business benefits, not only server prices.
+
+### Q12. How do you measure migration success?
+**Answer:** Measure workload acceptance, data integrity, availability, latency, security controls, recovery test results, deployment lead time, operational toil and cost per business unit. A completed move is not proof of realized value.
+
+### Q13. When should legacy infrastructure be decommissioned?
+**Answer:** After business and technical sign-off, dependency verification, data integrity checks, retention/legal review, security validation and expiry of the agreed rollback window.
+
+### Q14. What is the risk of treating migration as the end state?
+**Answer:** Lift-and-shift may preserve technical debt, inefficient capacity and weak operations. Establish a prioritized modernization backlog and evolve based on measured reliability, delivery and cost outcomes.
+
+### Q15. How do you avoid premature microservices decomposition during modernization?
+**Answer:** Keep a modular monolith until independent deployment, team ownership, scaling or reliability requirements justify distribution. Microservices add network, data consistency, observability and operational complexity.
+
+### Q16. What role does a migration factory play?
+**Answer:** It provides repeatable tooling, runbooks, templates, automation and specialist teams to migrate workloads at scale. It should standardize common paths while preserving workload-specific risk assessment and exceptions.
+
+### Q17. How should migration risks be managed?
+**Answer:** Maintain a risk register with likelihood, impact, owner, mitigation and trigger. Prioritize data loss, cutover, security, dependency, capacity, cost and skills risks; rehearse high-impact scenarios and track remediation to closure.
+
+### Q18. How do you decide whether to keep a workload on-premises?
+**Answer:** Retain it when locality, latency, hardware, regulation, predictable economics, dependency or business constraints outweigh migration benefits. Document the reason and reassess rather than assuming all workloads must move.
+
+### Q19. What is a strangler migration pattern?
+**Answer:** It incrementally routes selected functionality to a new implementation while legacy functionality remains operational. It reduces big-bang risk but introduces temporary routing, data consistency and dual-system complexity.
+
+### Q20. How should architecture evolve after cloud migration?
+**Answer:** Measure user experience, SLOs, unit cost, deployment performance and operational burden; identify the highest-value constraint; make reversible changes; validate with telemetry; and update runbooks, ownership and architecture decisions.
 
 ## 11. Practical exercises
 

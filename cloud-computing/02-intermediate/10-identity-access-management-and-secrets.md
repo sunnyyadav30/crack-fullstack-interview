@@ -105,12 +105,38 @@ Alert on unusual geography or source, privilege escalation, access to sensitive 
 
 ## 9. Interview questions and answers
 
-1. **Authentication vs authorization?** Authentication proves identity; authorization evaluates what that identity can do.
-2. **Role vs user?** A user is generally a persistent identity; a role is an assumable set of permissions intended for temporary or contextual use. Provider models vary.
-3. **Why short-lived credentials?** They reduce the exposure window and avoid manually distributing permanent secrets.
-4. **How should CI/CD authenticate to cloud?** Prefer workload identity federation or an equivalent short-lived role exchange scoped to the repository, workflow and environment.
-5. **How do you rotate a database password without downtime?** Use a staged overlap or dual-credential process where supported, update clients, verify, then revoke the old credential.
-6. **What is a resource policy?** A policy attached to a resource that controls which principals may access it, often evaluated alongside identity and organization policies.
+### Q1. Explain authentication versus authorization.
+**Answer:** Authentication establishes who or what is making a request. Authorization determines which actions that identity may perform on which resources. Successful authentication does not imply broad permission.
+
+### Q2. What is the principle of least privilege?
+**Answer:** Grant only the permissions required for a task, for the shortest practical duration and narrowest resource scope. Review and remove unused permissions continuously.
+
+### Q3. Compare users, groups, roles and service identities.
+**Answer:** Users represent people, groups simplify permission assignment, roles define permission sets that can be assumed, and service identities represent workloads or automation. Prefer workload identities over long-lived embedded credentials.
+
+### Q4. What is role assumption or federation?
+**Answer:** A trusted identity provider issues claims that a cloud IAM system validates to grant temporary credentials or a role session. This reduces the need for static secrets and supports centralized identity lifecycle.
+
+### Q5. Why are long-lived access keys risky?
+**Answer:** They can be copied, leaked into logs or source control, and remain usable until revoked or expired. Prefer short-lived credentials, managed identity, rotation and detection of anomalous use.
+
+### Q6. What is the difference between a secret manager and an environment variable?
+**Answer:** A secret manager provides controlled storage, access auditing, rotation and lifecycle for sensitive values. Environment variables are only a delivery mechanism and may leak through process inspection, crash dumps or diagnostics; do not treat them as a vault.
+
+### Q7. How should secret rotation be implemented safely?
+**Answer:** Support overlapping validity where possible, update consumers through controlled rollout, verify successful use of the new credential, then revoke the old one. Rotation should be automated, observable and tested for rollback.
+
+### Q8. What is a resource policy versus an identity policy?
+**Answer:** An identity policy grants permissions to an identity; a resource policy attaches access rules to a resource and may name principals or conditions. Effective access can depend on both and on explicit denies, organization policies and boundaries.
+
+### Q9. How would you investigate an unexpected access-denied error?
+**Answer:** Identify the caller identity and session, target resource and action, then inspect identity and resource policies, explicit denies, conditions, organization guardrails, permission boundaries, network endpoint policy and key policy. Use audit logs to verify the actual principal and request context.
+
+### Q10. How do you secure CI/CD access to cloud infrastructure?
+**Answer:** Use OIDC or another federation mechanism for short-lived scoped roles, separate environments, restrict deployment permissions, protect branches and artifacts, require reviews for privileged changes and log all deployment identities.
+
+### Q11. What controls help detect privilege escalation?
+**Answer:** Alert on policy changes, new credentials, role trust modifications and unusual API calls; run access analysis and entitlement reviews; apply guardrails and just-in-time elevation; and investigate through immutable audit trails.
 
 ## 10. Practical exercises
 

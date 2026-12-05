@@ -143,23 +143,53 @@ Do not spend the whole interview listing provider product names. Explain respons
 
 ## 10. Interview questions and answers
 
-**Q1. What is your first step in a system-design interview?**  
-Clarify users, core use cases and NFRs. State assumptions and estimate scale before choosing components.
+### Q1. What is your process for solving a cloud system-design interview?
+**Answer:** Clarify functional requirements and constraints, quantify scale, define SLIs/SLOs, sketch components and data flows, identify state and consistency, design failure handling, cover security and observability, estimate cost, then explain trade-offs and evolution.
 
-**Q2. How do you estimate peak capacity?**  
-Estimate average workload from daily volume and time window, apply a justified peak factor, then account for endpoint mix, payload, concurrency, cache behavior, fan-out and headroom. Validate with load tests.
+### Q2. Why should requirements be clarified before choosing services?
+**Answer:** Requirements determine architecture. Without traffic, latency, durability, availability, compliance and budget constraints, service selection becomes product guessing rather than engineering.
 
-**Q3. How do you choose between SQL and NoSQL?**  
-Start with access patterns, transaction boundaries, consistency, query needs, scale and operational constraints. Neither category is universally better.
+### Q3. How do you estimate request throughput?
+**Answer:** Convert daily or monthly volume to average requests per second, then apply peak-to-average ratio and request mix. For example, 8.64 million requests/day averages 100 requests/second; a peak factor of 5 implies roughly 500 requests/second before headroom.
 
-**Q4. How do you make event-driven processing reliable?**  
-Use durable messaging, idempotent consumers, bounded retries, dead-letter handling, observability and an outbox/inbox or equivalent pattern when coordinating database state with events.
+### Q4. How do you estimate concurrency?
+**Answer:** Use Little's Law: average in-flight requests approximately equal arrival rate multiplied by average time in system. Validate with latency distributions and load tests because averages hide tail behavior and burstiness.
 
-**Q5. How do you handle a dependency outage?**  
-Set timeouts, bounded retries with jitter and circuit breakers; isolate resources, apply backpressure and degrade gracefully. Define user-visible behavior and recovery.
+### Q5. How do you choose between SQL and NoSQL for a system design?
+**Answer:** Derive the choice from transaction boundaries, access patterns, relationships, consistency, schema evolution and scaling. Explain why the selected model supports the critical queries and what complexity it introduces.
 
-**Q6. How do you defend an architecture choice?**  
-Tie it to explicit requirements, compare alternatives, quantify key trade-offs and state what evidence would justify changing it.
+### Q6. How do you design for high availability?
+**Answer:** Identify failure domains and dependencies, remove single points of failure, distribute stateless capacity, select data replication/failover semantics, define recovery objectives and test failure scenarios. Do not equate multiple instances with end-to-end availability.
+
+### Q7. How do you decide whether a cache is needed?
+**Answer:** Identify repeated expensive reads or latency constraints, estimate hit ratio and staleness tolerance, then choose cache key, TTL, invalidation and failure behavior. A cache adds consistency and operational complexity and should solve a measured bottleneck.
+
+### Q8. When should a system use a message queue?
+**Answer:** Use a queue to decouple producers and consumers, absorb bursts and process work asynchronously. Define delivery semantics, ordering, retries, idempotency, DLQ handling and queue-age objectives.
+
+### Q9. How would you prevent a queue from growing without bound?
+**Answer:** Monitor arrival and completion rates, cap concurrency, apply backpressure or producer throttling, scale consumers within downstream limits and define load shedding or expiry for stale work. Queue depth and oldest-message age are key signals.
+
+### Q10. How do you reason about consistency in a distributed architecture?
+**Answer:** Identify which operations require read-after-write, ordering or atomicity. Choose a data model and replication approach that meets those guarantees, and document where eventual consistency is acceptable to users.
+
+### Q11. How do you protect a public API?
+**Answer:** Use strong authentication and authorization, TLS, input validation, rate limits, abuse detection, secure secrets, audit logging and least-privilege access to dependencies. Include data classification and privacy in logs and traces.
+
+### Q12. What should be included in an architecture trade-off discussion?
+**Answer:** State assumptions, compare at least two viable options, evaluate latency, throughput, reliability, security, complexity, cost and team capability, then explain why the chosen option fits and what evidence would cause reconsideration.
+
+### Q13. How do you estimate storage capacity?
+**Answer:** Multiply records or objects per time period by average size, retention and replication factor, then include indexes, metadata, compaction, growth and backup copies. Distinguish logical data from provisioned and billable capacity.
+
+### Q14. How do you design a URL shortener at high level?
+**Answer:** Use an API service, durable key-to-URL store, collision-safe ID generation, cache for hot mappings, asynchronous analytics and abuse controls. Define redirect latency, consistency after creation, expiry, custom aliases and availability requirements.
+
+### Q15. What makes an architecture diagram useful in an interview?
+**Answer:** It shows boundaries, request/data flows, trust zones, state ownership, dependencies and failure paths. Label synchronous versus asynchronous links and annotate assumptions instead of drawing only product boxes.
+
+### Q16. How should an architecture evolve after launch?
+**Answer:** Use production telemetry, SLOs, cost per unit and incident learning to identify bottlenecks. Prefer incremental reversible changes, validate with experiments and update operational ownership and documentation.
 
 ## 11. Practical exercises
 

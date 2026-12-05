@@ -117,12 +117,41 @@ Measure control coverage and remediation time rather than counting policies alon
 
 ## 10. Interview questions and answers
 
-1. **What is shared responsibility?** Provider and customer divide security duties; the boundary changes by service model and must be checked per service.
-2. **What is Zero Trust?** A model that continuously evaluates access based on identity, context and policy rather than trusting network location.
-3. **Does encryption guarantee data security?** No. Access control, key management, application security, monitoring and lifecycle controls are also required.
-4. **How do you secure a workload identity?** Use a scoped identity, short-lived credentials, minimal permissions, protected metadata paths and audit.
-5. **What belongs in a cloud threat model?** Assets, trust boundaries, actors, entry points, data flows, attack paths, mitigations and residual risk.
-6. **How do you secure CI/CD?** Protect runners and tokens, federate identity, pin and scan dependencies, sign artifacts, restrict deployment permissions and audit releases.
+### Q1. What is the shared-responsibility model?
+**Answer:** The provider secures the underlying services and infrastructure within its service boundary; the customer secures identities, data, configurations and workloads assigned to them. The boundary changes across IaaS, PaaS and SaaS and must be checked per service.
+
+### Q2. Explain zero trust.
+**Answer:** Zero trust removes implicit trust based solely on network location. Each access request is evaluated using identity, device/workload posture, context and policy, with least privilege and continuous verification.
+
+### Q3. What is defense in depth?
+**Answer:** It layers preventive, detective and responsive controls across identity, network, compute, application and data. If one control fails, other controls reduce the likelihood or impact of compromise.
+
+### Q4. How should cloud workloads authenticate to other services?
+**Answer:** Prefer workload identity and short-lived credentials with scoped permissions. Avoid static secrets embedded in images, source code or configuration; audit identity issuance and use.
+
+### Q5. Compare encryption at rest and in transit.
+**Answer:** Encryption at rest protects stored data and media; encryption in transit protects data moving across networks. Both require key lifecycle, access control, protocol validation and monitoring.
+
+### Q6. What is a KMS and why does key policy matter?
+**Answer:** A key-management service creates, stores or controls cryptographic keys and operations. Key policies determine who can administer or use keys; a misconfigured key policy can expose encrypted data or prevent recovery.
+
+### Q7. How do security groups and network segmentation support zero trust?
+**Answer:** They reduce reachable paths and constrain lateral movement, but network location alone does not establish identity or authorization. Combine segmentation with strong service identity, application authorization and telemetry.
+
+### Q8. What is a threat model?
+**Answer:** A structured analysis of assets, trust boundaries, actors, attack paths and mitigations. It should be updated as architecture and threats change, and should produce actionable security requirements.
+
+### Q9. What controls reduce the risk of exposed object storage?
+**Answer:** Block public access by default, use least-privilege identity and resource policies, classify data, enable encryption and audit logs, detect policy drift and review access paths including signed URLs.
+
+### Q10. How should secrets be managed?
+**Answer:** Store them in a managed secret service, grant scoped runtime access, rotate automatically where possible, audit retrieval and prevent exposure in logs or build artifacts. Prefer identity federation when a secret can be avoided.
+
+### Q11. What is the purpose of a cloud security posture management process?
+**Answer:** It continuously identifies risky configuration, policy drift and exposure across accounts and services. Findings need ownership, severity, remediation deadlines and validation rather than being treated as a dashboard-only activity.
+
+### Q12. How would you respond to a suspected cloud credential compromise?
+**Answer:** Contain by disabling or restricting the identity, revoke sessions and rotate affected secrets, preserve audit evidence, identify actions and affected resources, eradicate persistence, restore safely and improve detection and privilege controls.
 
 ## 11. Practical exercises
 

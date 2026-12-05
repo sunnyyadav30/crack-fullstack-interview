@@ -195,45 +195,35 @@ A workload may be rehosted, replatformed, refactored, replaced, retained or reti
 
 ## 10. Interview questions and answers
 
-### 1. What are the five essential characteristics of cloud computing?
+### Q1. What are the five essential cloud characteristics?
+**Answer:** On-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Explain each with a workload example rather than only listing terms.
 
-On-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Together they describe a service model where consumers access and adjust pooled resources through network mechanisms with usage transparency.
+### Q2. What is resource pooling, and why is tenant isolation important?
+**Answer:** Providers dynamically assign shared physical and virtual resources to multiple consumers. Isolation controls prevent one tenant from accessing another tenant's data or resources; quotas and scheduling also reduce noisy-neighbor effects.
 
-### 2. Is virtualization sufficient to make a platform a cloud?
+### Q3. Distinguish scalability, elasticity and availability.
+**Answer:** Scalability is the ability to handle growth; elasticity adjusts capacity as demand changes; availability is the proportion of time a service is usable. Autoscaling can support scalability and elasticity but does not itself guarantee availability.
 
-No. Virtualization abstracts physical resources, but cloud also requires characteristics such as self-service, network access, resource pooling, elasticity and measured service.
+### Q4. What does measured service enable?
+**Answer:** Metering makes consumption observable for billing, showback/chargeback, capacity planning and optimization. Useful measurements include compute time, storage, requests, throughput and data transfer.
 
-### 3. What is the difference between scalability and elasticity?
+### Q5. Why does rapid elasticity not mean unlimited capacity?
+**Answer:** Services have quotas, regional capacity constraints, scaling delays and application bottlenecks. Teams should request quota increases early, test scale behavior and protect downstream dependencies.
 
-Scalability is the ability to handle increased load. Elasticity is the ability to adjust capacity as demand changes. Autoscaling is one mechanism for implementing elasticity.
+### Q6. Explain the shared-responsibility model.
+**Answer:** The provider secures the underlying cloud service and infrastructure according to its service boundary; the customer remains responsible for areas such as identities, data classification, access configuration and workload security. The exact split changes across IaaS, PaaS and SaaS.
 
-### 4. Does autoscaling guarantee application scalability?
+### Q7. What are common hidden costs of cloud adoption?
+**Answer:** Data egress, inter-region transfer, request charges, idle resources, snapshots, logs, premium support, licensing and managed-service consumption. Tagging, budgets, unit-cost metrics and regular reviews help expose them.
 
-No. The application must tolerate multiple instances, dependencies must support increased load, quotas must permit scale-out and scaling signals must reflect the actual bottleneck.
+### Q8. How can resource pooling create performance variability?
+**Answer:** Shared infrastructure can create contention for CPU, storage I/O or network capacity. Providers use isolation and scheduling, but workload teams should monitor latency percentiles, saturation and service-specific performance guarantees.
 
-### 5. What is the difference between control plane and data plane?
+### Q9. Give an example where elasticity is useful and one where it is difficult.
+**Answer:** A stateless web tier can add instances during a traffic spike. A tightly coupled stateful application with local sessions or a single-writer database may not scale horizontally without redesigning state ownership and consistency.
 
-The control plane manages resource configuration and desired state. The data plane performs workload operations. Their availability and failure modes may differ.
-
-### 6. Why can cloud migration increase costs?
-
-Always-on capacity, data transfer, managed-service charges, parallel-running costs, inefficient architectures and extra tooling can increase spend. Measure cost per workload and business outcome.
-
-### 7. When might on-premises infrastructure be preferable?
-
-Specialized hardware, locality, predictable high utilization, existing investment, regulation or control requirements may outweigh cloud benefits. Compare total cost and risk.
-
-### 8. How would you evaluate cloud adoption for a seasonal application?
-
-Measure demand shape and peak duration, model elastic capacity and data costs, validate scale-up time, test dependencies and compare total costs against fixed capacity.
-
-### 9. Does a managed database remove the need for backups?
-
-No. Understand backup scope, retention, point-in-time recovery, regional failure behavior and restore process. Test restoration against required RTO and RPO.
-
-### 10. What does measured service mean for engineering teams?
-
-Usage is monitored and reported. Teams use it for billing transparency, capacity management, cost allocation, anomaly detection and unit economics.
+### Q10. What trade-offs should be evaluated before adopting cloud?
+**Answer:** Compare agility, global reach and managed capabilities against cost variability, provider dependency, network reliance, compliance, distributed-system complexity and required skills. Tie the choice to measurable business outcomes.
 
 ## 11. Practical exercises
 

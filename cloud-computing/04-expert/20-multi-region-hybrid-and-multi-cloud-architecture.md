@@ -100,20 +100,50 @@ The design review must answer: what happens to checkout if the home region fails
 
 ## 9. Interview questions and answers
 
-**Q1. Does multi-region automatically provide high availability?**  
-No. Critical dependencies and operational procedures must span independent failure domains. A single-region database, identity service or deployment dependency can still cause a global outage.
+### Q1. When is multi-region architecture justified?
+**Answer:** When business requirements for regional failure recovery, latency, data locality or geographic scale cannot be met by a single region. The decision should be backed by RTO/RPO, user distribution, compliance and cost analysis.
 
-**Q2. Compare active-active and active-passive.**  
-Active-passive simplifies write ownership but needs standby capacity and tested failover. Active-active improves locality but requires explicit consistency, conflict and partial-failure behavior.
+### Q2. Compare active-active and active-passive multi-region patterns.
+**Answer:** Active-active serves users from multiple regions and can reduce failover time, but requires careful data consistency, conflict handling and traffic control. Active-passive keeps a standby region and may simplify normal writes, but needs promotion, capacity and tested recovery procedures.
 
-**Q3. When is multi-cloud justified?**  
-When a concrete business, regulatory, acquisition or capability requirement outweighs duplicated operations and integration costs—not merely as a vague hedge against lock-in.
+### Q3. How do you choose a data replication strategy?
+**Answer:** Match synchronous or asynchronous replication to latency, consistency and RPO requirements. Synchronous replication can increase write latency and reduce availability during link failures; asynchronous replication improves latency but permits lag and data loss within the RPO.
 
-**Q4. How do you prevent split brain?**  
-Use a clear authority model, quorum or fencing tokens, safe lease assumptions, and ensure only the authorized writer can commit. Design for network partitions and stale leaders.
+### Q4. What is split-brain, and how can it be prevented?
+**Answer:** Split-brain occurs when multiple nodes or regions believe they are authoritative writers. Use quorum or fencing, single-writer ownership, leases with safe expiry and explicit promotion procedures; DNS switching alone is not a correctness mechanism.
 
-**Q5. What should a DR test prove?**  
-That the team restores service and data within RTO/RPO, validates integrity, operates dependencies, communicates status and safely fails back.
+### Q5. What is the role of a global traffic manager?
+**Answer:** It routes users based on health, latency, geography or policy. Health checks must reflect real service readiness, and routing changes must account for DNS caching, connection persistence and client behavior.
+
+### Q6. How do you design hybrid connectivity?
+**Answer:** Define address plans, redundant private links or VPNs, routing ownership, DNS resolution, identity federation, encryption and segmentation. Test failover paths and prevent accidental transitive routing between trust zones.
+
+### Q7. Does multi-cloud eliminate provider dependency?
+**Answer:** No. Each provider may expose distinct identity, networking, storage, database and operational APIs. Portability requires intentional abstractions and tests, and can increase cost and complexity.
+
+### Q8. How do you handle data residency in a multi-region design?
+**Answer:** Classify data, map legal and contractual constraints, constrain storage and processing locations, control replication and backups, and verify telemetry and support access. Residency applies to derived copies and metadata as well as primary records.
+
+### Q9. What is a regional failover runbook expected to include?
+**Answer:** Trigger criteria, decision authority, dependency checks, data replication status, writer fencing/promotion, traffic changes, capacity validation, customer communications, monitoring, rollback and failback steps.
+
+### Q10. How do you test regional disaster recovery safely?
+**Answer:** Run controlled game days or isolated drills, validate data integrity and dependencies, measure actual RTO/RPO, verify operator access and test failback. A tabletop exercise alone cannot validate technical recovery.
+
+### Q11. What are common hidden dependencies that undermine regional resilience?
+**Answer:** Global identity, DNS, certificate issuance, secrets, control-plane APIs, CI/CD, artifact registries, observability and external SaaS dependencies. Map them and decide whether they must be duplicated, cached or have documented fallback.
+
+### Q12. How would you justify the cost of a second region?
+**Answer:** Compare incremental infrastructure, replication, data transfer, licenses and operational staffing against expected business impact reduction and required recovery objectives. Present scenarios and assumptions rather than claiming resilience is free.
+
+### Q13. How do you prevent conflicting writes in active-active systems?
+**Answer:** Choose explicit conflict semantics: partition ownership, single-writer per entity, version checks, deterministic merge rules or application-level conflict resolution. Test concurrent updates and make conflict outcomes visible to users.
+
+### Q14. What is data gravity, and how does it affect multi-cloud placement?
+**Answer:** Large or frequently accessed datasets are expensive and slow to move. Place compute near authoritative data where possible, and include egress, replication lag, residency and synchronization cost in placement decisions.
+
+### Q15. What is the difference between failover and failback?
+**Answer:** Failover moves service from the primary environment to a recovery environment. Failback returns service after the primary is healthy, which may require reverse replication, data reconciliation, controlled traffic movement and another validation window.
 
 ## 10. Practical exercises
 

@@ -103,12 +103,38 @@ A network topology can be highly available while a single NAT gateway, DNS resol
 
 ## 9. Interview questions and answers
 
-1. **What makes a subnet public?** A route to an internet gateway is part of the design; resources also need public addressing and permissive security policy to be reachable.
-2. **Security group vs network ACL?** Commonly, security groups are stateful and resource/interface scoped; ACLs are subnet scoped and often stateless. Verify provider semantics.
-3. **What does NAT provide?** Outbound address translation for private resources; it does not replace egress policy or an application firewall.
-4. **Why avoid overlapping CIDRs?** Routing becomes ambiguous or impossible when connected networks use the same address space.
-5. **How would you connect on-premises to cloud?** Evaluate site-to-site VPN or dedicated connectivity, plan non-overlapping routes, redundancy, encryption, DNS and failure behavior.
-6. **How do you debug a timeout?** Trace DNS, routes, both-direction reachability, filters, listener and application health; use flow logs to narrow the failing hop.
+### Q1. Explain the purpose of a VPC or virtual network.
+**Answer:** It provides a logically isolated network boundary where teams define address ranges, subnets, routes and connectivity. It is the foundation for controlling workload reachability and segmentation.
+
+### Q2. What is the difference between a public and private subnet?
+**Answer:** The distinction is determined by routing and reachability, not simply by the subnet name. A subnet is public when its route table and gateway configuration permit direct public connectivity; private workloads typically use controlled egress or private endpoints.
+
+### Q3. How does DNS participate in a web request?
+**Answer:** DNS resolves a name to records such as IP addresses or aliases. Caching and TTLs affect how quickly changes propagate. DNS health checks and failover do not replace application-level health validation.
+
+### Q4. Compare security groups and network ACLs.
+**Answer:** Security groups are commonly stateful controls attached to network interfaces or resources. Network ACLs are commonly stateless subnet-level filters. Exact semantics vary by provider; use both as layered controls without assuming one replaces host and application authorization.
+
+### Q5. What is NAT used for?
+**Answer:** Network Address Translation allows private resources to initiate outbound connections using translated addresses without accepting unsolicited inbound connections through that path. NAT is not a substitute for egress filtering or workload identity.
+
+### Q6. Compare VPN and dedicated private connectivity.
+**Answer:** VPN commonly uses encrypted tunnels over shared networks and can be deployed quickly. Dedicated connectivity provides a private network path with more predictable characteristics but still needs encryption decisions, redundancy and routing controls.
+
+### Q7. What is a VPC endpoint or private service endpoint?
+**Answer:** It provides private connectivity from a virtual network to a supported service without sending traffic through a public internet path. Verify DNS, route policy, endpoint policy and service support.
+
+### Q8. How would you troubleshoot an application that cannot connect to a database?
+**Answer:** Trace name resolution, source/destination addresses, routes, security rules, network ACLs, firewall policy, TLS, database listener, authentication and connection limits. Test from the actual workload network namespace and correlate flow logs with application errors.
+
+### Q9. What causes asymmetric routing problems?
+**Answer:** Forward and return traffic follow different paths, often due to multiple gateways, route propagation or firewall state. Stateful middleboxes may drop return packets. Inspect both directions and simplify route ownership.
+
+### Q10. How do you design network segmentation for a three-tier application?
+**Answer:** Place edge, application and data tiers in separate subnets or security zones; allow only required flows between them; restrict database access to application identities and network sources; centralize egress controls; and log policy changes and denied traffic.
+
+### Q11. Why is private networking not equivalent to application security?
+**Answer:** Internal networks can be compromised or misconfigured. Authenticate and authorize every service interaction, encrypt sensitive traffic, use least privilege and monitor east-west traffic.
 
 ## 10. Practical exercises
 

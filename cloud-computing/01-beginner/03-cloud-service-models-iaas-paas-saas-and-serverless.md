@@ -215,45 +215,35 @@ Select the least operationally burdensome model that still satisfies requirement
 
 ## 10. Interview questions and answers
 
-### 1. What is the difference between IaaS, PaaS and SaaS?
+### Q1. Compare IaaS, PaaS and SaaS.
+**Answer:** IaaS exposes virtualized compute, storage and networking while the customer manages the OS and applications. PaaS manages more of the runtime and platform so teams focus on code and data. SaaS delivers a complete application managed by the provider, with customer configuration and data responsibilities remaining.
 
-They differ in abstraction and responsibility. IaaS provides infrastructure while the customer manages the guest OS and software stack. PaaS manages more of the runtime platform. SaaS delivers a complete application for the customer to configure and use.
+### Q2. Where does serverless fit in the service-model taxonomy?
+**Answer:** Serverless is an operational model in which the provider manages much of the infrastructure lifecycle and capacity provisioning. FaaS is a common form, but serverless databases, queues and application platforms also exist. Serverless does not mean there are no servers.
 
-### 2. Is serverless a service model like IaaS and SaaS?
+### Q3. How does the responsibility boundary change from IaaS to SaaS?
+**Answer:** The provider manages progressively more of the stack as abstraction increases. Customers still need to manage identity, data, configuration, access and appropriate governance; the precise split is service-specific.
 
-Serverless is an operational model and family of managed services. FaaS is a specific execution model within serverless. It describes infrastructure operations from the consumer's perspective, not absence of servers.
+### Q4. When would you choose IaaS over PaaS?
+**Answer:** Choose IaaS when OS control, custom networking, specialized agents, legacy compatibility or runtime constraints are important. Accept the added patching, hardening, scaling and operational burden.
 
-### 3. Who is responsible for security in SaaS?
+### Q5. When is PaaS a better fit?
+**Answer:** PaaS is useful when the application fits supported runtimes and the team wants managed deployment, scaling and platform operations. Verify runtime limits, networking, observability, extension points and portability before committing.
 
-Responsibility is shared. The provider operates the service according to its obligations; customers remain responsible for user access, organization configuration, data governance, endpoint security and integrations.
+### Q6. What are the trade-offs of SaaS?
+**Answer:** SaaS reduces infrastructure operations and speeds adoption, but offers less control over release timing, data location, customization and integration. Evaluate data export, identity federation, audit capabilities, service levels and exit strategy.
 
-### 4. When choose IaaS over PaaS?
+### Q7. What is a cold start in serverless computing?
+**Answer:** A cold start is initialization latency when an execution environment must be created or resumed before processing an invocation. Runtime, package size, dependencies, concurrency and platform behavior influence it; measure tail latency under realistic load.
 
-When OS-level control, custom agents, specialized networking or compatibility is required and the team can operate that responsibility.
+### Q8. Are serverless functions guaranteed to execute exactly once?
+**Answer:** Usually not. Event sources and platforms may retry after timeouts or ambiguous failures. Handlers should be idempotent, use durable deduplication where needed and define retry and dead-letter behavior.
 
-### 5. What happens during a serverless cold start?
+### Q9. How would you choose a service model for a workload?
+**Answer:** Assess required control, runtime compatibility, traffic pattern, latency, state, compliance, operational skills, integration and total cost. Select the highest abstraction that satisfies requirements without creating unacceptable constraints.
 
-The platform may allocate or initialize an execution environment, load runtime and code, and initialize dependencies before invoking the handler. Latency depends on platform, runtime, package size and initialization work.
-
-### 6. Why must a FaaS handler be idempotent?
-
-An event source may retry after timeout or acknowledgement failure. The same logical event can be processed more than once; idempotency prevents duplicate side effects.
-
-### 7. Can PaaS applications still have scaling problems?
-
-Yes. Databases, connection pools, external APIs, shared state and rate limits can become bottlenecks even when the platform adds application instances.
-
-### 8. How do service models affect portability?
-
-Higher-level managed services can introduce proprietary APIs, configuration and operational semantics. Portability depends on actual dependencies, not only the service-model label.
-
-### 9. How choose between a continuously running service and FaaS?
-
-Compare frequency, duration, startup latency, concurrency, state, runtime limits, operations and total cost. FaaS often suits intermittent event-driven work; services suit sustained or long-running workloads.
-
-### 10. Does a managed database mean the provider owns all database security?
-
-No. Customers still configure identities, network access, data classification, encryption options, backups, retention and application authorization.
+### Q10. Can an architecture combine multiple service models?
+**Answer:** Yes. A web system may run on containers or VMs, use a managed database and object storage, invoke serverless event handlers and integrate with SaaS identity or analytics. Design the boundaries and failure behavior explicitly.
 
 ## 11. Practical exercises
 

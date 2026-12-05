@@ -132,23 +132,53 @@ Metrics should guide improvement, not punish teams. Low adoption may indicate po
 
 ## 9. Interview questions and answers
 
-**Q1. What is platform engineering?**  
-It builds and operates internal products that provide reusable infrastructure and delivery capabilities. Its goal is to reduce cognitive load and improve safe delivery, not centralize every engineering decision.
+### Q1. What is platform engineering?
+**Answer:** Platform engineering builds and operates internal products that help development teams deliver and run software safely. It focuses on reusable capabilities, self-service workflows and developer experience rather than simply centralizing infrastructure tickets.
 
-**Q2. Explain Kubernetes reconciliation.**  
-A controller compares desired state stored through the API with observed cluster state and takes actions to reduce the difference. Controllers keep running, so the system converges over time.
+### Q2. What is an Internal Developer Platform (IDP)?
+**Answer:** An IDP is the integrated set of tools, services, templates, APIs and workflows through which developers provision environments, deploy services and operate workloads. It should hide unnecessary complexity while exposing controls and useful abstractions.
 
-**Q3. Deployment vs StatefulSet?**  
-Deployment is generally for interchangeable stateless replicas. StatefulSet provides stable identity and ordered lifecycle semantics. It does not itself make data durable or highly available.
+### Q3. What does “platform as a product” mean?
+**Answer:** Treat developers as customers: understand their journeys, gather feedback, define a roadmap, measure adoption and satisfaction, document supported paths and maintain service ownership. A platform is not successful merely because it exists.
 
-**Q4. Readiness vs liveness?**  
-Readiness controls traffic eligibility. Liveness detects a process that should restart. Startup probes provide a startup grace period.
+### Q4. What is a paved road?
+**Answer:** A paved road is a supported, secure default path for common engineering tasks, such as creating a service or deploying to production. It should be opinionated but allow justified exceptions with explicit risk ownership.
 
-**Q5. How do you prevent a platform becoming a bottleneck?**  
-Treat it as a product, publish interfaces and SLOs, automate self-service, support extension points, collect feedback and define an exception path with guardrails.
+### Q5. How do you avoid building a platform that developers bypass?
+**Answer:** Solve real friction, make the default path easier than bespoke alternatives, provide good documentation and support, integrate with existing workflows and measure time-to-first-deploy, adoption and developer feedback.
 
-**Q6. When would you not use Kubernetes?**  
-When a managed runtime or serverless service meets workload needs with lower operational cost. Orchestration is a tool, not an objective.
+### Q6. Explain the Kubernetes control plane.
+**Answer:** The API server exposes the cluster API, persistent state is stored in etcd, the scheduler assigns pending Pods to nodes, and controllers reconcile actual state toward desired state. Node agents and runtimes execute workloads.
+
+### Q7. What is reconciliation?
+**Answer:** Controllers repeatedly compare observed state with declared desired state and take actions to reduce the difference. This makes Kubernetes declarative and eventually convergent, but does not mean every operation is instantaneous or atomic.
+
+### Q8. What is the difference between a Deployment, StatefulSet and DaemonSet?
+**Answer:** Deployment manages interchangeable stateless replicas and rollout; StatefulSet provides stable identities and ordered lifecycle for stateful workloads; DaemonSet schedules a Pod on selected nodes, commonly for agents. Storage and application consistency still need design.
+
+### Q9. How do requests and limits affect scheduling and runtime behavior?
+**Answer:** Requests influence placement and capacity accounting; limits constrain runtime consumption according to resource type. Incorrect values cause inefficient scheduling, throttling or memory termination. Tune them using measured workload behavior.
+
+### Q10. What are readiness, liveness and startup probes?
+**Answer:** Readiness controls traffic eligibility; liveness detects a process that should be restarted; startup probes allow slow-starting applications time to initialize before other probes apply. Misconfigured probes can cause outages through restart loops or premature traffic.
+
+### Q11. How should multi-tenancy be implemented in a platform?
+**Answer:** Combine namespace or account boundaries with identity, RBAC, network policies, quotas, admission controls and workload isolation appropriate to risk. A namespace alone is not a strong security boundary for hostile tenants.
+
+### Q12. What is a service catalog?
+**Answer:** It is an inventory of services, owners, dependencies, metadata and operational information. It supports discovery, incident routing, compliance and lifecycle management; stale ownership data undermines its value.
+
+### Q13. How do you measure platform success?
+**Answer:** Measure developer lead time, time to first deployment, paved-road adoption, deployment failure rate, platform reliability, support burden and developer satisfaction. Balance adoption with safety and avoid optimizing a single vanity metric.
+
+### Q14. What are the risks of a centralized platform team?
+**Answer:** It can become a bottleneck, accumulate too much domain knowledge and impose abstractions that do not fit teams. Product thinking, clear interfaces, federated ownership and paved roads reduce this risk.
+
+### Q15. How should platform APIs evolve?
+**Answer:** Version contracts, document compatibility, provide deprecation windows, test templates and modules, publish migration guides and measure usage before removing old interfaces. Breaking changes should have an explicit consumer migration plan.
+
+### Q16. How would you secure the software supply chain for platform workloads?
+**Answer:** Use trusted build pipelines, dependency and image scanning, artifact provenance/signing, admission policy, least-privilege deployment identities and controlled promotion. Verify artifacts at deployment and continuously patch runtime components.
 
 ## 10. Practical exercises
 

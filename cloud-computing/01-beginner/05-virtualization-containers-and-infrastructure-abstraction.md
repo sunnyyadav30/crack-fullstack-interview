@@ -245,53 +245,35 @@ A container is not a security sandbox by default. Isolation strength depends on 
 
 ## 11. Interview questions and answers
 
-### 1. What is a hypervisor?
+### Q1. What is virtualization?
+**Answer:** Virtualization abstracts physical resources into logical resources such as virtual machines. A hypervisor allocates CPU, memory, storage and network devices to guest systems, enabling consolidation and isolation.
 
-A hypervisor creates and manages VMs, presents virtual hardware and allocates physical resources to guest OSs. Type 1 runs directly on hardware; Type 2 runs on a host OS.
+### Q2. Compare Type 1 and Type 2 hypervisors.
+**Answer:** A Type 1 hypervisor runs directly on host hardware and is common in data centers. A Type 2 hypervisor runs on top of a host operating system and is common for desktop development and testing. The distinction affects overhead, integration and operational use.
 
-### 2. What is the difference between Type 1 and Type 2 hypervisors?
+### Q3. How do containers differ from virtual machines?
+**Answer:** A VM virtualizes hardware and runs a guest OS kernel. A container isolates processes while sharing the host kernel, usually with namespaces and resource controls. Containers are typically lighter, while VMs provide a separate kernel boundary and broader OS compatibility.
 
-Type 1 runs directly on hardware and manages guests. Type 2 runs as software on a conventional host OS. Their architecture, performance and deployment environments differ.
+### Q4. What are namespaces and control groups?
+**Answer:** Namespaces provide isolated views of resources such as process IDs, mounts and network interfaces. Control groups account for and limit resource consumption such as CPU and memory. Together they are key Linux primitives used by container runtimes.
 
-### 3. Why are containers generally lighter than VMs?
+### Q5. Is a container a security boundary equivalent to a VM?
+**Answer:** Not necessarily. Containers share a kernel, so kernel vulnerabilities or misconfiguration can affect multiple workloads. Hardened runtimes, least privilege, seccomp, capabilities, namespaces and sometimes VM-based isolation reduce risk.
 
-Containers generally share the host kernel and isolate processes/resources using kernel features. They do not each boot a separate guest OS kernel.
+### Q6. What is a container image?
+**Answer:** An image is an immutable, layered package containing application files and user-space dependencies plus metadata. A runtime creates a container from the image; persistent business data should normally live outside the container's writable layer.
 
-### 4. Do containers provide the same isolation as VMs?
+### Q7. Why are containers useful in CI/CD?
+**Answer:** They package dependencies and runtime expectations consistently across developer machines, tests and deployment environments. They reduce environment drift but do not eliminate differences in kernel, architecture, secrets, networking or external services.
 
-Not exactly. VMs isolate guest OSs through a hypervisor and virtual hardware. Containers share a host kernel and rely on kernel isolation and security controls. Choose based on threat model and configuration.
+### Q8. What is the role of an orchestrator?
+**Answer:** An orchestrator schedules workloads, maintains desired replica counts, handles service discovery and coordinates health-based replacement and rollout. It automates operations but requires correct resource requests, policies, probes and observability.
 
-### 5. What do namespaces and cgroups do?
+### Q9. What is the difference between horizontal and vertical scaling?
+**Answer:** Horizontal scaling adds or removes instances; vertical scaling changes resources assigned to an instance. Horizontal scaling often improves fault isolation but requires distributed state and load distribution; vertical scaling is simpler until machine limits are reached.
 
-Namespaces isolate views of resources such as process IDs and network interfaces. cgroups account for and limit CPU and memory consumption.
-
-### 6. What is a container image layer?
-
-A filesystem change set referenced by an image manifest. Layers can be shared between images. A container writable layer is ephemeral unless data is persisted elsewhere.
-
-### 7. Why should a container not store database files in its writable layer?
-
-The writable layer is tied to container lifecycle and is not a durable storage contract. Replacing the container can discard data. Use persistent volumes or managed storage.
-
-### 8. Why are CPU and memory limits important?
-
-They constrain resource consumption and reduce risk of one workload starving others. Poorly sized limits can cause throttling, termination or instability.
-
-### 9. Can a Linux container run a different kernel from its host?
-
-In the common Linux-container model, no: containers share the host kernel. A different kernel requires a VM or another virtualization boundary.
-
-### 10. When choose a VM instead of a container?
-
-When a workload needs a separate guest kernel, a different supported OS, specialized system configuration, legacy compatibility or a stronger boundary for its threat model.
-
-### 11. What is the role of a container registry?
-
-A registry stores and distributes images, commonly using tags and immutable digests. Production pipelines should control publishing/pulling and verify provenance and integrity.
-
-### 12. Does Kubernetes replace a container runtime?
-
-No. Kubernetes orchestrates workloads and relies on a compatible container runtime on each node. Orchestrator and runtime have different responsibilities.
+### Q10. When would you choose a VM instead of a container?
+**Answer:** Use a VM for custom kernels, legacy OS requirements, strong tenant isolation, specialized drivers or software that expects full machine semantics. Containers are preferable when portable packaging and fast scheduling matter and the workload fits the shared-kernel model.
 
 ## 12. Practical exercises
 
