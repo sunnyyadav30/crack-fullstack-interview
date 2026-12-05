@@ -6,7 +6,7 @@
 - Understand overloads, callable types, and function compatibility.
 - Design APIs that are easy to call and hard to misuse.
 
-## 1. Beginner: Utility Types
+## 1. Utility Types
 
 Utility types transform existing types rather than duplicating their structure.
 
@@ -32,7 +32,7 @@ Common utilities:
 - `Omit<T, K>`: removes keys.
 - `Record<K, V>`: maps keys to a value type.
 
-## 2. Intermediate: More Utility Types
+## 2. More Utility Types
 
 ```ts
 type OnlyStrings = Extract<string | number | boolean, string>;
@@ -51,7 +51,7 @@ type Settled = Awaited<Promise<Promise<User>>>;
 - `ConstructorParameters<C>` and `InstanceType<C>` inspect constructors.
 - `Awaited<T>` recursively models promise unwrapping.
 
-## 3. Advanced: Tuples and Function Types
+## 3. Tuples and Function Types
 
 ### Tuple features
 ```ts
@@ -87,7 +87,7 @@ Callable object types combine a call signature with properties. Construct signat
 ### Function compatibility and variance
 Under strict function checking, parameter positions are checked more safely (with method-related compatibility exceptions retained for practical reasons). A function accepting a broader input can generally stand in where a narrower input is expected; a function accepting only a narrow input cannot safely replace one expected to handle broader inputs. Return values are covariant in common assignability scenarios: a more specific return can satisfy a broader expected return.
 
-## 4. Expert: Designing Function APIs
+## 4. Designing Function APIs
 - Prefer a single options object when a function has several optional or evolving parameters.
 - Use overloads only when they provide materially different call-site inference or return types.
 - Avoid overload sets that are ambiguous or impossible to maintain.
