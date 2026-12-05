@@ -31,7 +31,7 @@ A progressive, interview-oriented guide to building full-stack React application
 10. [Next.js Architecture and Interview Preparation](04-expert/10-architecture-and-interview-preparation.md)
 
 ## Chapter standard
-Every chapter includes Beginner, Intermediate, Advanced, and Expert explanations; practical TypeScript examples; internals; trade-offs; best practices; common mistakes; real-world applications; exercises; key takeaways; and an **Interview Questions and Answers** section.
+Chapters are grouped by difficulty in the folders above. Each chapter focuses on its own topic and does not repeat Beginner, Intermediate, Advanced, and Expert sections. Depending on the subject, chapters include learning objectives, conceptual explanations, internal workings, practical TypeScript examples, diagrams, real-world applications, trade-offs, best practices, common mistakes, interview questions with reasoned answers, practical exercises, key takeaways, and further reading. Depth is appropriate to the chapter's folder.
 
 ## React documentation alignment
 - [React Learn](https://react.dev/learn)
