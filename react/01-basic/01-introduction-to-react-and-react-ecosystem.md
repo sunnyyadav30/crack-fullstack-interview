@@ -6,7 +6,7 @@
 - Understand React, React DOM, JSX, the root, and the development toolchain.
 - Start a modern React project without relying on deprecated setup instructions.
 
-## 1. Beginner: What Is React?
+## 1. What Is React?
 
 React is a JavaScript library for building user interfaces from reusable components. A component describes what UI should look like for a given input (props, state, and context). React coordinates updates when that input changes.
 
@@ -35,7 +35,7 @@ JavaScript is the language. React is a library written for JavaScript applicatio
 
 A framework such as Next.js builds on React and supplies additional application-level conventions and capabilities. Other UI libraries/frameworks make different trade-offs in rendering, reactivity, tooling, and ecosystem.
 
-## 2. Intermediate: React Runtime and Project Setup
+## 2. React Runtime and Project Setup
 
 ### React and React DOM
 - `react` provides component APIs, Hooks, and core React behavior.
@@ -81,7 +81,7 @@ vite.config.js
 ```
 This is an example, not a mandatory React structure. Organize around product features as an application grows.
 
-## 3. Advanced: React's Mental Model
+## 3. React's Mental Model
 
 ### UI as a function of state
 Conceptually, rendering can be understood as:
@@ -107,7 +107,7 @@ React builds and updates a tree of elements/components. It reconciles the new de
 ### React is not the Virtual DOM alone
 The Virtual DOM is a simplified popular description of React's element descriptions and reconciliation. Modern React also includes scheduling, Fiber, Suspense, transitions, server rendering, and other behavior. Learning only "Virtual DOM is faster than DOM" is an incomplete and often misleading explanation.
 
-## 4. Expert: Choosing the Right React Runtime
+## 4. Choosing the Right React Runtime
 
 - **Client rendering:** React mounts into a browser DOM root.
 - **Hydration:** React attaches behavior to server-generated HTML; the initial client output must match the server output.
