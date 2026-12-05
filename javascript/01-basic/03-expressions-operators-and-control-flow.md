@@ -4,7 +4,7 @@
 
 Learn how JavaScript expressions produce values, how operators evaluate operands, how control-flow statements choose execution paths, and how to write predictable loops and conditional logic.
 
-## 1. Beginner: Expressions and Statements
+## 1. Expressions and Statements
 
 ### 1.1 Expressions versus statements
 
@@ -105,7 +105,7 @@ switch (role) {
 
 A missing `break` can cause fall-through. Intentional fall-through should be documented.
 
-## 2. Intermediate: Loops and Iteration
+## 2. Loops and Iteration
 
 ### 2.1 Loop forms
 
@@ -171,7 +171,7 @@ const total = prices.reduce((sum, price) => sum + price, 0);
 
 These methods communicate transformations more clearly than manual accumulation in many cases. Do not force them when a simple loop is more readable.
 
-## 3. Advanced: Modern Operators and Evaluation Details
+## 3. Modern Operators and Evaluation Details
 
 ### 3.1 Optional chaining
 
@@ -232,7 +232,7 @@ const preferences = { ...defaults, theme: "dark" };
 
 Spread makes shallow copies. Nested objects remain shared references.
 
-## 4. Expert: Reliable Control Flow Design
+## 4. Reliable Control Flow Design
 
 ### 4.1 Guard clauses
 
