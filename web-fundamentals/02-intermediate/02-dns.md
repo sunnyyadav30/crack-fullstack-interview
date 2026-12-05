@@ -2,7 +2,6 @@
 
 > **Level:** Intermediate  
 > **Part:** Web Fundamentals  
-> **Previous:** [HTTP and HTTPS Fundamentals](01-http-and-https.md)  
 > **Next:** [Network Communication](03-network-communication.md)
 
 ## Learning objectives
@@ -1095,4 +1094,6 @@ TTL-based caching improves performance but makes updates eventually visible rath
 
 ---
 
-**Next chapter:** [Chapter 06 — Network Communication](03-network-communication.md)
+---
+
+[← Previous chapter](01-http-and-https.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-network-communication.md)
