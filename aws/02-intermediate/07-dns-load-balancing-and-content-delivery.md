@@ -127,3 +127,53 @@ sequenceDiagram
 - [Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html)
 - [CloudFront Developer Guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
 - [AWS Certificate Manager](https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html)
+
+
+## Deep dive: Request routing, health and caching correctness
+
+DNS, load balancing and CDN services operate at different points in a request path. DNS selects an address or endpoint at name-resolution time. A load balancer distributes live connections or requests among targets. A CDN decides whether a response can be served from cache or must be fetched from an origin. Treating these as interchangeable leads to brittle failover and cache bugs.
+
+### DNS is not a per-request traffic switch
+
+Route 53 routing policies influence DNS answers. Recursive resolvers, operating systems and applications cache those answers, so a weighted or failover policy does not precisely control every HTTP request. Use DNS routing for endpoint selection and coarse traffic steering; use an application-aware load balancer or service mesh for request-level routing where appropriate.
+
+### Load balancer health is a signal, not proof of correctness
+
+A target health check should test whether the target can safely receive traffic. A shallow process check may pass while the application cannot reach its database. A very deep health check may cause all targets to be marked unhealthy during a shared downstream outage. Separate liveness from readiness and design health endpoints so they reflect the decision the load balancer must make.
+
+Deregistration delay gives in-flight requests time to complete, but applications should also stop accepting new work, finish or cancel bounded operations and close connections gracefully during shutdown.
+
+### CloudFront cache keys and cache poisoning risks
+
+A cache key determines which requests may share a cached response. Include only headers, cookies and query parameters that change the representation. If a response varies by Authorization or tenant identity but the cache key ignores that variation, one user's response may be served to another. Conversely, forwarding every cookie and header creates a huge key space and destroys cache hit ratio.
+
+For static assets, content-hashed filenames allow long TTLs because a new build produces a new URL. For personalized API responses, disable caching or define a carefully reviewed cache policy. Use origin access controls so users cannot bypass the CDN and reach a private origin directly.
+
+### TLS across multiple hops
+
+TLS may terminate at CloudFront, an ALB or the application. Decide whether the origin connection must also be encrypted and validate certificates at each hop. Encryption from browser to CDN does not automatically mean encryption from CDN to origin or from load balancer to target.
+
+~~~mermaid
+sequenceDiagram
+  participant U as User agent
+  participant D as Route 53
+  participant C as CloudFront
+  participant L as ALB
+  participant A as Application
+  U->>D: Resolve hostname
+  D-->>U: DNS answer
+  U->>C: HTTPS request
+  alt Cache hit
+    C-->>U: Cached representation
+  else Cache miss or dynamic request
+    C->>L: Origin request
+    L->>A: Forward to healthy target
+    A-->>L: Application response
+    L-->>C: Origin response
+    C-->>U: Response; cache if policy permits
+  end
+~~~
+
+## Additional practical exercise
+
+Design cache policies for a public product image, a versioned JavaScript bundle and a personalized account API. For each, specify cache key, TTL, origin protection and invalidation strategy. Explain how you would investigate a user reporting another user's data in a cached response.
