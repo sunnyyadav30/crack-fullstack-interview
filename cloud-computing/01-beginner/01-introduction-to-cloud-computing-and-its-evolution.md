@@ -7,7 +7,7 @@ By the end of this chapter, you should be able to:
 - Define cloud computing precisely and distinguish it from simply running software in a data center.
 - Explain how cloud computing evolved from on-premises infrastructure to utility computing and modern cloud platforms.
 - Describe the essential cloud concepts: on-demand access, shared infrastructure, network access, elasticity and measured usage.
-- Trace a request through a simple cloud-hosted application.
+- Trace a request through a simple cloud-hosted application and distinguish its control-plane and data-plane operations.
 - Identify when cloud adoption is useful and what it does not automatically solve.
 
 ## 1. What is cloud computing?
@@ -205,7 +205,44 @@ The decision should compare total cost, latency, compliance, reliability, skills
 - Designing only for successful requests rather than timeouts, partial failures and recovery.
 - Choosing cloud services before understanding workload requirements.
 
-## 9. Interview questions and answers
+## 9. Control plane and data plane
+
+Cloud platforms commonly separate resource-management operations from workload operations.
+
+- **Control plane:** Creates, configures, updates and deletes resources; evaluates policy and coordinates desired state.
+- **Data plane:** Handles workload operations such as serving packets, reading objects or processing application requests.
+- **Management interface:** Console, API or CLI used to request control-plane operations.
+- **Metering systems:** Aggregate usage according to service-specific pricing dimensions.
+
+```mermaid
+flowchart TD
+  U[Engineer or CI pipeline] --> API[Management API]
+  API --> CP[Control plane]
+  CP --> P[Policy, quota and provisioning]
+  P --> R[Configured resource]
+  C[Application traffic] --> DP[Data plane]
+  DP --> R
+  R --> M[Usage and telemetry]
+  M --> B[Metering and billing]
+```
+
+A control-plane outage does not necessarily stop existing data-plane workloads immediately. The behavior depends on the service. Operations teams should document which management actions become unavailable and whether existing traffic continues.
+
+## 10. Resource provisioning lifecycle
+
+A typical resource request follows this conceptual sequence:
+
+1. A user or pipeline authenticates to a management API.
+2. The control plane validates the request, identity, policy and quota.
+3. The scheduler or provisioning service selects suitable capacity.
+4. Storage and network resources are allocated or attached.
+5. The resource is initialized and its configuration is applied.
+6. Health or readiness checks determine whether it can serve workload traffic.
+7. Usage, logs and metrics become available for operations and billing.
+
+Provisioning completion is not the same as application readiness. A virtual machine may be running while its application is still starting or failing health checks.
+
+## 11. Interview questions and answers
 
 ### Q1. What is cloud computing?
 
@@ -247,7 +284,7 @@ Elasticity is the ability to provision and release resources in response to work
 
 Evaluate business goals, workload characteristics, dependencies, data classification and residency, performance, reliability objectives, security, compliance, total cost, migration complexity, team readiness and exit strategy.
 
-## 10. Practical exercises
+## 12. Practical exercises
 
 1. **Classify an environment:** Choose a traditional hosted application, a virtualized private data center and a managed public-cloud application. Identify which NIST characteristics each one demonstrates.
 2. **Map a request:** Draw the request flow for a simple web application from DNS resolution through application processing to database access and monitoring.
@@ -255,7 +292,7 @@ Evaluate business goals, workload characteristics, dependencies, data classifica
 4. **Analyze a migration:** Select a familiar application and list its compute, storage, networking, identity, database, backup and monitoring dependencies.
 5. **Explain to an interviewer:** In two minutes, explain why cloud computing is more than renting a remote virtual machine.
 
-## 11. Key takeaways
+## 13. Key takeaways
 
 - Cloud computing is a service-delivery and operating model, not simply a different location for servers.
 - The NIST definition identifies five essential characteristics: self-service, network access, resource pooling, elasticity and measured service.
