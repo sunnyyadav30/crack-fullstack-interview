@@ -56,6 +56,87 @@ Understand browser behavior and make architecture-level decisions for complex, l
 
 ---
 
+
+---
+
+## Concept-to-Chapter Index
+
+Use this index when you know the concept you want to study and need to find its chapter quickly. The chapter listed first is the **primary chapter** for that concept. Additional chapters are included when the concept builds on or connects to other topics.
+
+### HTML concepts
+
+| Concept | Primary chapter | Related chapters |
+|---|---|---|
+| HTML syntax, tags, elements and attributes | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) |
+| Document structure: `doctype`, `html`, `head`, `body` | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| DOM tree, nodes and parsing | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Metadata, title, character encoding and viewport setup | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Semantic elements and page landmarks | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Headings, paragraphs, emphasis and quotations | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) |
+| Ordered, unordered and description lists | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| Links, URLs, fragments and safe new tabs | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) | [04 — Forms and User Input](02-intermediate/04-html-forms-and-user-input.md) |
+| Images, alternative text and embedded media | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Responsive images: `srcset`, `sizes`, `picture` | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md), [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Forms, labels, controls and input types | [04 — Forms and User Input](02-intermediate/04-html-forms-and-user-input.md) | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) |
+| Native form validation and constraints | [04 — Forms and User Input](02-intermediate/04-html-forms-and-user-input.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) |
+| Form submission, GET vs POST and file inputs | [04 — Forms and User Input](02-intermediate/04-html-forms-and-user-input.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+
+### CSS foundations and visual styling
+
+| Concept | Primary chapter | Related chapters |
+|---|---|---|
+| CSS syntax, declarations and stylesheet inclusion | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Selectors: type, class, ID, attribute and combinators | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Pseudo-classes, pseudo-elements and modern selectors | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Cascade, specificity, inheritance and source order | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| CSS custom properties and CSS-wide keywords | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md), [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Units: px, %, em, rem, viewport and intrinsic units | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md), [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Box model, content/padding/border/margin | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| `box-sizing`, margin collapse and overflow | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Display types: block, inline, inline-block, none | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| Positioning: static, relative, absolute, fixed, sticky | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Stacking contexts and `z-index` | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Typography, font stacks, font loading and variable fonts | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md), [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Line height, text layout and readable line lengths | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Color models, gradients, backgrounds, borders and shadows | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Logical properties and writing modes | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) |
+
+### Layout and responsive CSS
+
+| Concept | Primary chapter | Related chapters |
+|---|---|---|
+| Flexbox axes, alignment and wrapping | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md), [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Flex sizing: grow, shrink and basis | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) |
+| CSS Grid tracks, areas and implicit placement | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| `minmax()`, `auto-fit`, `auto-fill` and intrinsic sizing | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| Responsive design principles and mobile-first CSS | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| Viewport meta tag, CSS pixels and device pixel ratio | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) |
+| Media queries, breakpoints and input capabilities | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) |
+| Fluid sizing: `clamp()`, `min()`, `max()`, `calc()` | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md), [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) |
+| Container queries and container query units | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| Viewport units: `svh`, `lvh`, `dvh` and safe areas | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) |
+| `aspect-ratio`, `object-fit` and `object-position` | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) |
+
+### Browser rendering, architecture and performance
+
+| Concept | Primary chapter | Related chapters |
+|---|---|---|
+| Browser parsing and DOM construction | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md) |
+| CSS parsing, CSSOM and style calculation | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) |
+| Layout/reflow, paint, rasterization and compositing | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md), [07 — Flexbox and Grid](03-advanced/07-css-layout-flexbox-and-grid.md) |
+| Render-blocking CSS, script loading and critical rendering path | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [01 — HTML Fundamentals](01-basic/01-html-fundamentals-and-document-structure.md), [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Layout thrashing and forced synchronous layout | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [05 — Box Model](02-intermediate/05-css-box-model-display-and-positioning.md) |
+| `requestAnimationFrame`, ResizeObserver and IntersectionObserver | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [08 — Responsive Design](03-advanced/08-responsive-web-design-and-modern-css.md) |
+| CSS containment, `content-visibility` and compositor-friendly animation | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| Core Web Vitals and rendering diagnostics | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) |
+| CSS architecture, BEM, ITCSS and SMACSS | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) |
+| CSS Modules, utility-first CSS and CSS-in-JS | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md) |
+| Design tokens, semantic tokens and theming | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [03 — CSS Fundamentals](01-basic/03-css-fundamentals-selectors-and-cascade.md), [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md) |
+| Shadow DOM and style encapsulation | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [02 — Semantic HTML](01-basic/02-semantic-html-text-links-and-media.md) |
+| CSS delivery, unused CSS and critical CSS | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+| Visual regression and design-system governance | [10 — CSS Architecture](04-expert/10-css-architecture-design-systems-and-performance.md) | [06 — Typography and Visual Styling](02-intermediate/06-css-typography-colors-and-visual-styling.md), [09 — Browser Rendering](04-expert/09-browser-rendering-and-css-internals.md) |
+
+
 ## Chapter Format
 
 Each chapter is designed to include:
