@@ -169,17 +169,17 @@ Each developed subject organizes its chapters into four difficulty-based folders
 - Cloud Architecture
 
 ### 13. Amazon Web Services (AWS)
-- AWS Fundamentals
-- IAM
-- EC2
-- S3
-- Lambda
-- VPC
-- RDS
-- CloudFront
-- Route 53
-- Load Balancing and Auto Scaling
-- AWS Architecture and Best Practices
+- AWS Fundamentals and Global Infrastructure
+- Accounts, Organizations, Billing and IAM
+- EC2, Auto Scaling and Storage (S3, EBS, EFS)
+- VPC, Networking, Route 53, Load Balancing and CloudFront
+- RDS, Aurora, DynamoDB and Data Services
+- Lambda, API Gateway, SQS, SNS and EventBridge
+- ECS, EKS, Fargate and CI/CD
+- Security, KMS, WAF, GuardDuty and Governance
+- High Availability, Disaster Recovery and Cost Optimization
+- CloudFormation, CDK, Observability and Production Operations
+- Multi-Account, Hybrid Cloud, System Design and Well-Architected Architecture
 
 ### 14. Microservices
 - Monolithic vs Microservices Architecture
