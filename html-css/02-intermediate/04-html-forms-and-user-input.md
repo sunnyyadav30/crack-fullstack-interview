@@ -899,8 +899,7 @@ Disabled controls are generally not focusable, do not participate in validation,
 **15. What is the purpose of `autocomplete`?**  
 It describes the semantic purpose of a field so browsers and password managers can offer appropriate autofill.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **16. What are successful controls?**  
 They are form-associated controls whose values participate in form-data construction. Names, disabled state, checked/selected state, and submitter behavior affect inclusion.
 
