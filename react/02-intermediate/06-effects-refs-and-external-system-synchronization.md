@@ -6,7 +6,7 @@
 - Distinguish Effects from event handlers and derived calculations.
 - Use refs and Effect timing APIs safely, including React 19.2 `useEffectEvent`.
 
-## 1. Beginner: What Is an Effect?
+## 1. What Is an Effect?
 
 An Effect synchronizes a component with something outside React: a browser API, subscription, timer, network connection, or third-party widget. It is not a general mechanism for sequencing application logic.
 
@@ -27,7 +27,7 @@ function ChatRoom({ roomId }) {
 
 The setup runs after commit when dependencies change. Cleanup runs before the Effect is set up again with new dependencies and when the component is removed.
 
-## 2. Intermediate: Dependencies and Cleanup
+## 2. Dependencies and Cleanup
 
 Every reactive value (props, state, and variables/functions declared in the component body) read by an Effect generally belongs in its dependency list. Dependencies are compared using `Object.is`.
 
@@ -58,7 +58,7 @@ useEffect(() => {
 
 For fetch APIs, an `AbortController` is often appropriate. The key principle is that an obsolete request must not overwrite the result for the current identity.
 
-## 3. Advanced: Effects vs Events and Derived Data
+## 3. Effects vs Events and Derived Data
 
 Use event handlers for work caused by a specific user interaction. Use Effects to keep an external system synchronized with rendered state.
 
@@ -90,7 +90,7 @@ Use refs for DOM access, timer IDs, or mutable values that do not determine UI. 
 - `useLayoutEffect`: runs before paint after DOM mutations; use for measurements or visual correction that must avoid flicker.
 - `useInsertionEffect`: specialized for style insertion by CSS-in-JS libraries.
 
-## 4. Expert: React 19.2 useEffectEvent
+## 4. React 19.2 useEffectEvent
 
 `useEffectEvent` creates a function for non-reactive logic called from an Effect. It can read the latest props and state without making those values dependencies that re-connect the external system.
 
