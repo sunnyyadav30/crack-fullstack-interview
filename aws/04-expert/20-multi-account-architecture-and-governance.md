@@ -103,3 +103,43 @@ Provide secure defaults, account vending, approved modules, self-service identit
 - [AWS Control Tower](https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html)
 - [Landing zone concepts](https://docs.aws.amazon.com/prescriptive-guidance/latest/designing-control-tower-landing-zone/welcome.html)
 - [AWS multi-account strategy](https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/welcome.html)
+
+
+## Deep dive: Landing zones, guardrails and delegated ownership
+
+A landing zone is a governed multi-account foundation that provides repeatable account provisioning, identity integration, logging, security controls and network patterns. AWS Control Tower can help establish and govern a landing zone, while AWS Organizations provides the account hierarchy and policy attachment model. Neither removes the need for an operating model that assigns owners to exceptions, security findings and account lifecycle.
+
+### Preventive, detective and responsive guardrails
+
+- **Preventive controls** stop disallowed actions before they occur, for example SCP restrictions or permission boundaries.
+- **Detective controls** identify configuration or activity that violates expectations, for example AWS Config rules and security findings.
+- **Responsive controls** automate or guide remediation, for example incident workflows that quarantine a resource or revoke credentials.
+
+Avoid making every control preventive: an overly restrictive guardrail can block legitimate recovery or deployment. Define an exception process with owner, reason, expiry and compensating control.
+
+### Delegated administration and account vending
+
+Central security teams should own organization-wide standards while workload teams retain responsibility for their applications. Delegated administrator capabilities allow supported services to be managed from designated member accounts instead of the management account. Account vending should apply baseline OUs, logging, identity, network connectivity, budgets and required tags consistently.
+
+### Governance operating model
+
+~~~mermaid
+flowchart TD
+  Mgmt[Management account] --> Org[AWS Organizations / OUs]
+  Org --> Sec[Security delegated admin]
+  Org --> Log[Central log archive]
+  Org --> Net[Network services]
+  Org --> Workload[Workload accounts]
+  Sec --> Findings[Central findings and response]
+  Log --> Audit[Immutable / protected audit data]
+  Net --> Connectivity[Shared network and DNS]
+  Workload --> Teams[Application team ownership]
+~~~
+
+### Governance metrics
+
+Measure account provisioning lead time, percentage of accounts with required baselines, unresolved critical findings, age of policy exceptions, logging coverage, untagged spend and budget ownership. These metrics reveal whether governance is both effective and usable.
+
+## Additional practical exercise
+
+Design a landing zone for a regulated organization with separate production, sandbox, security, log archive and networking accounts. Define OU hierarchy, SCPs, delegated administration, account vending workflow, exception expiry and evidence needed for an audit.
