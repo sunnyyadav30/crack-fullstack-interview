@@ -1,0 +1,134 @@
+# 06. AWS Networking: VPC, Subnets and Routing
+
+## Learning objectives
+- Explain VPCs, CIDR ranges, subnets and route tables.
+- Understand Internet Gateways, NAT Gateways and VPC endpoints.
+- Compare security groups and network ACLs.
+- Design segmented network paths and troubleshoot connectivity.
+
+## 1. Amazon VPC
+Amazon Virtual Private Cloud (VPC) provides a logically isolated network for AWS resources. A VPC is created in a Region and spans that Region's Availability Zones. Its IPv4 CIDR defines a private address range; additional IPv4 or IPv6 ranges can be associated subject to service constraints.
+
+Plan CIDRs to avoid overlap with on-premises, peered VPCs and other connected networks. Address planning becomes expensive to change after connectivity is established.
+
+## 2. Subnets
+A subnet is a range of IP addresses within one AZ. A subnet is public or private based on its routing and connectivity, not its name:
+- A public subnet has a route that directs internet-bound IPv4 traffic to an Internet Gateway, and resources need suitable public addressing and security rules.
+- A private subnet has no direct route to an Internet Gateway for inbound internet reachability. It may use NAT for outbound IPv4 access or VPC endpoints for private service access.
+
+A subnet is tied to one AZ. For resilience, create appropriate subnets in multiple AZs.
+
+## 3. Route tables and gateways
+Each subnet is associated with a route table. The most specific matching route is selected. A VPC has a local route for communication within its CIDR.
+
+- **Internet Gateway (IGW):** enables internet connectivity for resources with appropriate routes and public addressing.
+- **NAT Gateway:** allows private IPv4 resources to initiate outbound internet connections without accepting unsolicited inbound connections through that NAT path. Deploying NAT per AZ can improve resilience but increases cost.
+- **Egress-only Internet Gateway:** supports outbound-only IPv6 internet connectivity.
+- **VPC endpoints:** provide private connectivity to supported AWS services. Gateway endpoints support selected services such as S3 and DynamoDB; interface endpoints use AWS PrivateLink.
+
+## 4. Security groups and network ACLs
+
+| Feature | Security group | Network ACL |
+|---|---|---|
+| Scope | Network interface/resource | Subnet |
+| State | Stateful | Stateless |
+| Rules | Allow rules | Allow and deny rules |
+| Return traffic | Automatically tracked | Must be explicitly permitted |
+| Typical role | Workload-level traffic control | Additional subnet boundary filter |
+
+Use security groups as the primary workload-level control and NACLs for specific subnet-wide requirements. Neither replaces application authentication and authorization.
+
+## 5. VPC connectivity
+- **VPC peering:** point-to-point connectivity between VPCs; peering is not transitive.
+- **Transit Gateway:** hub-and-spoke connectivity for many VPCs and supported networks.
+- **Site-to-Site VPN:** encrypted connectivity over the internet.
+- **Direct Connect:** dedicated network connectivity to AWS; encryption is a separate design consideration.
+- **PrivateLink:** private service access without broad network connectivity between consumer and provider VPCs.
+
+Choose based on topology, scale, routing, isolation, cost and operational ownership.
+
+## 6. Example three-tier network
+```mermaid
+flowchart TB
+  Internet --> IGW[Internet Gateway]
+  IGW --> Public[Public subnets: ALB / NAT]
+  Public --> PrivateApp[Private app subnets]
+  PrivateApp --> PrivateDB[Private database subnets]
+  PrivateApp --> NAT[NAT Gateway for outbound IPv4]
+  PrivateApp --> VPCE[VPC endpoints]
+```
+
+Keep databases private and allow only required application-to-database traffic. Do not put a database in a public subnet simply to make connectivity easier.
+
+## 7. Troubleshooting sequence
+1. Verify DNS and destination address.
+2. Confirm source and destination subnets and CIDRs.
+3. Inspect both directions of route tables.
+4. Check IGW/NAT/VPC endpoint configuration.
+5. Inspect security groups, NACLs and host firewalls.
+6. Confirm service listener, TLS and application authentication.
+7. Use VPC Flow Logs and Reachability Analyzer where applicable.
+
+## 8. Common mistakes
+- CIDR overlap with connected networks.
+- Calling a subnet public without a valid IGW route and public addressing.
+- Assuming NAT Gateway permits inbound connections.
+- Forgetting NACL return-path rules.
+- Assuming VPC peering is transitive.
+- Using one NAT path as a hidden AZ dependency.
+- Treating private IP reachability as authorization.
+
+## 9. Interview questions and answers
+
+### Q1. What is a VPC?
+**Answer:** A VPC is a logically isolated virtual network in an AWS Region where resources use defined IP ranges, subnets, routes and network controls.
+
+### Q2. What makes a subnet public?
+**Answer:** Its route table directs internet-bound traffic to an Internet Gateway. Resources also need suitable public addressing and security rules to communicate with the internet.
+
+### Q3. Does a private subnet have internet access?
+**Answer:** It may have outbound IPv4 access through a NAT Gateway or private access to supported AWS services through VPC endpoints. It does not have direct inbound internet reachability through an IGW route.
+
+### Q4. Compare security groups and NACLs.
+**Answer:** Security groups are stateful resource-level allow filters. NACLs are stateless subnet-level allow/deny filters where return traffic must be explicitly permitted.
+
+### Q5. What is a NAT Gateway?
+**Answer:** A managed network address translation service that allows private IPv4 resources to initiate outbound connections. It does not provide unsolicited inbound connectivity to those private resources.
+
+### Q6. What is a VPC endpoint?
+**Answer:** It provides private connectivity from a VPC to supported AWS services or endpoint services. Endpoint type, DNS, route and endpoint policies affect behavior.
+
+### Q7. Why is VPC peering not a hub-and-spoke solution?
+**Answer:** Peering is point-to-point and does not provide transitive routing. Transit Gateway is generally better suited to centralized connectivity across many networks.
+
+### Q8. What is the purpose of a route table?
+**Answer:** It determines the next hop for traffic based on destination CIDR or supported route criteria. The most specific matching route is selected.
+
+### Q9. How would you troubleshoot an EC2 instance that cannot reach an RDS database?
+**Answer:** Check DNS, CIDR and routes, security-group references, NACL return traffic, host firewall, database listener, TLS, credentials and database connection limits. Test from the actual source instance.
+
+### Q10. Why deploy NAT Gateways across multiple AZs?
+**Answer:** A NAT Gateway is AZ-scoped. Using an AZ-local NAT path can reduce cross-AZ dependency and improve resilience, though it increases fixed cost.
+
+### Q11. What is Transit Gateway?
+**Answer:** A managed network hub that connects VPCs and supported on-premises networks using centralized routing domains. Route-table design and segmentation remain essential.
+
+## 10. Practical exercises
+1. Design public, application-private and database-private subnets across two AZs.
+2. Write a traffic matrix listing allowed source, destination, protocol and port for a three-tier service.
+3. Compare VPC peering, Transit Gateway and PrivateLink for three connectivity scenarios.
+4. Troubleshoot a hypothetical connection failure using routes, security groups, NACLs and flow logs.
+
+## 11. Key takeaways
+- A VPC is regional; each subnet belongs to one AZ.
+- Public/private subnet classification depends on routes and addressing.
+- Security groups are stateful; NACLs are stateless.
+- NAT supports outbound IPv4 access, not unsolicited inbound access.
+- Network reachability is not application authorization.
+
+## Further reading
+- [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)
+- [VPC route tables](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html)
+- [Security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html)
+- [Network ACLs](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html)
+- [VPC endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html)

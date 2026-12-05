@@ -1,0 +1,166 @@
+# 23. AWS System Design and Architecture Interviews
+
+## Learning objectives
+- Structure an AWS system-design interview from requirements to trade-offs.
+- Estimate traffic, concurrency, storage and capacity.
+- Select AWS services from workload characteristics rather than familiarity.
+- Design security, reliability, observability and cost into an architecture.
+- Explain architecture choices and failure behavior clearly.
+
+## 1. A repeatable interview method
+Use a consistent sequence:
+1. Clarify functional requirements and user journeys.
+2. Quantify scale, growth, traffic peaks and data volume.
+3. Define non-functional requirements: latency, availability, durability, consistency, security, residency and cost.
+4. Identify trust boundaries, APIs, data ownership and access patterns.
+5. Sketch a high-level architecture and request/data flows.
+6. Deep-dive into bottlenecks, failure modes and recovery.
+7. Estimate capacity and cost drivers.
+8. Explain trade-offs, alternatives and evolution.
+
+Do not begin by listing AWS products. Start from requirements and use services to implement the resulting design.
+
+## 2. Capacity estimation
+Convert daily volume to average requests per second, then estimate peak-to-average ratio. For example, 8.64 million requests/day is 100 requests/second on average. A peak factor of 5 suggests about 500 requests/second before headroom.
+
+Use Little's Law: average in-flight requests approximately equal arrival rate multiplied by average time in system. Storage estimates should include record size, indexes, retention, replication and backups.
+
+These estimates are starting points. Validate with realistic load tests, service quotas and measured distributions.
+
+## 3. AWS architecture building blocks
+- **Entry and DNS:** Route 53, CloudFront, API Gateway, ALB or NLB.
+- **Compute:** EC2/Auto Scaling, ECS/Fargate, EKS or Lambda.
+- **Data:** RDS/Aurora, DynamoDB, ElastiCache and S3.
+- **Messaging:** SQS, SNS and EventBridge.
+- **Identity/security:** IAM, KMS, Secrets Manager, WAF and security services.
+- **Operations:** CloudWatch, CloudTrail, Config, X-Ray and Systems Manager.
+- **Governance:** Organizations, Control Tower, SCPs and centralized logging.
+
+These are options, not a mandatory stack. Avoid adding services without a requirement they solve.
+
+## 4. Example: scalable URL shortener
+Requirements: create short links, redirect quickly, support expiration and analytics, and protect against abuse.
+
+A possible architecture:
+- Route 53 and CloudFront for DNS and edge delivery.
+- API Gateway or ALB as the API entry point.
+- Lambda or containerized services for create and redirect operations.
+- DynamoDB for key-to-URL mapping, with a key design supporting lookup by short code.
+- Cache for hot mappings where measured benefit justifies staleness and invalidation complexity.
+- SQS/EventBridge for asynchronous click analytics.
+- WAF, IAM, KMS and CloudWatch for protection and operations.
+
+```mermaid
+flowchart LR
+  U[Client] --> DNS[Route 53]
+  DNS --> EDGE[CloudFront / WAF]
+  EDGE --> API[API Gateway]
+  API --> APP[Lambda or ECS service]
+  APP --> DB[(DynamoDB)]
+  APP --> CACHE[(Cache)]
+  APP --> Q[SQS / EventBridge]
+  Q --> ANALYTICS[Analytics consumer]
+  APP --> OBS[CloudWatch / X-Ray]
+```
+
+Key trade-offs:
+- Generate collision-safe identifiers and handle custom aliases.
+- Define consistency expectations after link creation.
+- Cache only when stale mapping behavior is acceptable.
+- Separate analytics from redirect latency.
+- Add rate limits and abuse detection.
+
+## 5. Example: secure file upload service
+Use API Gateway or an application API to authorize an upload and issue a short-lived presigned S3 URL. The client uploads directly to a private S3 bucket. An event notification can trigger validation or malware scanning, with metadata stored in a database. Keep untrusted uploads quarantined until validation completes.
+
+Design controls for object size, content type, checksum, ownership, encryption, retention, lifecycle and signed URL expiry. Never trust a client-provided content type as proof of file safety.
+
+## 6. Architecture review checklist
+- **Scale:** peak traffic, concurrency, quotas and hot keys.
+- **Availability:** AZ distribution, dependency failures and failover.
+- **Data:** consistency, backup, retention and recovery.
+- **Security:** identity, least privilege, encryption, network paths and threat model.
+- **Operations:** metrics, logs, traces, alerts and runbooks.
+- **Cost:** compute, storage, requests, transfer, NAT and observability.
+- **Evolution:** deployment strategy, schema compatibility and migration path.
+
+## 7. Common mistakes
+- Selecting services before clarifying requirements.
+- Overengineering with microservices or multi-Region without justification.
+- Ignoring quotas, connection limits and hot partitions.
+- Treating cache as a substitute for data correctness.
+- Omitting security, observability and recovery from the diagram.
+- Giving cost estimates without assumptions or usage dimensions.
+- Describing a happy path but not failure handling.
+
+## 8. Interview questions and answers
+
+### Q1. How do you approach an AWS system-design interview?
+**Answer:** Clarify requirements, quantify scale, define SLOs and constraints, sketch components and data flows, identify state and consistency, design failure handling, then cover security, observability, cost and trade-offs.
+
+### Q2. Why should requirements come before service selection?
+**Answer:** Requirements determine latency, availability, data and operational needs. Choosing services first risks building around product familiarity rather than solving the actual workload.
+
+### Q3. How do you estimate requests per second from daily traffic?
+**Answer:** Divide daily requests by 86,400 to get average RPS, then apply a peak-to-average factor and headroom. Validate with traffic patterns and load tests.
+
+### Q4. What is Little's Law?
+**Answer:** For a stable system, average in-flight work (L) equals arrival rate λ multiplied by average time in system (W): (L = λ W). It helps estimate concurrency, but averages do not capture tail latency or burstiness.
+
+### Q5. How do you choose between Lambda and ECS?
+**Answer:** Consider execution duration, traffic shape, startup latency, runtime constraints, concurrency, deployment model, state and operational skills. Lambda fits event-driven functions; ECS fits long-running container services and workloads needing container-level control.
+
+### Q6. When would you choose DynamoDB over RDS?
+**Answer:** DynamoDB fits known key-based access patterns requiring managed scale and predictable latency. RDS fits relational data, joins and SQL transaction needs. Choose from access patterns and consistency requirements.
+
+### Q7. How do you design an API for high availability?
+**Answer:** Use redundant entry and compute capacity across AZs, remove dependency single points of failure, choose an appropriate data HA model, set timeouts and bounded retries, and define graceful degradation and recovery objectives.
+
+### Q8. When should a cache be introduced?
+**Answer:** When repeated reads or latency measurements justify it and the data's staleness tolerance is known. Define key design, TTL, invalidation, failure behavior and privacy isolation.
+
+### Q9. How do you prevent a queue from growing indefinitely?
+**Answer:** Monitor arrival and completion rates and oldest-message age, bound consumer concurrency, apply backpressure, scale within downstream limits and define expiry or load shedding for stale work.
+
+### Q10. How do you design for consistency?
+**Answer:** Identify which operations require read-after-write, ordering or atomicity. Choose data and replication patterns that meet those guarantees, and document where eventual consistency is acceptable.
+
+### Q11. How do you protect a public API on AWS?
+**Answer:** Use TLS, strong authentication and authorization, input validation, rate limiting, WAF where appropriate, least-privilege backend roles, secret management and audit logging.
+
+### Q12. What belongs in an architecture trade-off discussion?
+**Answer:** State assumptions and compare viable alternatives across latency, scale, reliability, security, cost, complexity and team capability. Explain why the selected option fits and what evidence would change the decision.
+
+### Q13. How do you estimate storage?
+**Answer:** Multiply record count by average size and retention, then include indexes, metadata, replication, backups, growth and compression. Distinguish logical size from provisioned and billable capacity.
+
+### Q14. How would you design a file upload architecture?
+**Answer:** Authorize the upload, issue a short-lived presigned URL for a private S3 bucket, validate the uploaded object asynchronously, quarantine untrusted content and persist metadata. Enforce size, type, checksum and retention controls.
+
+### Q15. How do you design a URL shortener?
+**Answer:** Use an API for link creation and redirects, collision-safe ID generation, a durable key-value mapping store, cache for hot reads and asynchronous analytics. Define expiry, custom aliases, abuse protection and consistency.
+
+### Q16. What makes an architecture diagram effective?
+**Answer:** It shows trust boundaries, request and data flows, state ownership, synchronous versus asynchronous links, dependencies and failure paths. Label assumptions rather than drawing only product boxes.
+
+### Q17. How should architecture evolve after launch?
+**Answer:** Use SLOs, telemetry, cost per unit and incident learning to identify the highest-value bottleneck. Make incremental reversible changes, validate with production evidence and update runbooks and ownership.
+
+## 9. Practical exercises
+1. Design an AWS architecture for a URL shortener and estimate average and peak RPS.
+2. Design a secure file-upload service using S3 presigned URLs and asynchronous scanning.
+3. Design a notification platform using API Gateway, EventBridge, SQS and Lambda.
+4. Review one architecture against scale, reliability, security, operations and cost.
+
+## 10. Key takeaways
+- System design starts with requirements and measurable constraints.
+- Service selection should follow workload and data access patterns.
+- Capacity estimates need assumptions and load-test validation.
+- Production architecture includes failure, security, operations and cost.
+- Strong interview answers explain trade-offs and alternatives.
+
+## Further reading
+- [AWS Architecture Center](https://aws.amazon.com/architecture/)
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [AWS Prescriptive Guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/overview/welcome.html)
+- [AWS Solutions Library](https://aws.amazon.com/solutions/)

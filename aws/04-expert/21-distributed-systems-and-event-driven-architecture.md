@@ -1,0 +1,115 @@
+# 21. Distributed Systems and AWS Event-Driven Architecture
+
+## Learning objectives
+- Design asynchronous workflows using AWS messaging and orchestration.
+- Understand delivery semantics, idempotency, ordering and schema evolution.
+- Explain Step Functions, saga patterns, outbox and event sourcing concepts.
+- Handle retries, partial failure and operational replay.
+
+## 1. Event-driven architecture
+An event describes something that happened, such as OrderPlaced or PaymentAuthorized. Producers publish events without requiring direct knowledge of every consumer. Consumers react independently, enabling loose coupling and asynchronous scale.
+
+Events should describe facts, not commands disguised as facts. Define event ownership, schema, version, timestamp, correlation ID and sensitive-data policy.
+
+## 2. AWS event services
+- **EventBridge:** event bus and content-based routing across AWS, custom and partner sources.
+- **SNS:** pub/sub fanout to multiple subscribers.
+- **SQS:** durable queue buffering and consumer-controlled processing.
+- **Lambda:** event-driven compute.
+- **Step Functions:** stateful workflow orchestration with retries, branching, waits and service integrations.
+
+Choose each service by delivery, routing, buffering, ordering and workflow requirements rather than treating them as interchangeable.
+
+## 3. Delivery semantics and idempotency
+At-most-once can lose work but avoids repeated delivery; at-least-once retries and may duplicate; effectively-once business outcomes are usually implemented through idempotency and transactional state changes. Exactly-once claims are scoped to a specific system and boundary.
+
+Use stable event IDs or idempotency keys. Persist processing state atomically with business changes where possible. A deduplication table with a unique key can prevent repeated side effects, but its retention and concurrency behavior must be designed.
+
+## 4. Step Functions and sagas
+Step Functions coordinates multi-step workflows with state, branching, retries, catches and service integrations. Standard and Express workflows have different execution and delivery characteristics; select based on duration, throughput, audit and semantics.
+
+A saga decomposes a distributed transaction into local transactions and compensating actions. Compensation is a business action, not a true rollback; it may fail or require manual resolution.
+
+## 5. Outbox and event sourcing
+The transactional outbox pattern writes business state and an event record in one database transaction. A publisher later forwards the event, avoiding the dual-write gap between database commit and message publication.
+
+Event sourcing stores state changes as an append-only event history and derives current state through projections. It can support audit and temporal reconstruction but increases schema evolution, replay and operational complexity.
+
+## 6. Ordering, retries and poison messages
+Ordering is usually scoped to a queue, message group or partition, not globally. Define the ordering key from business semantics. Retry only transient errors, use backoff and jitter, route poison messages to DLQs and provide controlled replay.
+
+## 7. Common mistakes
+- Treating event delivery as exactly once across all services.
+- Publishing events before a database transaction commits.
+- Using non-idempotent consumers.
+- Requiring global ordering without business need.
+- Replaying old events without considering changed business rules.
+- Using a saga without defined compensation and manual recovery.
+- Putting sensitive data into broadly distributed event payloads.
+
+## 8. Interview questions and answers
+
+### Q1. What is event-driven architecture?
+**Answer:** Components communicate through events representing facts, reducing direct temporal and deployment coupling. It improves extensibility but requires schema, delivery and failure management.
+
+### Q2. Compare EventBridge, SNS and SQS.
+**Answer:** EventBridge routes events by content and source; SNS broadcasts to subscribers; SQS buffers work for consumers to poll and delete. They can be combined for fanout and durable processing.
+
+### Q3. What is at-least-once delivery?
+**Answer:** A message is retried until accepted or policy limits are reached, so duplicates may occur. Consumers must be idempotent.
+
+### Q4. What does idempotency mean for a payment consumer?
+**Answer:** Reprocessing the same payment event must not charge the customer again. Use a stable idempotency key and persist the result with a uniqueness or conditional-write guarantee.
+
+### Q5. What is a saga?
+**Answer:** A saga is a sequence of local transactions coordinated through events or an orchestrator, with compensating actions for failures. It avoids a single distributed database transaction but requires explicit recovery logic.
+
+### Q6. Compare saga orchestration and choreography.
+**Answer:** Orchestration uses a coordinator such as Step Functions to direct steps. Choreography lets services react to events. Orchestration improves workflow visibility; choreography reduces central control but can be harder to trace.
+
+### Q7. What is the transactional outbox pattern?
+**Answer:** It writes the business update and an event record in the same database transaction. A separate publisher delivers the outbox event, avoiding inconsistent dual writes.
+
+### Q8. What is event sourcing?
+**Answer:** It stores a sequence of domain events as the source of truth and derives current state through projections. It improves auditability but adds replay and schema complexity.
+
+### Q9. How should event schemas evolve?
+**Answer:** Version contracts, favor backward-compatible additive changes, validate consumers and avoid removing fields until all consumers have migrated.
+
+### Q10. How do you handle poison messages?
+**Answer:** Apply bounded retries, move repeated failures to a DLQ, capture diagnostic context, fix the underlying issue and redrive messages in a controlled and idempotent manner.
+
+### Q11. What is the role of Step Functions?
+**Answer:** It orchestrates stateful workflows with branching, retries, error handling, waits and integrations, making long-running business processes observable.
+
+### Q12. Why is exactly-once processing difficult?
+**Answer:** Network failures can make the outcome of a remote operation ambiguous, and retries may repeat side effects. Systems typically achieve effectively-once business outcomes through idempotency and transactional boundaries.
+
+### Q13. How would you design an order workflow?
+**Answer:** Persist the order and outbox event transactionally, publish OrderPlaced, orchestrate inventory and payment steps, use idempotent consumers and compensations, and monitor workflow state and DLQs.
+
+### Q14. How do you handle out-of-order events?
+**Answer:** Define whether ordering is required and at what scope. Use version numbers, sequence checks, message-group keys or state-machine validation to reject, buffer or reconcile stale events. Do not assume timestamps alone establish a reliable total order.
+
+### Q15. What should be considered before replaying a large event backlog?
+**Answer:** Validate schema compatibility, idempotency, consumer capacity, downstream rate limits, ordering, retention and business side effects. Replay gradually with monitoring and a stop mechanism so historical events do not overwhelm current traffic or repeat irreversible actions.
+
+## 9. Practical exercises
+1. Design an order saga with reserve inventory, authorize payment, confirm order and compensation paths.
+2. Add idempotency to a duplicate-prone SQS consumer.
+3. Draw an outbox architecture and identify its transaction boundary.
+4. Define event versioning and replay rules for an order event.
+
+## 10. Key takeaways
+- Event-driven design decouples producers and consumers but introduces asynchronous failure modes.
+- SQS, SNS, EventBridge and Step Functions serve distinct roles.
+- Idempotency is central to safe retries.
+- Sagas and outbox patterns address distributed transaction limitations.
+- Event schemas, replay and DLQs need operational ownership.
+
+## Further reading
+- [Amazon EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
+- [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
+- [AWS Step Functions](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html)
+- [Saga pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html)
+- [Transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
