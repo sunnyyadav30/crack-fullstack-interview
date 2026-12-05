@@ -2,71 +2,145 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Apply threat modeling and defense in depth to cloud workloads.
+- Understand shared responsibility across IaaS, PaaS and SaaS.
+- Design identity-centric access, segmentation, encryption and workload protection.
+- Build security detection, incident response and continuous assurance into delivery.
 
-- Build a threat-aware cloud security model covering identities, networks, workloads, data and control planes.
-- Explain the core mechanisms and how they affect application behavior.
-- Apply the concepts to a production-oriented architecture.
-- Evaluate reliability, security, cost and operational trade-offs.
+## 1. Cloud security is a system property
 
-## 1. Core concepts and internal workings
+Cloud security spans identities, control planes, data planes, networks, workloads, software supply chains, data and operational processes. A secure virtual network does not compensate for public object storage, exposed credentials or vulnerable application code.
 
-Security responsibilities are divided between provider and customer according to the service model. Zero Trust removes implicit trust based solely on network location and continuously evaluates identity, device/workload context and policy.
+Begin with assets, trust boundaries, adversaries, attack paths and business impact. Use a threat-modeling method such as STRIDE to identify spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privilege.
 
-Establish identity boundaries, least privilege, strong authentication, segmentation, encryption, key management, hardened images, patching, logging and incident response. Protect control-plane credentials and CI/CD pipelines as high-value assets.
+## 2. Shared responsibility
 
-## 2. Architecture and practical application
+The provider secures the underlying cloud infrastructure; the customer remains responsible for configuration and workloads according to the service model. The exact boundary varies by service and contract.
 
-Example: a workload receives a short-lived identity, accesses only one data resource, encrypts traffic, emits audit events and is deployed from signed, scanned artifacts.
+| Area | IaaS | PaaS / managed platform | SaaS |
+|---|---|---|---|
+| Physical facilities and hardware | Provider | Provider | Provider |
+| Host infrastructure | Provider | Provider | Provider |
+| Guest OS and patching | Usually customer | Usually provider/platform | Provider |
+| Application code and logic | Customer | Customer | Provider, with customer configuration |
+| Identity and access configuration | Shared | Shared | Shared |
+| Data classification and usage | Customer | Customer | Customer |
+| Network/security configuration | Shared | Shared | Customer controls exposed settings |
 
-## 3. Trade-offs and design decisions
+Do not treat the table as a universal contract. Review the responsibility matrix for each service.
 
-Private networking is not a substitute for authorization. Encryption does not prevent misuse by an authorized identity. Security controls need ownership, monitoring and tested incident procedures.
+## 3. Zero Trust principles
 
-Evaluate alternatives against explicit requirements: availability, latency, throughput, consistency, security, regulatory constraints, cost and team capability. Record assumptions and revisit them when the workload changes.
+Zero Trust rejects implicit trust based only on network location. Access decisions should consider identity, device/workload posture, resource sensitivity, context and policy.
 
-## 4. Production best practices
+Core practices:
+- Verify explicitly using strong identity and authentication.
+- Apply least-privilege, just-in-time access.
+- Assume breach and limit lateral movement through segmentation.
+- Continuously evaluate risk and monitor access.
+- Use workload identity instead of static shared credentials.
+- Protect control-plane operations with strong authentication and audit.
 
-- Define ownership, service objectives and operational runbooks before production.
-- Automate repeatable provisioning, deployment, policy enforcement and recovery.
-- Use least privilege, managed identity and secure secret handling.
-- Instrument critical user journeys with actionable telemetry.
-- Test failure modes and recovery procedures regularly.
-- Measure cost in relation to business outcomes, not only infrastructure utilization.
+Zero Trust is an architecture and operating model, not a single product or a requirement to eliminate all network boundaries.
 
-## 5. Interview questions and answers
+## 4. Defense in depth
 
-### Q1. What is the central idea behind this topic?
+```mermaid
+flowchart TB
+  EDGE[Edge: DDoS protection, WAF, rate limits]
+  ID[Identity: MFA, federation, least privilege]
+  NET[Network: segmentation, private endpoints, egress controls]
+  WORK[Workload: patching, hardened images, runtime protection]
+  DATA[Data: classification, encryption, backup, key control]
+  DET[Detection: audit logs, alerts, incident response]
+  EDGE --> ID --> NET --> WORK --> DATA --> DET
+```
 
-Build a threat-aware cloud security model covering identities, networks, workloads, data and control planes. A strong answer should define the concept, explain its mechanism and connect it to a real workload.
+Use multiple independent controls so that failure of one control does not expose the entire system.
 
-### Q2. What trade-offs should an engineer evaluate?
+## 5. Data protection and cryptography
 
-Private networking is not a substitute for authorization. Encryption does not prevent misuse by an authorized identity. Security controls need ownership, monitoring and tested incident procedures. Compare alternatives against workload requirements rather than assuming one pattern is universally best.
+- Classify data and identify regulated or sensitive fields.
+- Encrypt transport with modern TLS and storage using managed or customer-managed keys as required.
+- Separate key administration from data access where feasible.
+- Rotate keys and certificates with tested procedures.
+- Restrict public access and use private service connectivity where appropriate.
+- Mask or tokenize sensitive data in non-production environments.
+- Define retention, deletion, legal hold and backup controls.
 
-### Q3. How would you apply this in production?
+Encryption does not solve authorization: a compromised identity with legitimate decrypt permission may still access data.
 
-Start with requirements and constraints, draw the request/data flow, identify failure domains and trust boundaries, then explain deployment, monitoring, recovery and cost controls.
+## 6. Workload and software supply-chain security
 
-### Q4. What common mistake should be avoided?
+- Use minimal, patched base images and supported runtimes.
+- Scan dependencies, containers, infrastructure plans and artifacts.
+- Generate and retain software bills of materials where appropriate.
+- Sign artifacts and verify provenance at deployment.
+- Protect CI/CD identities, runners, secrets and approval boundaries.
+- Restrict runtime privileges and capabilities.
+- Separate build, deploy and runtime identities.
+- Monitor configuration drift and exposed services.
 
-Treating a cloud feature as a substitute for sound application design, clear ownership and operational testing. Explain the specific failure mode and mitigation for this chapter's subject.
+A secure build pipeline is part of the production attack surface.
 
-## 6. Practical exercises
+## 7. Logging, detection and incident response
 
-1. Threat-model a three-tier cloud application. Identify assets, trust boundaries, threats, preventive controls, detection and response.
-2. Create an architecture diagram and annotate critical dependencies, trust boundaries and failure scenarios.
-3. Compare at least two design alternatives in a decision record. Include assumptions, benefits, drawbacks and a condition that would change your decision.
+Centralize control-plane audit logs, identity events, network flow data, workload logs and security findings. Restrict who can modify or delete logs. Use alerts for privilege escalation, public exposure, unusual data access, disabled audit trails and anomalous workload behavior.
 
-## 7. Key takeaways
+Incident response should include:
+1. Detect and triage the event.
+2. Preserve evidence and establish scope.
+3. Contain compromised identities, workloads or network paths.
+4. Eradicate persistence and remediate root cause.
+5. Recover from trusted artifacts and data.
+6. Validate integrity and monitor for recurrence.
+7. Document lessons and improve controls.
 
-- Build a threat-aware cloud security model covering identities, networks, workloads, data and control planes.
-- Architecture decisions must be grounded in measurable requirements and explicit assumptions.
-- Production readiness includes security, observability, recovery, cost and ownership—not just successful deployment.
+Do not destroy forensic evidence during containment unless immediate safety requires it.
+
+## 8. Governance and continuous assurance
+
+Use organization-level guardrails, policy-as-code, approved templates, asset inventory and configuration monitoring. Security exceptions should have an owner, rationale, compensating controls and expiry date.
+
+Measure control coverage and remediation time rather than counting policies alone. A policy that exists but is not enforced or monitored provides little assurance.
+
+## 9. Common mistakes
+
+- Assuming the provider secures customer IAM, data and application configuration.
+- Treating a private subnet as sufficient security.
+- Granting permanent administrator access.
+- Leaving public access enabled for storage or management interfaces.
+- Storing secrets in source control, build logs or images.
+- Enabling encryption without controlling key access.
+- Ignoring CI/CD and third-party integrations in threat models.
+- Collecting logs without alert ownership or incident runbooks.
+
+## 10. Interview questions and answers
+
+1. **What is shared responsibility?** Provider and customer divide security duties; the boundary changes by service model and must be checked per service.
+2. **What is Zero Trust?** A model that continuously evaluates access based on identity, context and policy rather than trusting network location.
+3. **Does encryption guarantee data security?** No. Access control, key management, application security, monitoring and lifecycle controls are also required.
+4. **How do you secure a workload identity?** Use a scoped identity, short-lived credentials, minimal permissions, protected metadata paths and audit.
+5. **What belongs in a cloud threat model?** Assets, trust boundaries, actors, entry points, data flows, attack paths, mitigations and residual risk.
+6. **How do you secure CI/CD?** Protect runners and tokens, federate identity, pin and scan dependencies, sign artifacts, restrict deployment permissions and audit releases.
+
+## 11. Practical exercises
+
+1. Threat-model a public API that stores customer files. Include identity, upload flow, storage policy, malware scanning and data retention.
+2. Create a responsibility matrix for one VM service, one managed database and one SaaS application.
+3. Design Zero Trust access for engineers, CI/CD and runtime services. Specify authentication, authorization and audit signals.
+4. Write an incident runbook for accidentally public object storage, including containment, evidence preservation, scope analysis and notification decisions.
+
+## Key takeaways
+
+- Cloud security depends on identity, configuration, data, workloads and operations together.
+- Shared responsibility varies by service; validate the actual provider boundary.
+- Zero Trust emphasizes explicit verification, least privilege and continuous evaluation.
+- Secure the software supply chain and make detection and incident response part of architecture.
 
 ## Further reading
 
-- NIST SP 800-207 Zero Trust Architecture; OWASP Cheat Sheet Series; NIST CSF
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [Google Site Reliability Engineering](https://sre.google/books/)
-- [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [NIST SP 800-207 — Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework)
+- [CISA Cloud Security Technical Reference Architecture](https://www.cisa.gov/resources-tools/resources/cloud-security-technical-reference-architecture)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)
