@@ -6,7 +6,7 @@
 - Model finite states with literal and discriminated unions.
 - Understand structural compatibility and excess-property checking.
 
-## 1. Beginner: Object Contracts
+## 1. Object Contracts
 
 ### Interfaces
 An interface describes the shape expected of an object.
@@ -35,7 +35,7 @@ type Status = "draft" | "published" | "archived";
 
 Aliases can name primitives, unions, tuples, functions, and object shapes.
 
-## 2. Intermediate: Composition
+## 2. Composition
 
 ### Extending interfaces
 ```ts
@@ -75,7 +75,7 @@ function describe(payment: Payment): string {
 ```
 A shared literal property (the discriminant) lets control-flow analysis identify the correct variant.
 
-## 3. Advanced: Structural Typing and Compatibility
+## 3. Structural Typing and Compatibility
 
 ### Structural typing
 TypeScript mostly checks whether the required members exist and have compatible types.
@@ -115,7 +115,7 @@ function label(status: Status): string {
 ```
 Adding a new union member makes the default branch fail type checking until it is handled.
 
-## 4. Expert: Designing Domain Models
+## 4. Designing Domain Models
 - Prefer discriminated unions over loosely related optional properties when states have different valid data.
 - Keep variants mutually meaningful and make invalid states difficult to represent.
 - Use interfaces for extendable object contracts and declaration merging where appropriate.
