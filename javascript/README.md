@@ -22,10 +22,10 @@ Build a strong mental model of JavaScript syntax, values, expressions, control f
 
 | Chapter | Title | Key areas |
 |---|---|---|
-| 01 | [JavaScript Fundamentals and Runtime Overview](01-basic/01-javascript-fundamentals-and-runtime-overview.md) | JavaScript history and standards, ECMAScript, engines and runtimes, scripts, strict mode, execution environments |
-| 02 | [Values, Types and Type Coercion](01-basic/02-values-types-and-type-coercion.md) | Primitives, objects, typeof, null, undefined, NaN, equality, truthiness, conversion and coercion |
-| 03 | [Expressions, Operators and Control Flow](01-basic/03-expressions-operators-and-control-flow.md) | Expressions and statements, operators, precedence, branching, loops, iteration, optional chaining, nullish coalescing |
-| 04 | [Functions and Functional Fundamentals](01-basic/04-functions-and-functional-fundamentals.md) | Declarations, expressions, arrow functions, parameters, rest/spread, defaults, callbacks, pure functions, higher-order functions |
+| 01 | [JavaScript Fundamentals and Runtime Overview](01-beginner/01-javascript-fundamentals-and-runtime-overview.md) | JavaScript history and standards, ECMAScript, engines and runtimes, scripts, strict mode, execution environments |
+| 02 | [Values, Types and Type Coercion](01-beginner/02-values-types-and-type-coercion.md) | Primitives, objects, typeof, null, undefined, NaN, equality, truthiness, conversion and coercion |
+| 03 | [Expressions, Operators and Control Flow](01-beginner/03-expressions-operators-and-control-flow.md) | Expressions and statements, operators, precedence, branching, loops, iteration, optional chaining, nullish coalescing |
+| 04 | [Functions and Functional Fundamentals](01-beginner/04-functions-and-functional-fundamentals.md) | Declarations, expressions, arrow functions, parameters, rest/spread, defaults, callbacks, pure functions, higher-order functions |
 
 ## 2. Intermediate
 
