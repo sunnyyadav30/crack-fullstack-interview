@@ -107,3 +107,40 @@ A readiness review should cover:
 - [AWS Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html)
 - [AWS Fault Injection Service](https://docs.aws.amazon.com/fis/latest/userguide/what-is.html)
 - [AWS Well-Architected Reliability Pillar](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html)
+
+
+## Deep dive: Quotas, graceful degradation and resilience engineering
+
+Production reliability depends on understanding limits before traffic reaches them. AWS service quotas may be account-level, Region-level, resource-specific or request-rate limits. Some are adjustable and some are not. Quota increases can take time and are not guaranteed to be immediate, so capacity planning must include quota discovery and pre-production validation.
+
+### Quotas as architectural constraints
+
+Inventory quotas for compute, networking, load balancers, IP addresses, API request rates, Lambda concurrency, database connections and messaging throughput. Model peak and failover demand, not only average demand. A recovery Region may need enough quota to host the entire workload at once. Monitor usage and request increases well before a launch or migration.
+
+### Backpressure and graceful degradation
+
+When a dependency is overloaded, allowing every upstream request to retry immediately can amplify the outage. Use bounded queues, concurrency limits, exponential backoff with jitter, circuit breakers, request timeouts and load shedding. Prioritize critical operations and degrade optional features rather than failing the entire user journey.
+
+### Retry budgets and idempotency
+
+Retries should be bounded by an overall deadline. Retrying a non-idempotent payment or order operation can create duplicate effects. Use idempotency keys, deduplication records or transactional state transitions. Avoid retry storms where every layer retries independently; assign retry ownership and calculate the combined attempt count.
+
+### Resilience validation
+
+Test service throttling, AZ dependency loss, database connection exhaustion, queue backlog, expired secrets, unavailable DNS dependencies and deployment rollback. Use fault injection carefully with a defined hypothesis, blast-radius limit, abort conditions and recovery owner.
+
+~~~mermaid
+flowchart LR
+  Load[Incoming demand] --> Limit[Concurrency / rate limit]
+  Limit --> Queue[Bounded queue]
+  Queue --> Worker[Worker pool]
+  Worker --> Dependency[Downstream service]
+  Dependency -->|Healthy| Success[Complete request]
+  Dependency -->|Unavailable| Retry[Bounded retry with jitter]
+  Retry -->|Budget remains| Queue
+  Retry -->|Budget exhausted| DLQ[DLQ / controlled failure]
+~~~
+
+## Additional practical exercise
+
+Create a reliability review for a service that calls Lambda, DynamoDB and a third-party payment API. List quotas and peak/failover assumptions, retry budgets, idempotency boundaries, circuit-breaker behavior, DLQ handling and customer-visible degraded modes.
