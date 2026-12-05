@@ -418,8 +418,7 @@ Encrypted payloads may not be visible in packet captures. Metadata, handshake de
 
 ## 17. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What does TCP provide?**  
 A reliable, ordered byte stream with connection management, retransmission, flow control, and congestion control.
 
@@ -444,8 +443,7 @@ The maximum packet size that can be carried over a link at a given network layer
 **8. What is QUIC?**  
 A secure transport protocol over UDP that provides streams, reliability, congestion control, and connection migration support.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What is the difference between rwnd and cwnd?**  
 rwnd is the receiver-advertised window; cwnd is the sender's congestion window. Both constrain data in flight.
 
@@ -482,8 +480,7 @@ A TLS extension used to negotiate the application protocol, such as HTTP/1.1 or 
 **20. What is a PMTU black hole?**  
 A path where packets above a certain size are silently dropped, often because path MTU discovery signals are blocked.
 
-### Advanced
-
+### Protocol and internals questions
 **21. How does TCP estimate retransmission timeout?**  
 It uses smoothed RTT and RTT variation estimates with protocol-defined calculations and bounds.
 
@@ -520,8 +517,7 @@ It creates separate security and transport connections; the proxy becomes a TLS 
 **32. Why is UDP sometimes blocked in enterprise networks?**  
 Firewall and network policies may restrict UDP, which can prevent QUIC establishment and require HTTP/2 or HTTP/1.1 fallback.
 
-### Expert
-
+### Architecture and scenario questions
 **33. Diagnose high latency on the first request but not subsequent requests.**  
 Compare DNS lookup, TCP/QUIC setup, TLS handshake, certificate validation, connection reuse, and server processing. Repeated requests may reuse DNS and transport state.
 
