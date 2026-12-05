@@ -180,6 +180,71 @@ Treat it as `unknown` and validate its shape at runtime with guards or a schema 
 4. Model an order lifecycle with a discriminated union and exhaustive switch.
 5. Compare an enum and literal union for an API status field.
 
+## 10. Implementation Walkthrough: Validate Unknown Input
+
+External JSON, local storage, environment values, and form submissions should enter the program as `unknown`, not as a trusted application type.
+
+```ts
+type PaymentEvent = {
+  type: 'payment.succeeded';
+  paymentId: string;
+  amountCents: number;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function parsePaymentEvent(value: unknown): PaymentEvent {
+  if (
+    !isRecord(value) ||
+    value.type !== 'payment.succeeded' ||
+    typeof value.paymentId !== 'string' ||
+    typeof value.amountCents !== 'number' ||
+    !Number.isInteger(value.amountCents) ||
+    value.amountCents < 0
+  ) {
+    throw new Error('Invalid payment event');
+  }
+
+  return {
+    type: 'payment.succeeded',
+    paymentId: value.paymentId,
+    amountCents: value.amountCents,
+  };
+}
+```
+
+The function narrows the input step by step and returns a value whose runtime shape has been checked. For larger contracts, a runtime schema library can reduce repetitive checks and produce useful validation errors.
+
+### Exhaustive handling
+
+```ts
+type Result<T> =
+  | { status: 'success'; data: T }
+  | { status: 'failure'; error: Error }
+  | { status: 'pending' };
+
+function assertNever(value: never): never {
+  throw new Error(`Unexpected variant: ${String(value)}`);
+}
+
+function describeResult<T>(result: Result<T>): string {
+  switch (result.status) {
+    case 'success':
+      return 'Completed';
+    case 'failure':
+      return result.error.message;
+    case 'pending':
+      return 'Still processing';
+    default:
+      return assertNever(result);
+  }
+}
+```
+
+If a new union member is added and not handled, the compiler reports that the value reaching `assertNever` is not `never`. This is especially useful for state machines and API response models.
+
 ## 11. Key Takeaways
 - Narrowing is driven by runtime checks and control-flow analysis.
 - Type predicates and assertion functions are promises that must match real checks.
