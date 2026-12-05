@@ -741,3 +741,7 @@ You have completed the three Basic chapters in Web Fundamentals.
 ---
 
 [← Previous chapter](02-how-the-web-works.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-intermediate/01-http-and-https.md)
+
+---
+
+[← Previous chapter](../02-how-the-web-works.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../../02-intermediate/01-http-and-https.md)
