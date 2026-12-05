@@ -414,8 +414,7 @@ Suppose the header appears but the product list is empty.
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. How does the Web work at a high level?**  
 A browser requests resources from servers using protocols such as HTTP or HTTPS. The server processes the request and returns a response. The browser processes the response and presents the content.
 
@@ -440,8 +439,7 @@ Work spanning frontend and backend parts of an application, sometimes including 
 **8. What is web hosting?**  
 Infrastructure and services that make a website or application available over a network.
 
-### Intermediate
-
+### Applied understanding questions
 **9. What happens when you enter a URL in a browser?**  
 The browser parses the URL, resolves the host if needed, establishes or reuses a connection, performs TLS setup for HTTPS, sends an HTTP request, receives a response, and processes the document and referenced resources.
 
@@ -463,8 +461,7 @@ No. A static site can serve pre-built files without a database.
 **15. What is the difference between a domain and hosting?**  
 A domain is a name used to locate a service. Hosting provides infrastructure that serves the website or application.
 
-### Advanced
-
+### Protocol and internals questions
 **16. Does the browser always connect directly to the application server?**  
 No. Traffic may pass through CDNs, reverse proxies, WAFs, and load balancers.
 
@@ -483,8 +480,7 @@ Using caching, CDNs, horizontal scaling, load balancing, database optimization, 
 **21. What can cause a page to partially load?**  
 The main document may succeed while scripts, stylesheets, images, fonts, or API calls fail due to network, authorization, server, policy, or client-side errors.
 
-### Expert
-
+### Architecture and scenario questions
 **22. What are the trade-offs between a monolith and microservices?**  
 A monolith is often simpler initially. Microservices allow independent ownership, deployment, and scaling but introduce network failures, latency, distributed data concerns, and operational complexity.
 
