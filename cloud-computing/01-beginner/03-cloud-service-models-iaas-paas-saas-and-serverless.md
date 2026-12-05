@@ -2,57 +2,280 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Explain IaaS, PaaS and SaaS using abstraction and responsibility boundaries.
+- Distinguish a service model from a deployment model and pricing model.
+- Explain serverless and Function as a Service (FaaS), including event execution and limitations.
+- Compare responsibility for infrastructure, OS, runtime, application, identity and data.
+- Select a service model for a workload and justify operational trade-offs.
 
-- Distinguish service models by control, abstraction and operational responsibility.
-- Explain the core components and how they interact.
-- Apply the concepts to a realistic application architecture.
-- Identify failure modes, security concerns and operational trade-offs.
+## 1. Why service models exist
 
-## 1. Core concepts
+Cloud providers expose infrastructure at different abstraction levels. Lower-level services offer more control but require more operational responsibility. Higher-level services hide more infrastructure and let teams focus on application behavior, but constrain configuration and may increase provider dependency.
 
-IaaS exposes virtualized compute, storage and networking; PaaS manages the application platform/runtime; SaaS delivers a complete application; serverless abstracts server provisioning and often charges by execution or request.
+A service model answers: **which parts of the technology stack does the provider operate, and which parts does the customer operate?**
 
-In IaaS the customer manages OS, runtime and application. In PaaS the provider manages more of the platform. In SaaS the customer primarily configures users, data and usage. Serverless is an execution/consumption model that can coexist with other service models.
+It does not answer where the service is deployed (public, private or hybrid), how it is billed, or whether the application is distributed.
 
-## 2. Architecture and practical application
+## 2. Infrastructure as a Service (IaaS)
 
-Example: deploy a Node API on a VM (IaaS), a managed application platform (PaaS), or functions triggered by HTTP/events (FaaS). A CRM consumed through a browser is SaaS.
+IaaS provides fundamental computing resources such as virtual machines, storage and networking. The customer configures the operating system and most software above the virtualized infrastructure.
 
-## 3. Design considerations and trade-offs
+Typical customer responsibilities:
+- Guest OS installation, configuration and patching.
+- Runtime, middleware and application deployment.
+- Application data, identity and access configuration.
+- Network rules and workload security configuration.
+- Monitoring, backup policy and recovery testing.
 
-More control generally means more operational responsibility. PaaS accelerates delivery but constrains runtime choices. SaaS minimizes operations but limits customization. Serverless reduces idle capacity but introduces cold starts, quotas and execution constraints.
+The provider typically manages physical facilities, hardware, virtualization and underlying infrastructure. Exact boundaries vary by service contract.
 
-A useful engineering decision should make its assumptions explicit: workload shape, latency target, availability objective, data sensitivity, operating capability and budget. Revisit the decision when those assumptions change.
+```mermaid
+flowchart TB
+  subgraph Customer["Customer-managed"]
+    A[Application and data]
+    B[Runtime and middleware]
+    C[Guest operating system]
+    A --> B --> C
+  end
+  subgraph Provider["Provider-managed"]
+    D[Virtualization and physical compute]
+    E[Storage and physical network]
+    F[Data center and facilities]
+    D --> E --> F
+  end
+  C --> D
+```
 
-## 4. Best practices
+**Example:** A team provisions a VM, installs Linux, configures a web server and runtime, deploys an API and manages OS updates.
 
-- Start from workload and business requirements rather than selecting a service by popularity.
-- Prefer automation and repeatable configuration over manual console-only changes.
-- Apply least privilege and encrypt data in transit and at rest where appropriate.
-- Define health signals, ownership, backup/recovery and cost visibility before production.
-- Test failure and recovery paths; a documented design is not proof that recovery works.
+Useful Linux inspection commands:
 
-## 5. Interview questions
+~~~bash
+cat /etc/os-release
+uname -r
+lscpu
+free -h
+df -h
+~~~
 
-1. **Who patches the guest OS in IaaS vs PaaS?** Explain the underlying concept, the decision criteria and one production example.
-2. **What are the main trade-offs?** Discuss performance, cost, reliability, security and operational complexity rather than giving a one-sided answer.
-3. **How would you design this for production?** State assumptions, identify dependencies and failure domains, then explain monitoring and recovery.
+These inspect a Linux guest; they do not provision a cloud VM. Provisioning and firewall commands are provider-specific.
 
-## 6. Practical exercises
+**When IaaS fits:** Legacy applications with OS dependencies, custom agents, specialized network needs or lift-and-shift migrations.
 
-1. Classify a managed database, container platform, VM, email suite and event-triggered function. For a sample web app, compare IaaS, PaaS and FaaS responsibilities.
-2. Draw the architecture and mark trust boundaries, dependencies and likely failure points.
-3. Write down two alternatives and explain why your selected design is appropriate for the stated workload.
+**Trade-off:** More control means more patching, hardening, monitoring and capacity-management responsibility.
 
-## 7. Key takeaways
+## 3. Platform as a Service (PaaS)
 
-- Distinguish service models by control, abstraction and operational responsibility.
-- The correct design depends on workload characteristics and explicit service objectives.
-- Reliability, security, operations and cost must be considered together.
+PaaS provides a managed application platform. The provider operates much of the infrastructure and runtime platform; the customer focuses on application code, configuration and data.
+
+A PaaS product may manage runtime installation, process supervision, health checks, deployment slots, scaling or platform patching. Features differ between products.
+
+Typical execution flow:
+
+1. Developer builds an application artifact or supplies source.
+2. Deployment system sends the artifact to the platform.
+3. Platform selects a compatible runtime.
+4. Platform starts application processes and configures routing.
+5. Health checks and scaling policies manage instances.
+6. Logs and metrics are exported through platform integrations.
+
+Example: A team deploys a Node.js API to a managed application platform. It configures environment variables, a listening port, health endpoint and database connection. It does not manage the host OS.
+
+Application-level graceful shutdown remains important:
+
+~~~javascript
+import http from 'node:http';
+
+const server = http.createServer((req, res) => {
+  if (req.url === '/health') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+  res.writeHead(404);
+  res.end();
+});
+
+server.listen(process.env.PORT ?? 3000);
+
+process.on('SIGTERM', () => {
+  server.close(() => process.exit(0));
+});
+~~~
+
+This is an application example, not a PaaS-specific deployment command.
+
+**When PaaS fits:** Web APIs and applications with conventional runtime requirements where reducing OS and infrastructure work is valuable.
+
+**Trade-off:** Runtime versions, buildpacks, networking, deployment conventions and platform limits can reduce customization or portability.
+
+## 4. Software as a Service (SaaS)
+
+SaaS delivers a complete application to consumers, commonly through a browser, mobile app or API. The provider operates the application and underlying platform; customers configure users, data and organization-specific settings.
+
+Examples include hosted collaboration, CRM, issue tracking and email products.
+
+Customers still manage user lifecycle, roles, permissions, data classification, retention, export, integration credentials and vendor risk.
+
+**When SaaS fits:** The organization needs a standard business capability and does not need to own the application implementation.
+
+**Trade-off:** Fast adoption and lower infrastructure burden are balanced against customization limits, data portability, integration constraints, availability and vendor dependency.
+
+## 5. Serverless and Function as a Service
+
+Serverless is an operational model in which the provider manages server provisioning and much of the runtime infrastructure. Servers still exist; they are abstracted from the consumer.
+
+FaaS is one serverless model: code executes in response to an invocation or event, often with automatic scaling and usage-based billing.
+
+### 5.1 Invocation lifecycle
+
+```mermaid
+sequenceDiagram
+  participant E as Event source
+  participant P as Platform
+  participant R as Function runtime
+  participant D as Downstream service
+  E->>P: Invocation or event
+  P->>R: Schedule execution environment
+  R->>R: Initialize if needed
+  R->>D: Perform bounded work
+  D-->>R: Result
+  R-->>E: Response or acknowledgement
+```
+
+A platform may reuse execution environments, so code must not assume every invocation starts in a fresh process or that an environment remains available indefinitely.
+
+### 5.2 Example: image thumbnail generation
+
+1. User uploads an image to object storage.
+2. Storage emits an event.
+3. Event source invokes a function with the object key.
+4. Function validates the event and reads the image.
+5. It creates a thumbnail and writes the output.
+6. It records success/failure and permits safe retry.
+
+The function should be idempotent because events may be delivered more than once. It should validate object identifiers, use least-privilege permissions, bound memory/time and avoid logging sensitive content.
+
+### 5.3 Trade-offs
+
+Advantages include no direct server provisioning, event-driven integration, fine-grained scaling and usage-based billing.
+
+Limitations include cold-start latency, execution duration and memory limits, concurrency quotas, ephemeral local storage, provider-specific behavior, and distributed retry/debugging complexity. Sustained workloads may not be cheaper than continuously provisioned compute.
+
+## 6. Compare the service models
+
+| Concern | IaaS | PaaS | SaaS | FaaS |
+|---|---|---|---|---|
+| Physical infrastructure | Provider | Provider | Provider | Provider |
+| Virtualization/host | Provider | Provider | Provider | Provider |
+| Guest OS | Usually customer | Provider | Provider | Provider |
+| Runtime/platform | Customer | Provider-managed | Provider | Provider-managed |
+| Application code | Customer | Customer | Provider | Customer function |
+| Application configuration | Customer | Shared | Customer config | Customer |
+| Data and access policy | Customer | Shared/customer | Shared/customer | Customer |
+| Scaling | Customer designs/configures | Platform features | Provider operates | Platform invokes/scales within limits |
+
+This is conceptual. Actual shared-responsibility boundaries vary by provider and contract. Managed Kubernetes, for example, splits control-plane and worker-node responsibilities differently from conventional PaaS.
+
+## 7. Worked workload choices
+
+| Workload | Likely starting point | Reason and caveat |
+|---|---|---|
+| Legacy app requiring custom OS agent | IaaS | Needs OS control; plan to reduce patching burden later |
+| New stateless HTTP API | PaaS or managed containers | Team wants managed runtime; verify platform constraints |
+| Standard CRM workflow | SaaS | No need to build and operate a CRM |
+| Infrequent image processing | Event-driven FaaS | Event-driven bounded work; check limits and retries |
+
+These are starting points, not universal rules. Validate latency, runtime, data, security and cost constraints.
+
+## 8. Decision framework
+
+Ask:
+1. Does the workload require OS, kernel or network customization?
+2. Does the team want to own runtime patching and process management?
+3. Is the workload request-driven, continuously running or event-driven?
+4. Are execution duration, memory, concurrency or startup latency constrained?
+5. What data and identity responsibilities remain with the customer?
+6. Can the application tolerate platform-specific deployment and observability?
+7. What is the expected workload shape and cost?
+8. How will data be exported and the service replaced?
+
+Select the least operationally burdensome model that still satisfies requirements.
+
+## 9. Common mistakes
+
+| Mistake | Why it is wrong | Better approach |
+|---|---|---|
+| Calling every managed service PaaS | Managed services have different purposes | Describe actual service and contract |
+| Treating serverless as server-free | Servers and execution environments still exist | Understand managed runtime behavior |
+| Assuming FaaS is always cheaper | Sustained usage and downstream costs matter | Model realistic invocation and dependency costs |
+| Assuming SaaS removes customer security work | Identity, data and configuration remain customer concerns | Maintain SaaS governance checklist |
+| Confusing deployment and service models | They describe different dimensions | Evaluate both |
+| Assuming PaaS makes code portable | Runtime and integrations may be proprietary | Isolate provider-specific dependencies where justified |
+
+## 10. Interview questions and answers
+
+### 1. What is the difference between IaaS, PaaS and SaaS?
+
+They differ in abstraction and responsibility. IaaS provides infrastructure while the customer manages the guest OS and software stack. PaaS manages more of the runtime platform. SaaS delivers a complete application for the customer to configure and use.
+
+### 2. Is serverless a service model like IaaS and SaaS?
+
+Serverless is an operational model and family of managed services. FaaS is a specific execution model within serverless. It describes infrastructure operations from the consumer's perspective, not absence of servers.
+
+### 3. Who is responsible for security in SaaS?
+
+Responsibility is shared. The provider operates the service according to its obligations; customers remain responsible for user access, organization configuration, data governance, endpoint security and integrations.
+
+### 4. When choose IaaS over PaaS?
+
+When OS-level control, custom agents, specialized networking or compatibility is required and the team can operate that responsibility.
+
+### 5. What happens during a serverless cold start?
+
+The platform may allocate or initialize an execution environment, load runtime and code, and initialize dependencies before invoking the handler. Latency depends on platform, runtime, package size and initialization work.
+
+### 6. Why must a FaaS handler be idempotent?
+
+An event source may retry after timeout or acknowledgement failure. The same logical event can be processed more than once; idempotency prevents duplicate side effects.
+
+### 7. Can PaaS applications still have scaling problems?
+
+Yes. Databases, connection pools, external APIs, shared state and rate limits can become bottlenecks even when the platform adds application instances.
+
+### 8. How do service models affect portability?
+
+Higher-level managed services can introduce proprietary APIs, configuration and operational semantics. Portability depends on actual dependencies, not only the service-model label.
+
+### 9. How choose between a continuously running service and FaaS?
+
+Compare frequency, duration, startup latency, concurrency, state, runtime limits, operations and total cost. FaaS often suits intermittent event-driven work; services suit sustained or long-running workloads.
+
+### 10. Does a managed database mean the provider owns all database security?
+
+No. Customers still configure identities, network access, data classification, encryption options, backups, retention and application authorization.
+
+## 11. Practical exercises
+
+1. **Responsibility matrix:** For a VM, managed application platform, SaaS CRM and event function, assign provider/customer responsibilities for OS, runtime, application, identity, data, backup and monitoring.
+2. **Workload selection:** Select service models for a legacy Java app, public API, company email and image processing. Justify each.
+3. **FaaS design:** Draw image-upload processing. Mark event source, function, storage, retries, dead-letter handling and idempotency.
+4. **Cost comparison:** Compare a continuously running API with function-based API under low, bursty and sustained traffic. List all cost inputs.
+5. **Portability review:** Identify five ways an application becomes coupled to PaaS/FaaS and suggest mitigations with trade-offs.
+
+## Key takeaways
+
+- IaaS, PaaS and SaaS describe increasing abstraction and shared operational responsibility.
+- Serverless hides infrastructure operations but does not eliminate servers, limits or distributed-system concerns.
+- Customer responsibilities for identity, data and application security remain important.
+- Higher abstraction can reduce operations while increasing platform constraints and dependency.
+- Select a model based on workload, team capability, cost and exit considerations.
 
 ## Further reading
 
-- NIST SP 800-145; CNCF Cloud Native Glossary
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
+- [NIST SP 800-145 — The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
+- [NIST SP 500-292 — Cloud Computing Reference Architecture](https://csrc.nist.gov/pubs/sp/500/292/final)
 - [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
+- [The Twelve-Factor App](https://12factor.net/)
+- [AWS Shared Responsibility Model — provider-specific example](https://aws.amazon.com/compliance/shared-responsibility-model/)
+- [Azure Shared Responsibility in the Cloud — provider-specific example](https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility)
