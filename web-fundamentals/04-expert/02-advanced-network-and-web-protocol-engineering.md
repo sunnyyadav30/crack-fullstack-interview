@@ -574,4 +574,6 @@ Key takeaways:
 - Transport retransmission and application retries have different semantics.
 - Packet captures, protocol telemetry, and distributed traces should be analyzed together.
 
-**Next chapter:** Chapter 14 — Web Architecture: Real-World Scenarios.
+---
+
+[← Previous chapter](../01-distributed-web-architecture.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../03-web-architecture-real-world-scenarios.md)
