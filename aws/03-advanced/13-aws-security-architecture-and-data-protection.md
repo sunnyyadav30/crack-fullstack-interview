@@ -105,3 +105,43 @@ Encryption does not replace access control. A principal that can decrypt data or
 - [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)
 - [Systems Manager Parameter Store](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html)
 - [AWS Certificate Manager](https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html)
+
+
+## Deep dive: Security architecture as layered controls
+
+A secure AWS workload combines identity, network boundaries, data protection, workload hardening, detection and response. No single control is sufficient. A private subnet does not replace IAM; encryption does not replace authorization; logging does not prevent an incident. Design controls so that failure or compromise of one layer does not immediately expose every resource.
+
+### Identity first, then network
+
+Use federation and IAM roles for human and workload access. Separate deployment identities from runtime identities, apply least privilege and require strong authentication for privileged human access. Use SCPs and permissions boundaries as guardrails where appropriate, while remembering that they constrain permissions rather than granting them.
+
+Network controls reduce reachable attack surface: private subnets, restrictive security groups, VPC endpoints, controlled egress and private service connectivity. However, compromised code in an allowed workload can still misuse its IAM role, so network isolation and identity authorization must be designed together.
+
+### Data classification and encryption
+
+Classify data by sensitivity, retention and regulatory requirements before choosing encryption and access controls. AWS KMS keys can control cryptographic use through key policies and IAM policies. Envelope encryption commonly uses a data key to encrypt application data and a KMS key to protect the data key. This avoids sending large data payloads to KMS for every encryption operation.
+
+Key administrators and key users should be separated where possible. Rotation, deletion windows, grants, cross-account use and service integration need operational ownership. Encryption at rest does not protect data from an authorized compromised application that can decrypt it.
+
+### Secrets lifecycle
+
+Store database passwords, API tokens and private keys in a managed secret store rather than source code, container images or plain environment files. Restrict retrieval permissions, rotate credentials, audit access and design applications to refresh secrets safely. Rotation must coordinate with connection pools and dependent services; a secret changing in the store does not automatically update every running process.
+
+### Threat detection and response
+
+CloudTrail records supported API activity, GuardDuty analyzes signals for potentially malicious behavior, Security Hub aggregates security findings, and AWS Config evaluates resource configuration. These services provide evidence and alerts; teams still need triage ownership, severity definitions, escalation paths and tested response procedures.
+
+~~~mermaid
+flowchart TD
+  Identity[Identity and least privilege] --> Network[Network segmentation]
+  Network --> Workload[Hardened workload]
+  Workload --> Data[Classified and encrypted data]
+  Data --> Monitor[Logs, detections and configuration findings]
+  Monitor --> Respond[Incident response and recovery]
+  Respond --> Improve[Policy, architecture and runbook improvements]
+  Improve --> Identity
+~~~
+
+## Additional practical exercise
+
+Threat-model a customer document service. Identify assets, trust boundaries, likely threats, preventive controls, detection signals and recovery actions. Include compromised application credentials, public bucket exposure, leaked secrets and malicious administrative changes.
