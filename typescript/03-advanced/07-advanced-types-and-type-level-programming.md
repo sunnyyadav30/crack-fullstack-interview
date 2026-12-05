@@ -178,6 +178,70 @@ No. Types disappear at runtime. Use runtime validation for incoming values and r
 - `infer` extracts nested types; distribution explains union behavior.
 - Type-level programming should improve APIs, not become an end in itself.
 
+## 12. Designing and Testing Type-Level APIs
+
+Advanced types are most valuable when they preserve a relationship that would otherwise be lost. A common example is a configuration object whose literal values should remain narrow while TypeScript checks that it satisfies a broader contract.
+
+```ts
+type RouteConfig = {
+  path: `/${string}`;
+  requiresAuth: boolean;
+};
+
+const routes = {
+  home: { path: '/', requiresAuth: false },
+  account: { path: '/account', requiresAuth: true },
+  orders: { path: '/orders', requiresAuth: true },
+} as const satisfies Record<string, RouteConfig>;
+
+type RouteName = keyof typeof routes;
+type RoutePath = (typeof routes)[RouteName]['path'];
+// "/" | "/account" | "/orders"
+```
+
+The `satisfies` operator checks compatibility without widening the expression to the target type. `as const` preserves literal values and readonly properties. These operators solve different problems and are often useful together.
+
+### Type-level tests
+
+Types are erased at runtime, so ordinary unit tests cannot directly assert a type. A compile-time test can use assignment and `@ts-expect-error`:
+
+```ts
+type EventMap = {
+  'user:created': { userId: string };
+  'invoice:paid': { invoiceId: string; cents: number };
+};
+
+type EventName = keyof EventMap;
+
+function publish<K extends EventName>(
+  name: K,
+  payload: EventMap[K],
+) {
+  // Send to an event transport.
+}
+
+publish('user:created', { userId: 'u-1' });
+publish('invoice:paid', { invoiceId: 'i-1', cents: 500 });
+
+// @ts-expect-error: user:created requires userId
+publish('user:created', { invoiceId: 'i-1', cents: 500 });
+```
+
+If the line marked with `@ts-expect-error` stops producing an error, TypeScript reports the directive as unused. This makes it useful for protecting public type contracts in CI.
+
+For published libraries, tools such as `tsd` can provide a dedicated type-test suite. Test both valid inference and invalid usage; only testing that code compiles can miss overly permissive APIs.
+
+### Avoid over-generalized recursive utilities
+
+A recursive type such as `DeepReadonly<T>` is not automatically correct for every JavaScript object. A production implementation must decide how to handle:
+- Functions and constructors.
+- Tuples and readonly arrays.
+- `Date`, `Map`, `Set`, and typed arrays.
+- Branded types and class instances.
+- Recursive and mutually recursive object shapes.
+
+Document the supported input domain. Prefer a smaller utility with explicit guarantees over a universal-looking type that behaves unexpectedly.
+
 ## Further Reading
 - [Creating Types from Types](https://www.typescriptlang.org/docs/handbook/2/types-from-types.html)
 - [Conditional Types](https://www.typescriptlang.org/docs/handbook/2/conditional-types.html)
