@@ -857,4 +857,4 @@ Key takeaways:
 
 ---
 
-[← Previous chapter](../02-http-internals.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../04-web-performance-and-reliability.md)
+[← Previous chapter](02-http-internals.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](04-web-performance-and-reliability.md)
