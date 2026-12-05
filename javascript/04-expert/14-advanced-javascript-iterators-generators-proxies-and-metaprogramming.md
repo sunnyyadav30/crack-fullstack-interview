@@ -4,7 +4,7 @@
 
 Understand iterable and iterator protocols, build generators and asynchronous iterators, use Proxy and Reflect safely, and recognize where metaprogramming helps or harms maintainability.
 
-## 1. Beginner: Iteration Protocols
+## 1. Iteration Protocols
 
 ### 1.1 Iterable versus iterator
 
@@ -60,7 +60,7 @@ console.log([...range]); // [1, 2, 3]
 
 This example shows that an iterable can generate values on demand rather than storing them all.
 
-## 2. Intermediate: Generators
+## 2. Generators
 
 ### 2.1 Generator functions
 
@@ -119,7 +119,7 @@ Generator objects expose next, return, and throw operations. These can complete 
 
 Use try/finally inside generators for cleanup when iteration is closed early.
 
-## 3. Advanced: Async Iteration
+## 3. Async Iteration
 
 ### 3.1 Async iterables
 
@@ -159,7 +159,7 @@ Pull-based iteration allows the consumer to request the next item when ready. Th
 
 Do not assume every async iterable bounds internal buffering.
 
-## 4. Expert: Proxy and Reflect
+## 4. Proxy and Reflect
 
 ### 4.1 Proxy
 
