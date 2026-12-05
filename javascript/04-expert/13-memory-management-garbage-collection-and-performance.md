@@ -210,8 +210,7 @@ Use clear ownership:
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. Does JavaScript require manual memory management?**  
 Ordinary JavaScript objects are managed by automatic garbage collection.
 
@@ -227,8 +226,7 @@ Automatic identification and reclamation of memory that is no longer needed by t
 **5. Can a closure retain memory?**  
 Yes. A reachable closure can retain access to captured bindings and referenced objects.
 
-### Intermediate
-
+### Applied understanding questions
 **6. Explain mark-and-sweep.**  
 The collector marks values reachable from roots and reclaims unmarked objects.
 
@@ -244,8 +242,7 @@ It associates values with object keys without keeping those keys alive solely th
 **10. Why are weak collections not enumerable?**  
 Their entries can disappear due to garbage collection at unpredictable times, so stable enumeration would be misleading.
 
-### Advanced
-
+### Internals and debugging questions
 **11. How do you distinguish a leak from high allocation?**  
 A leak involves unexpected retained reachability; high allocation can consist of short-lived objects that are collected normally.
 
@@ -261,8 +258,7 @@ Finding code paths that create many objects or contribute to allocation pressure
 **15. How can a cache cause memory growth?**  
 If entries are never evicted or bounded, each unique key can retain associated values indefinitely.
 
-### Expert
-
+### Engineering scenario questions
 **16. How would you investigate a production memory leak?**  
 Reproduce a representative workload, compare heap snapshots, inspect retaining paths, identify ownership failures, fix disposal or references, and repeat the measurement.
 
