@@ -6,7 +6,7 @@
 - Recognize every stable built-in Hook documented for React 19.2.
 - Build custom Hooks that reuse logic without hiding ownership or side effects.
 
-## 1. Beginner: What Are Hooks?
+## 1. What Are Hooks?
 
 Hooks are functions that let function components and custom Hooks use React features such as state, context, refs, and synchronization with external systems.
 
@@ -31,7 +31,7 @@ Hooks are not lifecycle methods renamed. They are APIs that participate in React
 
 The special React `use` API is an exception to the ordinary top-level restriction: it can be called in conditions and loops, but still only while rendering a component or Hook. It is not a general-purpose event-handler API.
 
-## 2. Intermediate: State and Context Hooks
+## 2. State and Context Hooks
 
 ### `useState`
 Stores a state value and returns the current snapshot plus a setter.
@@ -58,7 +58,7 @@ Useful when updates are related, action-oriented, or need centralized transition
 ### `useContext`
 Reads and subscribes to the nearest provider's context value. A changed provider value can re-render consumers. Context is covered in depth in Chapter 07.
 
-## 3. Advanced: Refs, Effects, Performance and Other Hooks
+## 3. Refs, Effects, Performance and Other Hooks
 
 ### Ref Hooks
 - **`useRef(initialValue)`:** holds a mutable `current` value that survives renders without causing a render when changed. Commonly stores DOM nodes, timer IDs, and imperative values.
@@ -88,7 +88,7 @@ These are performance/scheduling tools, not correctness requirements. React Comp
 ### The `use` API — not an ordinary Hook
 `use(resource)` can read a Promise or Context during render. Unlike ordinary Hooks, it may be called conditionally or in loops. When reading a Promise that is pending, rendering suspends; rejected Promises can be handled by an Error Boundary. It must not be called inside event handlers or try/catch blocks.
 
-## 4. Expert: React 19.2 Hook Inventory and Selection Guide
+## 4. React 19.2 Hook Inventory and Selection Guide
 
 The following inventory is the stable built-in React Hook set documented for React 19.2, grouped by purpose.
 
