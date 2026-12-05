@@ -949,8 +949,7 @@ Text affects glyph runs and line wrapping. Different text length or font metrics
 **18. Why do images without dimensions contribute to layout shift?**  
 The browser may not know how much space to reserve before the image loads, so surrounding content can move when intrinsic dimensions become available.
 
-### Advanced and Expert
-
+### Deeper implementation and engineering scenario questions
 **19. Why are transform and opacity often preferred for animation?**  
 They can often be updated by the compositor without recalculating layout or repainting the element on every frame. This is not guaranteed and must be measured.
 
