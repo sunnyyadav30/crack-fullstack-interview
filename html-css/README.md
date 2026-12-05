@@ -8,7 +8,7 @@ The track contains **10 chapters** across four progressive difficulty levels. Re
 
 | Level | Focus | Chapters |
 |---|---|---:|
-| [01. Basic](#1-basic) | HTML foundations, semantic markup, CSS fundamentals | 3 |
+| [01. Beginner](#1-beginner) | HTML foundations, semantic markup, CSS fundamentals | 3 |
 | [02. Intermediate](#2-intermediate) | Forms, box model, positioning, visual styling | 3 |
 | [03. Advanced](#3-advanced) | Flexbox, Grid, responsive and modern CSS | 2 |
 | [04. Expert](#4-expert) | Browser rendering, CSS architecture, design systems, performance | 2 |
@@ -16,7 +16,7 @@ The track contains **10 chapters** across four progressive difficulty levels. Re
 
 ---
 
-## 1. Basic
+## 1. Beginner
 
 Build a reliable foundation in HTML as a document language and CSS as a presentation language.
 
@@ -56,13 +56,9 @@ Understand browser behavior and make architecture-level decisions for complex, l
 
 ---
 
-
----
-
-
 ## Chapter Format
 
-Each chapter is designed to include:
+Each chapter is grouped into a difficulty folder. A chapter focuses on its own subject and does not repeat Beginner, Intermediate, Advanced, and Expert sections. Each chapter is designed to include:
 
 1. **Learning objectives and prerequisites** — what to learn and what it builds on.
 2. **Progressive explanations** — fundamentals through advanced implementation details.
@@ -86,7 +82,7 @@ To avoid duplication across the repository:
 
 ## Recommended Learning Order
 
-Follow **Basic → Intermediate → Advanced → Expert**. Build small projects as you progress: a structured article page, a validated form, a responsive dashboard, and finally a reusable component-based interface with a documented styling system.
+Follow **Beginner → Intermediate → Advanced → Expert**. Build small projects as you progress: a structured article page, a validated form, a responsive dashboard, and finally a reusable component-based interface with a documented styling system.
 
 ---
 
