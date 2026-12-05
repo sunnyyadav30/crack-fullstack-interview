@@ -6,11 +6,11 @@ This repository is intended to serve as a structured learning resource and inter
 
 ## 📚 Master Index
 
-Navigate through the topics covered in this repository. Each subject focuses on interview questions and answers, progressing from fundamental concepts to advanced technical discussions.
+Navigate through the subjects currently developed in this repository. Each subject is organized by chapter difficulty, from foundational concepts to advanced engineering discussions. The master index also tracks subjects planned for future development.
 
 | # | Topic | Coverage |
 |---|---|---|
-| 01 | [Web Fundamentals](#1-web-fundamentals) | Internet, HTTP/HTTPS, DNS, Networking, Browsers |
+| 01 | [Web Fundamentals](web-fundamentals/README.md) | Internet, HTTP/HTTPS, DNS, Networking, Browsers |
 | 02 | [HTML & CSS](html-css/README.md) | HTML5, Semantic HTML, CSS, Flexbox, Grid, Responsive Design |
 | 03 | [JavaScript](javascript/README.md) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
 | 04 | [TypeScript](typescript/README.md) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
@@ -29,7 +29,7 @@ Navigate through the topics covered in this repository. Each subject focuses on 
 
 ### Learning Levels
 
-Every topic is organized progressively:
+Each developed subject organizes its chapters into four difficulty-based folders. Difficulty is assigned at the chapter level; individual chapters focus on one topic and do not repeat all four levels:
 
 - **Beginner:** Fundamentals and core concepts.
 - **Intermediate:** Practical implementation and common use cases.
