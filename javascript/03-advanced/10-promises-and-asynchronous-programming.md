@@ -4,7 +4,7 @@
 
 Understand why asynchronous programming is necessary, model Promise states, compose asynchronous operations, use async/await correctly, and handle failures and cancellation boundaries.
 
-## 1. Beginner: Synchronous and Asynchronous Work
+## 1. Synchronous and Asynchronous Work
 
 ### 1.1 Blocking versus waiting
 
@@ -52,7 +52,7 @@ loadUser((error, user) => {
 
 Callbacks work, but deeply nested asynchronous operations can become difficult to compose and handle consistently.
 
-## 2. Intermediate: Promise Fundamentals
+## 2. Promise Fundamentals
 
 ### 2.1 Promise states
 
@@ -134,7 +134,7 @@ loadData()
   .finally(hideSpinner);
 ```
 
-## 3. Advanced: Promise Combinators and async/await
+## 3. Promise Combinators and async/await
 
 ### 3.1 Promise.all
 
@@ -211,7 +211,7 @@ const [profile, settings] = await Promise.all([
 
 Concurrency does not imply parallel JavaScript execution. It means independent operations are in progress during overlapping periods.
 
-## 4. Expert: Robust Async Design
+## 4. Robust Async Design
 
 ### 4.1 Avoid floating promises
 
