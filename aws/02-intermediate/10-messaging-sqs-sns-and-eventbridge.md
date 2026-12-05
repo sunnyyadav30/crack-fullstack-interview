@@ -121,3 +121,44 @@ flowchart LR
 - [Amazon SQS Developer Guide](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html)
 - [Amazon SNS Developer Guide](https://docs.aws.amazon.com/sns/latest/dg/welcome.html)
 - [Amazon EventBridge User Guide](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html)
+
+
+## Deep dive: Messaging guarantees and reliable consumers
+
+Messaging services decouple producers from consumers, allowing each component to scale and fail independently. The key design question is not merely which service sends an event, but what delivery, ordering, filtering, retention and replay behavior the business process requires.
+
+### Queue versus pub/sub versus event bus
+
+- **SQS** is a durable queue. A message is delivered to a consumer, which processes it and deletes it after success. Standard queues provide at-least-once delivery and best-effort ordering. FIFO queues support ordering within message groups and deduplication features with throughput constraints.
+- **SNS** is a pub/sub service. A topic fans out notifications to subscribed endpoints such as queues, functions and HTTP endpoints. Subscription filtering can route selected messages to subscribers.
+- **EventBridge** is an event bus with rule-based routing, event pattern matching and integrations across AWS services, SaaS partners and custom applications. It is useful when producers publish domain events and consumers independently subscribe to relevant event types.
+
+### SQS visibility timeout and the duplicate-processing window
+
+When a consumer receives an SQS message, the message becomes temporarily invisible to other consumers. If processing succeeds, the consumer deletes it. If processing fails or the consumer crashes, the message becomes visible again after the visibility timeout. Therefore, consumers must tolerate duplicate delivery. Set visibility timeout longer than normal processing time, but use a heartbeat/extension strategy for variable long-running work.
+
+A dead-letter queue (DLQ) captures messages that repeatedly fail after the configured receive threshold. A DLQ is not a place to forget messages: alert on its depth, inspect failure causes and define a safe redrive process.
+
+### Idempotency and the transactional outbox
+
+A consumer should make repeated processing of the same business event safe. One approach is to store an idempotency key or processed-event record in the same transaction as the business state change. If a producer writes to a database and publishes an event as two separate operations, a crash between them can create missing or duplicate events. The transactional outbox pattern writes the business change and an outbox row in one database transaction; a relay later publishes the event and marks it delivered.
+
+~~~mermaid
+flowchart LR
+  API[Application command] --> TX[Database transaction]
+  TX --> Order[(Orders table)]
+  TX --> Outbox[(Outbox table)]
+  Outbox --> Relay[Outbox publisher]
+  Relay --> Bus[EventBridge / SNS / SQS]
+  Bus --> Consumer[Consumer]
+  Consumer --> Dedup[Idempotency check]
+  Dedup --> Effect[(Consumer state)]
+~~~
+
+### Ordering and schema evolution
+
+Ordering is usually scoped, not global. FIFO message groups can preserve order within a group, but a single hot group limits parallelism. Event schemas should be versioned and evolve additively where possible. Consumers should ignore unknown optional fields and validate required fields. Do not assume every producer deploys at the same time as every consumer.
+
+## Additional practical exercise
+
+Design an order-created event flow with two consumers: billing and email. Choose SNS, SQS and/or EventBridge, define retry and DLQ behavior, idempotency key, ordering requirements and schema versioning. Explain what happens if billing is unavailable for 30 minutes.
