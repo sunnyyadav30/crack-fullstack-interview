@@ -134,13 +134,6 @@ No. Fiber is an implementation detail. Use public APIs, DevTools, Profiler, and 
 4. Use a transition for a large filtered list and compare interaction responsiveness.
 5. Use React DevTools Profiler to inspect render and commit behavior.
 
-## 11. Key Takeaways
-- Elements describe UI; DOM nodes are the host objects.
-- Reconciliation uses type, position, and keys to determine identity.
-- Fiber organizes React's internal work and scheduling.
-- Render can be restarted; commit applies the selected result.
-- Concurrent rendering is interruptible scheduling, not multi-threaded component execution.
-
 ## 12. Reconciliation Walkthrough: Why Keys Matter
 
 Consider a list whose items own local input state. When an item is inserted at the beginning, React must determine which previous child corresponds to each new child.
@@ -208,6 +201,13 @@ When an Effect appears to run unexpectedly:
 3. Check Strict Mode development behavior.
 4. Confirm cleanup reverses the external setup.
 5. Use the Profiler and logs to distinguish render, commit, and Effect execution.
+
+## 11. Key Takeaways
+- Elements describe UI; DOM nodes are the host objects.
+- Reconciliation uses type, position, and keys to determine identity.
+- Fiber organizes React's internal work and scheduling.
+- Render can be restarted; commit applies the selected result.
+- Concurrent rendering is interruptible scheduling, not multi-threaded component execution.
 
 ## Further Reading
 - [Render and Commit](https://react.dev/learn/render-and-commit)
