@@ -118,3 +118,51 @@ flowchart LR
 - [AWS CodeDeploy](https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html)
 - [Elastic Beanstalk](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/Welcome.html)
 - [AWS Amplify](https://docs.amplify.aws/)
+
+
+## Deep dive: Building a safe AWS delivery pipeline
+
+A CI/CD pipeline turns source changes into tested, versioned and deployable artifacts. A robust pipeline is not just a sequence of shell commands; it is a controlled path for source identity, artifact provenance, credentials, environment promotion, rollout and rollback.
+
+### Typical pipeline stages
+
+1. **Source:** detect a commit or release tag and record its immutable revision.
+2. **Build:** install locked dependencies and compile/package the application.
+3. **Test:** run unit, integration, contract and security checks.
+4. **Artifact:** create an immutable container image or deployment bundle and record its digest.
+5. **Publish:** push to ECR or an artifact store.
+6. **Deploy:** update ECS, EKS, Lambda or EC2 using an explicit release strategy.
+7. **Verify:** run health checks, smoke tests and business-level checks.
+8. **Promote or roll back:** proceed to the next environment only when evidence is healthy.
+
+### Deployment strategies
+
+- **Rolling deployment** replaces old instances gradually. It is operationally simple but may run mixed versions simultaneously.
+- **Blue/green deployment** provisions a separate environment and shifts traffic after validation. It can improve rollback speed but temporarily requires more capacity and careful database compatibility.
+- **Canary deployment** sends a small portion of traffic to the new version, observes metrics and increases exposure progressively. It requires reliable metrics and traffic controls.
+
+### Database migrations and backward compatibility
+
+Application rollback is not safe if a schema migration has already removed columns required by the old version. Prefer expand-and-contract migrations: add compatible schema first, deploy code that can use both representations, migrate data, then remove obsolete schema only after old code is gone. Make migrations observable, bounded and restartable.
+
+### Pipeline identity and supply-chain controls
+
+Prefer short-lived federated credentials, such as an OIDC trust from the CI provider into an AWS deployment role, rather than long-lived access keys. Scope the role to the required account, Region and deployment actions. Protect production promotion with approvals where appropriate. Pin dependencies, scan artifacts, retain build metadata and deploy by immutable image digest rather than a mutable tag.
+
+~~~mermaid
+flowchart LR
+  Commit[Source commit] --> Build[Build and tests]
+  Build --> Scan[Security and quality checks]
+  Scan --> Artifact[Immutable artifact]
+  Artifact --> Dev[Deploy to development]
+  Dev --> Verify[Smoke and integration tests]
+  Verify --> Approval[Production approval]
+  Approval --> Prod[Production rollout]
+  Prod --> Observe[Health and business metrics]
+  Observe -->|Healthy| Complete[Release complete]
+  Observe -->|Unhealthy| Rollback[Rollback / traffic shift back]
+~~~
+
+## Additional practical exercise
+
+Design a pipeline for a containerized Node.js service deployed to ECS. Include OIDC federation, image digest promotion, vulnerability scanning, environment-specific configuration, database migration, canary or blue/green rollout, smoke tests and rollback criteria.
