@@ -1,7 +1,6 @@
 # Chapter 02: How the Web Works
 
 > **Level:** Basic  
-> **Learning progression:** Beginner → Intermediate → Advanced → Expert  
 > **Estimated study time:** 75–100 minutes
 
 ## 1. Learning Objectives
@@ -555,4 +554,6 @@ Next, we will examine URL structure, domain names, IP addresses, ports, DNS at a
 
 ---
 
-[← Back to Web Fundamentals](../README.md)
+---
+
+[← Previous chapter](01-internet-and-world-wide-web.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-urls-domains-and-web-hosting.md)
