@@ -6,7 +6,7 @@
 - Understand inference, literal types, assertions, and readonly values.
 - Choose safe types for missing or untrusted data.
 
-## 1. Beginner: Everyday Types
+## 1. Everyday Types
 
 ### Primitive types
 ```ts
@@ -40,7 +40,7 @@ const user: User = { id: "u1", name: "Ada", createdAt: new Date() };
 ```
 Optional properties may be absent. With `exactOptionalPropertyTypes`, assigning explicit `undefined` differs from omitting a property unless `undefined` is included in its type.
 
-## 2. Intermediate: Special Types and Function Signatures
+## 2. Special Types and Function Signatures
 
 ### any, unknown, never, void
 - `any`: disables checking for a value; use sparingly.
@@ -96,7 +96,7 @@ names.map(name => name.toUpperCase()); // name inferred as string
 ```
 The expected callback signature supplies contextual types.
 
-## 3. Advanced: Literal Types, Assertions and Inference
+## 3. Literal Types, Assertions and Inference
 
 ### Literal types
 ```ts
@@ -134,7 +134,7 @@ function printLength(value: string | string[]) {
 ```
 Control-flow checks refine a union to a more specific type.
 
-## 4. Expert: Modeling Safe Boundaries
+## 4. Modeling Safe Boundaries
 - Prefer `unknown` for JSON, message payloads, and untyped library results.
 - Represent absence intentionally with `T | undefined` or optional properties.
 - Use readonly types to communicate ownership and prevent accidental writes through a reference.
