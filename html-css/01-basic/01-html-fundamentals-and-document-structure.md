@@ -21,7 +21,7 @@ By the end of this chapter, you should be able to:
 - Recognize void elements, character references, and common markup errors.
 - Inspect and validate an HTML document during development.
 
-## 1. Beginner — HTML Foundations
+## 1. HTML Foundations
 
 ### 1.1 What is HTML?
 
@@ -191,7 +191,7 @@ Example:
 
 Use character references when needed to avoid confusing text with markup. For ordinary Unicode text, UTF-8 is the recommended document encoding.
 
-## 2. Intermediate — Authoring Reliable Documents
+## 2. Authoring Reliable Documents
 
 ### 2.1 HTML is forgiving, but that does not make invalid markup a good practice
 
@@ -360,7 +360,7 @@ For a page primarily written in Hindi, for example, use `lang="hi"`. Language me
 
 This example introduces some semantic elements that will be studied in the next chapter. The focus here is the document skeleton and separation of metadata from page content.
 
-## 3. Advanced — Browser Parsing and Document Behavior
+## 3. Browser Parsing and Document Behavior
 
 ### 3.1 The browser does not merely display HTML text
 
@@ -431,7 +431,7 @@ Without a proper doctype, browsers may enter quirks mode or limited-quirks mode 
 
 The doctype does not select an HTML version such as HTML5 in the way older doctypes did. It is the modern standards-mode declaration.
 
-## 4. Expert — Engineering Quality and Debugging
+## 4. Engineering Quality and Debugging
 
 ### 4.1 HTML is a living standard
 
