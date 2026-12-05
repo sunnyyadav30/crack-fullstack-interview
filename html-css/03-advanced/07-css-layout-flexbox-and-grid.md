@@ -18,7 +18,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-## 1. Beginner — Choosing a layout model
+## 1. Choosing a layout model
 
 ### 1.1 Why layout systems exist
 
@@ -178,7 +178,7 @@ Each card has a preferred flex basis of 16rem, can grow to use available space, 
 
 ---
 
-## 2. Intermediate — Flexbox sizing and alignment
+## 2. Flexbox sizing and alignment
 
 ### 2.1 The flex shorthand
 
@@ -483,7 +483,7 @@ Remember the distinction between aligning an item inside its area and aligning t
 
 ---
 
-## 3. Advanced — Responsive and intrinsic layout
+## 3. Responsive and intrinsic layout
 
 ### 3.1 auto-fit vs auto-fill
 
@@ -666,7 +666,7 @@ Margins are still useful for spacing outside a component or for relationships no
 
 ---
 
-## 4. Expert — Layout algorithms and architecture
+## 4. Layout algorithms and architecture
 
 ### 4.1 Flexbox layout algorithm, conceptually
 
