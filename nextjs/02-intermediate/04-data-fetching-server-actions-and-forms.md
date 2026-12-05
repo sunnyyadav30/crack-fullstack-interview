@@ -184,7 +184,7 @@ The function can be passed to a form action:
 
 ```tsx
 // app/tasks/task-form.tsx
-import { createTask } from '../actions';
+import { createTaskAction } from '../actions';
 
 export function TaskForm() {
   return (
@@ -209,13 +209,13 @@ React's `useActionState` can expose the last action result and a pending flag:
 'use client';
 
 import { useActionState } from 'react';
-import { createTask } from '../actions';
+import { createTaskAction } from '../actions';
 
 type State = { ok: boolean; message: string } | null;
 
 export function TaskForm() {
   const [state, formAction, pending] = useActionState(
-    createTask,
+    createTaskAction,
     null as State,
   );
 
