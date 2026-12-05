@@ -195,6 +195,56 @@ Some bundlers transpile quickly without the full TypeScript checker. CI should r
 - Module resolution must match the actual execution environment.
 - Project references and diagnostics help scale and troubleshoot large codebases.
 
+## 12. Module Resolution in Real Projects
+
+TypeScript's module resolver must agree with the environment that eventually loads the emitted JavaScript. The same import can behave differently under Node.js ESM, CommonJS, or a bundler.
+
+| Environment | Typical configuration direction |
+|---|---|
+| Modern Node.js ESM application | `module: "NodeNext"` and `moduleResolution: "NodeNext"` |
+| Bundler-managed frontend | `moduleResolution: "Bundler"` with a compatible module target |
+| Library published for multiple consumers | Build and test the module formats and declaration entry points the package promises |
+
+Do not copy one configuration into every repository. Check the package's `type` field, file extensions, `exports` map, build tool, test runner, and production runtime.
+
+### Package entry points
+
+A package may expose separate JavaScript and type entry points through package metadata. The `exports` field controls which package subpaths consumers can import. A package that works through a local relative path may fail when consumed by package name if its export map is incomplete.
+
+When publishing a library:
+1. Build the JavaScript files.
+2. Emit declaration files that correspond to those files.
+3. Define supported package entry points.
+4. Test importing the package from a separate consumer project.
+5. Test both supported module systems if the package claims to support both.
+
+### Verbatim module syntax
+
+With `verbatimModuleSyntax`, TypeScript makes the distinction between type-only and runtime imports more explicit. This helps avoid surprising import elision and makes emitted module behavior easier to reason about.
+
+```ts
+import type { User } from './user.js';
+import { createUser } from './user.js';
+
+export type { User };
+export { createUser };
+```
+
+Use type-only imports when a symbol is needed only for checking. Use a value import when runtime code must execute or a value must be referenced.
+
+## 13. Declaration File Design
+
+A declaration file is a contract. If it claims a function always returns a valid user but the JavaScript implementation can return null, consumers receive false confidence.
+
+A good declaration should:
+- Match actual runtime behavior.
+- Model optional and nullable values accurately.
+- Avoid broad `any` types when a safer generic or `unknown` is possible.
+- Expose only supported public APIs.
+- Be tested against real consumer examples.
+
+Module declarations and global augmentations should be scoped narrowly. An ambient declaration can make the compiler accept an import, but it does not install a package or implement a missing runtime function.
+
 ## Further Reading
 - [Modules](https://www.typescriptlang.org/docs/handbook/2/modules.html)
 - [Declaration Files](https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html)
