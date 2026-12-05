@@ -22,7 +22,7 @@ By the end of this chapter, you should be able to:
 - Use CSS units, colors, and custom properties appropriately.
 - Debug unexpected styles using browser developer tools.
 
-## 1. Beginner — CSS Foundations
+## 1. CSS Foundations
 
 ### 1.1 What is CSS?
 
@@ -235,7 +235,7 @@ h1 {
 
 Use `rem` for scalable type and spacing systems, percentages for relationships to a containing context, and viewport units when the design genuinely depends on viewport dimensions. The exact choice depends on the property and layout.
 
-## 2. Intermediate — Selectors and Relationships
+## 2. Selectors and Relationships
 
 ### 2.1 Attribute selectors
 
@@ -412,7 +412,7 @@ Specificity behavior:
 
 These selectors can reduce repetition, but complex relational selectors should still be understandable and tested in supported browsers.
 
-## 3. Advanced — Cascade, Inheritance and Specificity
+## 3. Cascade, Inheritance and Specificity
 
 ### 3.1 What is the CSS cascade?
 
@@ -621,7 +621,7 @@ The computed color is `darkgreen`, assuming no other cascade factor changes the 
 
 Source order is a tie-breaker, not a universal override mechanism. A later low-specificity rule does not automatically beat an earlier high-specificity rule in the same layer and origin.
 
-## 4. Expert — Values, Custom Properties and Debugging
+## 4. Values, Custom Properties and Debugging
 
 ### 4.1 Specified, computed, used and actual values
 
