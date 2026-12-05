@@ -15,11 +15,11 @@ A structured TypeScript learning path from language fundamentals to advanced typ
 
 ### 01. Beginner
 
-1. [Introduction to TypeScript and Type System](01-basic/01-introduction-to-typescript-and-type-system.md)
+1. [Introduction to TypeScript and Type System](01-beginner/01-introduction-to-typescript-and-type-system.md)
    - TypeScript vs JavaScript, static checking, inference, compiler workflow, type erasure, project setup.
-2. [Basic Types, Functions and Objects](01-basic/02-basic-types-functions-and-objects.md)
+2. [Basic Types, Functions and Objects](01-beginner/02-basic-types-functions-and-objects.md)
    - Primitive types, arrays, tuples, object types, special types, nullability, function signatures, assertions.
-3. [Interfaces, Type Aliases and Type Composition](01-basic/03-interfaces-type-aliases-and-type-composition.md)
+3. [Interfaces, Type Aliases and Type Composition](01-beginner/03-interfaces-type-aliases-and-type-composition.md)
    - Interfaces, aliases, unions, intersections, structural typing, discriminated unions, exhaustiveness.
 
 ### 02. Intermediate
