@@ -850,3 +850,7 @@ This chapter completes the planned Advanced Web Fundamentals sequence:
 - Chapter 11 — Web Performance and Reliability
 
 **Next recommended track:** Expert-level Web Fundamentals or the next major subject in the repository roadmap.
+
+---
+
+[← Previous chapter](../03-proxies-gateways-and-routing.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../../04-expert/01-distributed-web-architecture.md)
