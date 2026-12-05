@@ -1097,3 +1097,7 @@ TTL-based caching improves performance but makes updates eventually visible rath
 ---
 
 [← Previous chapter](01-http-and-https.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-network-communication.md)
+
+---
+
+[← Previous chapter](01-http-and-https.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](03-network-communication.md)
