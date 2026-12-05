@@ -852,8 +852,7 @@ Production notes:
 
 ## 8. Interview questions and answers
 
-### Beginner
-
+### Foundational questions
 **1. What is the purpose of the HTML `form` element?**  
 It groups form-associated controls and defines how their data is submitted, including the destination, method, and encoding.
 
@@ -875,8 +874,7 @@ Radio buttons with the same name represent mutually exclusive choices. Checkboxe
 **7. Why should a button inside a form declare its type?**  
 A button defaults to submit behavior in a form. Explicit types prevent accidental submissions and clarify intent.
 
-### Intermediate
-
+### Applied understanding questions
 **8. What is native constraint validation?**  
 It is the browser's built-in validation based on constraints such as `required`, `type`, `pattern`, `min`, and `max`.
 
