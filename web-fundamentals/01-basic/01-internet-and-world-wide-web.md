@@ -15,7 +15,7 @@ After completing this chapter, you should be able to:
 - Distinguish websites, web pages, and web applications.
 - Explain static and dynamic websites, including the fact that the distinction is about how content is produced rather than how visually interactive a page appears.
 
-## 2. Beginner: The Core Ideas
+## 2. The Core Ideas
 
 ### 2.1 What is the Internet?
 
@@ -118,7 +118,7 @@ flowchart LR
 
 The browser acts as a client. The server side handles the request and returns a response. The browser then uses the response and any additional resources to present the result.
 
-## 3. Intermediate: How the Web Uses the Internet
+## 3. How the Web Uses the Internet
 
 ### 3.1 The Client–Server Model
 
@@ -257,7 +257,7 @@ Example: an online banking dashboard that displays account information for the a
 
 **Important nuance:** A static site can include client-side JavaScript interactions. A dynamic application can also pre-render or cache pages. Modern systems frequently combine static generation, server-side rendering, client-side behavior, and APIs.
 
-## 4. Advanced: A More Accurate Mental Model
+## 4. A More Accurate Mental Model
 
 ### 4.1 The Web Is a System of Interoperating Components
 
@@ -314,7 +314,7 @@ Consequently, loading a page can involve many requests and responses. Browsers m
 
 This helps explain why page loading performance depends on more than the speed of a single server response.
 
-## 5. Expert Perspective: Engineering Trade-Offs
+## 5. Engineering Trade-Offs
 
 At an expert level, the goal is not just to memorize definitions. It is to understand why the Web is designed this way and what trade-offs engineers must manage.
 
