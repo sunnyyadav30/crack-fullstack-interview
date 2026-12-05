@@ -4,7 +4,7 @@
 
 By the end of this chapter, you should be able to explain what JavaScript is, distinguish the language from its runtime environments, understand the role of ECMAScript and JavaScript engines, and describe how source code becomes executable behavior.
 
-## 1. Beginner: The Language
+## 1. The Language
 
 ### 1.1 What is JavaScript?
 
@@ -75,7 +75,7 @@ settings.theme = "dark"; // allowed
 // settings = {};        // TypeError: cannot reassign the binding
 ```
 
-## 2. Intermediate: Engines and Runtimes
+## 2. Engines and Runtimes
 
 ### 2.1 JavaScript engine
 
@@ -131,7 +131,7 @@ console.log(process.version);
 
 Do not assume browser globals exist in a server runtime, or that Node.js modules are available in a browser.
 
-## 3. Advanced: Scripts, Modules and Strict Mode
+## 3. Scripts, Modules and Strict Mode
 
 ### 3.1 Script versus module
 
@@ -180,7 +180,7 @@ Use compatibility data and tests to decide whether to:
 
 A transpiler can transform syntax, but it cannot automatically reproduce every missing host capability.
 
-## 4. Expert: Specification and Observable Semantics
+## 4. Specification and Observable Semantics
 
 ### 4.1 Why specifications matter
 
