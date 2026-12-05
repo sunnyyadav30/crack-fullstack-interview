@@ -777,4 +777,4 @@ Key takeaways:
 
 ---
 
-[← Previous chapter](../../03-advanced/04-web-performance-and-reliability.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-advanced-network-and-web-protocol-engineering.md)
+[← Previous chapter](../03-advanced/04-web-performance-and-reliability.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-advanced-network-and-web-protocol-engineering.md)
