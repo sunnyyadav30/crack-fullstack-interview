@@ -2,7 +2,6 @@
 
 > **Level:** Intermediate  
 > **Part:** Web Fundamentals  
-> **Previous:** [Network Communication](03-network-communication.md)  
 > **Next:** [Browser-to-Server Lifecycle](../03-advanced/01-browser-to-server-lifecycle.md)
 
 ## Learning objectives
@@ -1153,4 +1152,6 @@ Production systems must secure every network hop, protect private keys, rotate c
 
 ---
 
-**Next chapter:** [Chapter 08 — Browser-to-Server Lifecycle](../03-advanced/01-browser-to-server-lifecycle.md)
+---
+
+[← Previous chapter](../03-network-communication.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../../03-advanced/01-browser-to-server-lifecycle.md)
