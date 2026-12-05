@@ -614,8 +614,7 @@ A classic script may need to execute at a point where the document is still bein
 
 Quirks mode is a legacy browser compatibility mode that emulates certain historical layout behaviors. A modern doctype declaration helps ensure the document uses standards mode.
 
-### Expert and Scenario-Based
-
+### Architecture and scenario questions
 **17. A heading appears in the browser but is missing from View Page Source. What might explain this?**
 
 Client-side JavaScript may have inserted the heading after the initial HTML was loaded. View Page Source generally reflects the response source, while the Elements panel displays the current DOM. Inspect the network response and live DOM to confirm.
