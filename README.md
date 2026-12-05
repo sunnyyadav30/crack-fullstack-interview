@@ -14,7 +14,7 @@ Navigate through the topics covered in this repository. Each subject focuses on 
 | 02 | [HTML & CSS](html-css/README.md) | HTML5, Semantic HTML, CSS, Flexbox, Grid, Responsive Design |
 | 03 | [JavaScript](javascript/README.md) | Fundamentals, Closures, Hoisting, Event Loop, Promises, Prototypes |
 | 04 | [TypeScript](typescript/README.md) | Types, Interfaces, Generics, Utility Types, Type Narrowing |
-| 05 | [React.js](#5-reactjs) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
+| 05 | [React.js](react/README.md) | Components, Hooks, State, Rendering, Reconciliation, Optimization |
 | 06 | [Next.js](#6-nextjs) | App Router, SSR, SSG, ISR, Server Components, Caching |
 | 07 | [Node.js](#7-nodejs) | Architecture, Event Loop, Streams, Modules, Asynchronous Programming |
 | 08 | [Web Accessibility](#8-web-accessibility) | WCAG, ARIA, Keyboard Navigation, Screen Readers |
