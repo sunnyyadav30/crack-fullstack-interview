@@ -18,7 +18,7 @@ After completing this chapter, you should be able to:
 - Distinguish domain registration, DNS hosting, and web hosting.
 - Compare common hosting models and their trade-offs.
 
-## 2. Beginner: URLs and Domain Names
+## 2. URLs and Domain Names
 
 ### 2.1 What Is a URL?
 
@@ -132,7 +132,7 @@ Registration is generally time-limited and must be renewed according to the doma
 
 **Domain registration is not web hosting.** Registering a name does not automatically create a website or provide compute resources.
 
-## 3. Intermediate: URI, IP Addresses, Ports, and DNS
+## 3. URI, IP Addresses, Ports, and DNS
 
 ### 3.1 URI vs URL vs URN
 
@@ -277,7 +277,7 @@ sequenceDiagram
 
 Real DNS resolution can involve caches, root servers, TLD servers, delegation, and multiple authoritative servers. The full process is covered in the DNS chapter.
 
-## 4. Advanced: URL Behavior and Hosting Architecture
+## 4. URL Behavior and Hosting Architecture
 
 ### 4.1 Path, Query, and Fragment
 
@@ -438,7 +438,7 @@ Disadvantages:
 
 Typical use: APIs, event handlers, background tasks, and managed application platforms.
 
-## 5. Expert Perspective: Reliability, Security, and Design
+## 5. Reliability, Security, and Design
 
 ### 5.1 One Domain Can Map to Many Destinations
 
