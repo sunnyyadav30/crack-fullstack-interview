@@ -811,8 +811,7 @@ Before shipping a content-heavy page, review:
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What is semantic HTML?**
 
 Semantic HTML uses elements according to the meaning and purpose of their content. Examples include `nav`, `main`, `article`, and `footer`. It makes document structure more understandable to developers, browsers, and assistive technologies.
@@ -833,8 +832,7 @@ Semantic HTML uses elements according to the meaning and purpose of their conten
 
 `figure` represents self-contained content such as an image, diagram, or code example. `figcaption` provides its caption or legend.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the difference between `section`, `article`, and `div`?**
 
 A `section` groups thematically related content, an `article` represents self-contained content that can stand independently, and a `div` is a generic container without inherent semantic meaning.
@@ -863,8 +861,7 @@ It prevents the opened page from accessing the originating page through `window.
 
 It provides a text alternative for an image when the image cannot be perceived or is unavailable. Its content should communicate the image's purpose in context. Decorative images generally use an empty `alt`.
 
-### Advanced
-
+### Layout, rendering and debugging questions
 **13. What is the difference between `srcset` and `picture`?**
 
 `srcset` provides candidate image resources, commonly for resolution switching. `picture` allows the author to define different sources based on media conditions or supported formats, making it useful for art direction and format selection.
