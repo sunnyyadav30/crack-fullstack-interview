@@ -2,71 +2,153 @@
 
 ## Learning objectives
 
-By the end of this chapter, you should be able to:
+- Distinguish monitoring from observability and use metrics, logs and traces together.
+- Define SLIs, SLOs, SLAs and error budgets for user-facing services.
+- Apply incident response, alerting and reliability engineering practices.
+- Build cost visibility, allocation, optimization and unit-economics feedback loops.
 
-- Operate cloud workloads using actionable telemetry, service objectives and cost accountability.
-- Explain the core mechanisms and how they affect application behavior.
-- Apply the concepts to a production-oriented architecture.
-- Evaluate reliability, security, cost and operational trade-offs.
+## 1. Monitoring and observability
 
-## 1. Core concepts and internal workings
+Monitoring evaluates known conditions using metrics, logs and alerts. Observability is the ability to infer internal system state from emitted evidence and investigate unknown failure modes.
 
-Monitoring tracks known signals; observability uses outputs such as logs, metrics and traces to infer internal state. SRE applies engineering to operations through SLIs, SLOs, error budgets and toil reduction. FinOps creates shared accountability for technology value and cloud spend.
+Three common telemetry signals:
+- **Metrics:** numeric time series such as request rate, latency, errors, CPU and queue age.
+- **Logs:** timestamped event records, ideally structured and correlated.
+- **Traces:** spans showing a request's path across services and dependencies.
 
-Define user-centric SLIs such as availability, latency and successful completion. An SLO is a target over a window; an error budget is the permitted unreliability. Correlate traces and logs with request IDs. Allocate spend with tags, ownership, budgets and unit economics.
+```mermaid
+flowchart TB
+  APP[Application and infrastructure] --> M[Metrics]
+  APP --> L[Structured logs]
+  APP --> T[Distributed traces]
+  M --> O[Telemetry backend]
+  L --> O
+  T --> O
+  O --> DASH[Dashboards and investigation]
+  O --> ALERT[Actionable alerts]
+```
 
-## 2. Architecture and practical application
+Use consistent service names, environment labels, trace IDs and deployment versions. Avoid high-cardinality metric labels such as raw user IDs or request IDs.
 
-Example: track successful checkout rate and p95 latency; alert on fast error-budget burn; attribute compute and database cost per 1,000 orders; review unused capacity monthly.
+## 2. SLIs, SLOs and SLAs
 
-## 3. Trade-offs and design decisions
+- **SLI:** a quantitative measure of service behavior, such as successful requests divided by eligible requests.
+- **SLO:** a target for an SLI over a time window, such as 99.9% successful requests over 30 days.
+- **SLA:** an agreement with users/customers that may include remedies if commitments are missed.
 
-Too many alerts create fatigue. CPU is not a user outcome. Cost cutting that harms reliability can reduce business value. SLOs should be negotiated against user needs and realistic system capability.
+Example: for a read API, define availability as successful valid requests divided by all eligible valid requests. Exclude client errors only when the definition is justified and documented. Define latency separately, such as the percentage of requests completing under a threshold.
 
-Evaluate alternatives against explicit requirements: availability, latency, throughput, consistency, security, regulatory constraints, cost and team capability. Record assumptions and revisit them when the workload changes.
+Averages are insufficient for latency-sensitive services. Track p50, p95 and p99 and ensure the measurement population is representative.
 
-## 4. Production best practices
+## 3. Error budgets and reliability decisions
 
-- Define ownership, service objectives and operational runbooks before production.
-- Automate repeatable provisioning, deployment, policy enforcement and recovery.
-- Use least privilege, managed identity and secure secret handling.
-- Instrument critical user journeys with actionable telemetry.
-- Test failure modes and recovery procedures regularly.
-- Measure cost in relation to business outcomes, not only infrastructure utilization.
+An error budget is the amount of unreliability permitted by the SLO. For a 99.9% SLO over a 30-day window, the budget is 0.1% of eligible requests or equivalent time-based allowance, depending on the SLI.
 
-## 5. Interview questions and answers
+Use the budget to guide release risk:
+- Healthy budget: continue planned delivery while maintaining safeguards.
+- Rapid burn: investigate and reduce risky changes.
+- Exhausted budget: prioritize reliability work and consider pausing risky releases according to team policy.
 
-### Q1. What is the central idea behind this topic?
+Error budgets are a decision framework, not a substitute for judgment or incident response.
 
-Operate cloud workloads using actionable telemetry, service objectives and cost accountability. A strong answer should define the concept, explain its mechanism and connect it to a real workload.
+## 4. Alerting and incident management
 
-### Q2. What trade-offs should an engineer evaluate?
+An alert should be actionable, have an owner and indicate user or business impact. Prefer symptom-based alerts (availability, latency, queue age, failed transactions) over pages for every CPU spike.
 
-Too many alerts create fatigue. CPU is not a user outcome. Cost cutting that harms reliability can reduce business value. SLOs should be negotiated against user needs and realistic system capability. Compare alternatives against workload requirements rather than assuming one pattern is universally best.
+Incident response should define:
+- Severity and incident commander.
+- Communication channel and stakeholder updates.
+- Triage, mitigation and decision log.
+- Recovery validation and customer impact.
+- Blameless post-incident review with tracked actions.
 
-### Q3. How would you apply this in production?
+Runbooks should explain diagnosis, safe mitigation, escalation and rollback. Avoid alerts that nobody can act on or that repeatedly fire without new information.
 
-Start with requirements and constraints, draw the request/data flow, identify failure domains and trust boundaries, then explain deployment, monitoring, recovery and cost controls.
+## 5. Reliability engineering practices
 
-### Q4. What common mistake should be avoided?
+- Capacity and load testing against realistic traffic.
+- Dependency timeouts, retries, circuit breakers and bulkheads.
+- Redundancy, backup and recovery testing.
+- Progressive delivery and automated rollback signals.
+- Game days and controlled failure experiments.
+- Toil reduction through automation.
+- Post-incident learning focused on system conditions, not blame.
 
-Treating a cloud feature as a substitute for sound application design, clear ownership and operational testing. Explain the specific failure mode and mitigation for this chapter's subject.
+Measure reliability from the user journey. Infrastructure health alone may not reveal broken checkout, delayed data processing or lost asynchronous work.
 
-## 6. Practical exercises
+## 6. FinOps: cloud financial operations
 
-1. Define SLIs/SLOs for a file-upload API. Propose alerts and a FinOps dashboard showing cost per successful upload.
-2. Create an architecture diagram and annotate critical dependencies, trust boundaries and failure scenarios.
-3. Compare at least two design alternatives in a decision record. Include assumptions, benefits, drawbacks and a condition that would change your decision.
+FinOps is a collaborative operating practice that brings engineering, finance and business teams together to maximize the value of cloud spend. It is not simply cost cutting.
 
-## 7. Key takeaways
+Core lifecycle:
+1. **Inform:** allocate and understand cost.
+2. **Optimize:** improve usage, architecture and commercial efficiency.
+3. **Operate:** establish budgets, ownership, forecasting and continuous accountability.
 
-- Operate cloud workloads using actionable telemetry, service objectives and cost accountability.
-- Architecture decisions must be grounded in measurable requirements and explicit assumptions.
-- Production readiness includes security, observability, recovery, cost and ownership—not just successful deployment.
+Useful practices:
+- Tag or otherwise allocate spend by product, team, environment and owner.
+- Use budgets and anomaly detection with clear alert routing.
+- Right-size from observed utilization and performance objectives.
+- Schedule or shut down non-production resources when safe.
+- Use storage lifecycle and retention policies.
+- Evaluate commitment discounts against stable baseline demand.
+- Track data transfer, managed-service requests and idle resources.
+- Include reliability and security costs in architecture trade-offs.
+
+## 7. Unit economics and cost per outcome
+
+Aggregate spend can hide inefficient products. Define a unit metric such as cost per 1,000 API requests, per active customer, per processed event or per successful transaction.
+
+Example: if a service costs $12,000 per month and processes 6 million successful transactions, cost per transaction is:
+
+`$12,000 / 6,000,000 = $0.002`
+
+Compare unit cost with latency, availability and business value. A cheaper architecture that causes more failed transactions may be more expensive in business terms.
+
+## 8. Observability and cost together
+
+Telemetry itself has a cost. Control log volume, retention and cardinality; sample traces intelligently; retain high-value audit records according to compliance requirements. Do not reduce critical security or incident telemetry simply to lower ingestion cost.
+
+Connect cost to architecture: cross-region replication, chatty service calls, over-provisioned clusters and excessive data scans often appear in both performance and financial telemetry.
+
+## 9. Common mistakes
+
+- Treating dashboards as observability without useful context or correlation.
+- Paging on infrastructure metrics with no user-impact interpretation.
+- Defining SLOs without a precise eligible-request population.
+- Using averages that hide tail latency.
+- Blaming individuals instead of addressing systemic incident causes.
+- Optimizing cost without accounting for reliability and engineering time.
+- Relying on tags without validating coverage and ownership.
+- Deleting useful logs indiscriminately to reduce telemetry cost.
+
+## 10. Interview questions and answers
+
+1. **Monitoring vs observability?** Monitoring checks known conditions; observability supports investigation of internal state from telemetry.
+2. **SLI vs SLO vs SLA?** SLI is a measure, SLO is an internal target, and SLA is an external agreement with consequences.
+3. **What is an error budget?** The tolerated unreliability implied by an SLO, used to balance feature delivery and reliability work.
+4. **What makes a good alert?** It is actionable, owned, timely and tied to user or business impact.
+5. **What is FinOps?** A collaborative practice for informing, optimizing and operating cloud spend to maximize business value.
+6. **How do you reduce cloud cost safely?** Establish allocation and unit economics, identify waste, right-size or optimize, then validate performance, availability and security.
+7. **Why track p99 latency?** It reveals slow experiences hidden by averages and can expose queueing or dependency tail behavior.
+
+## 11. Practical exercises
+
+1. Define SLIs and SLOs for a web API and asynchronous worker. Specify eligible events, time windows and error-budget policy.
+2. Design a dashboard with request rate, error rate, latency percentiles, saturation, queue age and business completion.
+3. Write an incident runbook for elevated API latency caused by database connection exhaustion.
+4. Build a monthly FinOps review: allocate spend, identify anomalies, calculate cost per successful transaction and propose optimizations with risk controls.
+
+## Key takeaways
+
+- Metrics, logs and traces are complementary evidence for understanding distributed systems.
+- SLOs and error budgets connect reliability engineering to product decisions.
+- Alerts and runbooks should focus on actionable user impact.
+- FinOps optimizes value and unit economics, not just the monthly invoice.
 
 ## Further reading
 
-- Google SRE Book and Workbook; OpenTelemetry documentation; FinOps Framework
-- [NIST Cloud Computing publications](https://csrc.nist.gov/publications)
-- [Google Site Reliability Engineering](https://sre.google/books/)
+- [Google SRE Book](https://sre.google/sre-book/table-of-contents/)
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/)
+- [FinOps Framework](https://www.finops.org/framework/)
 - [CNCF Cloud Native Glossary](https://glossary.cncf.io/)
