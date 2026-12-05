@@ -4,7 +4,7 @@
 
 Understand what happens when JavaScript code executes, distinguish execution contexts from lexical environments, trace function calls with the call stack, and recognize recursion and stack limits.
 
-## 1. Beginner: What Happens When Code Runs?
+## 1. What Happens When Code Runs?
 
 ### 1.1 Execution context
 
@@ -52,7 +52,7 @@ flowchart TD
 
 The stack helps explain call order and stack overflow, though real engine implementation details vary.
 
-## 2. Intermediate: Creation and Execution
+## 2. Creation and Execution
 
 ### 2.1 Declaration instantiation
 
@@ -94,7 +94,7 @@ function sumTo(number) {
 
 Each recursive call creates another active invocation. The base case is essential to stop recursion.
 
-## 3. Advanced: Stack Behavior and Errors
+## 3. Stack Behavior and Errors
 
 ### 3.1 Stack overflow
 
@@ -147,7 +147,7 @@ try {
 
 Tail position occurs when a function returns the result of another call without further work. Proper tail calls are specified under strict conditions, but support is not a portable performance assumption across mainstream JavaScript engines. Do not depend on tail-call elimination to make deep recursion safe.
 
-## 4. Expert: Execution Model Boundaries
+## 4. Execution Model Boundaries
 
 ### 4.1 Specification model versus engine implementation
 
