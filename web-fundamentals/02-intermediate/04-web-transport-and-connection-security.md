@@ -20,7 +20,7 @@ By the end of this chapter, you should be able to:
 
 ---
 
-# 1. Basic — From a browser request to a secure connection
+## 1. From a browser request to a secure connection
 
 ## 1.1 The layers involved in a web connection
 
@@ -201,7 +201,7 @@ HTTPS does not automatically:
 
 ---
 
-# 2. Intermediate — TLS handshakes and modern web transports
+## 2. TLS handshakes and modern web transports
 
 ## 2.1 TLS 1.2 vs TLS 1.3
 
@@ -459,7 +459,7 @@ A valid client certificate establishes a cryptographic identity; the application
 
 ---
 
-# 3. Advanced — Security, performance, and failure handling
+## 3. Security, performance, and failure handling
 
 ## 3.1 Certificate chain validation
 
@@ -703,7 +703,7 @@ This sequence helps isolate name resolution, TCP reachability, TLS negotiation, 
 
 ---
 
-# 4. Expert — Production connection architecture
+## 4. Production connection architecture
 
 ## 4.1 Browser-to-edge-to-origin connection design
 
@@ -847,7 +847,7 @@ A practical policy for a modern web service:
 
 # 5. Interview questions and answers
 
-## Basic
+## Foundational interview questions
 
 ### 1. What is the difference between HTTP and HTTPS?
 
@@ -881,7 +881,7 @@ Application-Layer Protocol Negotiation is a TLS extension that allows client and
 
 Server Name Indication is a TLS extension that lets the client indicate the hostname it wants to reach, allowing a server hosting multiple names on one IP to select the appropriate certificate and configuration.
 
-## Intermediate
+## Applied interview questions
 
 ### 9. What are the main differences between TLS 1.2 and TLS 1.3?
 
@@ -923,7 +923,7 @@ mTLS is a TLS configuration in which both server and client authenticate using c
 
 It is a sequence of certificates linking a server's leaf certificate through intermediate CAs to a trusted root CA.
 
-## Advanced
+## Protocol and internals interview questions
 
 ### 19. Why is hostname validation necessary if a certificate is signed by a trusted CA?
 
@@ -965,7 +965,7 @@ ECH is a TLS extension designed to encrypt sensitive ClientHello information, in
 
 CT provides publicly auditable logs of certificate issuance. It helps domain owners and monitors detect unexpected certificates but does not itself prevent misissuance.
 
-## Expert
+## Architecture and scenario interview questions
 
 ### 29. Why does HTTP/3 avoid TCP head-of-line blocking across streams?
 
