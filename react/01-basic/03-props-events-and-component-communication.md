@@ -6,7 +6,7 @@
 - Understand one-way data flow and lifting state up.
 - Choose composition or Context when prop chains become difficult.
 
-## 1. Beginner: Props
+## 1. Props
 
 Props are read-only inputs passed from a parent component to a child. A component should not mutate its props.
 
@@ -41,7 +41,7 @@ function Panel({ title, children }) {
 ```
 This enables flexible composition without requiring a component to know the exact structure of its content.
 
-## 2. Intermediate: Events and Callback Communication
+## 2. Events and Callback Communication
 
 ### Event handling
 ```jsx
@@ -80,7 +80,7 @@ function SearchBox({ onSearch }) {
 
 The example assumes `useState` is imported from React. The parent owns the search result or shared state; the child reports the user's intent.
 
-## 3. Advanced: One-Way Data Flow and Lifting State Up
+## 3. One-Way Data Flow and Lifting State Up
 
 When two sibling components need the same state, move that state to their closest common parent and pass values and callbacks down.
 
@@ -101,7 +101,7 @@ This creates a single source of truth. The parent coordinates state; children re
 
 Neither is universally superior. Controlled inputs are useful when UI must respond to each value change; uncontrolled inputs can be simpler for certain forms and integrations.
 
-## 4. Expert: Composition Before Global State
+## 4. Composition Before Global State
 
 Avoid passing unrelated props through many layers just because an intermediate component sits between the owner and consumer. Options include:
 - Pass JSX as `children` or another slot prop.
