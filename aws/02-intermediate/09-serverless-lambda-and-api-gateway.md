@@ -118,3 +118,47 @@ For asynchronous workflows, configure retry limits, failure destinations, DLQs, 
 - [Lambda execution environment](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html)
 - [Lambda concurrency](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html)
 - [API Gateway documentation](https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html)
+
+
+## Deep dive: Lambda execution, concurrency and API design
+
+AWS Lambda is an event-driven compute service. You deploy a function package or container image, configure runtime and resource settings, attach an execution role, and connect event sources. AWS manages the underlying server fleet, while the application owner remains responsible for code behavior, permissions, dependencies, observability and failure handling.
+
+### Invocation lifecycle
+
+A synchronous invocation returns a result or error to the caller. An asynchronous invocation places an event into an internal queue and Lambda retries eligible failures according to its delivery behavior and configured destinations or failure handling. Event source mappings poll or consume from supported sources such as SQS and stream services, then invoke the function in batches. These invocation modes have different retry and duplicate-delivery characteristics; design handlers to be idempotent.
+
+A warm execution environment may be reused for later invocations, but reuse is an optimization, not a guarantee. Initialize reusable SDK clients outside the handler, avoid storing user-specific state in global variables and do not assume the next invocation runs in the same environment.
+
+### Concurrency and downstream protection
+
+Concurrency is the number of function invocations executing at the same time. A burst of incoming events can create a burst of concurrent database connections or downstream API calls. Reserved concurrency can isolate capacity for a function and cap its maximum concurrency; provisioned concurrency keeps environments initialized to reduce cold-start latency for configured workloads. Neither is a substitute for downstream capacity planning.
+
+For database-backed functions, consider RDS Proxy or another connection-management strategy. Keep function timeouts bounded, use retries with backoff and jitter where safe, and avoid retrying non-idempotent operations without a deduplication mechanism.
+
+### API Gateway responsibilities
+
+API Gateway provides an HTTP-facing entry point with routing, authentication integration, throttling, request validation and observability features depending on API type. It is not a replacement for application authorization. Validate caller identity and enforce tenant/resource-level permissions in the application or a trusted authorizer.
+
+~~~mermaid
+sequenceDiagram
+  participant C as Client
+  participant G as API Gateway
+  participant L as Lambda
+  participant D as Database
+  C->>G: HTTPS request
+  G->>G: Route, authorize, throttle
+  G->>L: Invoke integration
+  L->>D: Query or update
+  D-->>L: Result
+  L-->>G: Status and payload
+  G-->>C: HTTP response
+~~~
+
+### Error handling and observability
+
+Distinguish caller errors, throttling, function errors, timeouts and downstream failures. Emit structured logs with correlation IDs, but do not log secrets or sensitive payloads. Track invocation count, duration, errors, throttles, concurrency and asynchronous event age. For event-driven flows, monitor queue depth and oldest-message age as well as Lambda errors.
+
+## Additional practical exercise
+
+Build an API design for creating an order with API Gateway and Lambda. Define authentication, input validation, idempotency key handling, timeout budget, database connection strategy, retry behavior and alarms. Explain how you prevent a client retry from creating a duplicate order.
