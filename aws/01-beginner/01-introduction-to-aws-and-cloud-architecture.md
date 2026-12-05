@@ -501,3 +501,58 @@ A Well-Architected review is a structured architecture conversation and improvem
 - [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/)
 - [AWS Command Line Interface User Guide](https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html)
 - [AWS SDK for JavaScript v3 Developer Guide](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/welcome.html)
+
+
+## Deep dive: How an AWS workload is assembled
+
+Understand AWS by following a request and identifying which layer owns each responsibility. In an online store, DNS resolves the hostname, a CDN may serve static files, a load balancer selects a healthy application target, the application executes business logic, a database persists transactional state and object storage holds images. Each service solves a specific operational problem; the architecture emerges from their composition.
+
+### Control plane and data plane
+
+The **control plane** creates and changes resources: creating a VPC, changing an IAM policy, configuring an S3 bucket or updating a load balancer listener. The **data plane** handles workload activity: serving an HTTP request, reading an object or writing a database row. A control-plane API problem does not necessarily mean already-provisioned resources have stopped serving traffic. Conversely, a healthy control plane does not prove that an application's data path is healthy.
+
+~~~mermaid
+flowchart LR
+  Engineer[Engineer or CI pipeline] -->|Provision / configure| CP[AWS service control plane]
+  CP --> Config[Resource configuration]
+  Client[Application client] -->|Runtime request| DP[Service data plane]
+  DP --> Resource[Compute / storage / database]
+  Config -. governs .-> DP
+~~~
+
+### A request through a three-tier application
+
+1. The browser resolves the application hostname through DNS.
+2. A CDN serves cacheable assets when a valid cache entry exists.
+3. Dynamic traffic reaches a load balancer.
+4. The load balancer forwards the request to a healthy application target.
+5. The application obtains temporary credentials from its execution role when it calls an AWS API.
+6. The application authenticates the user, applies business rules and accesses a database or object store.
+7. The response travels back through the load balancer and, where configured, the CDN.
+
+Network location is not identity. A request originating in a private subnet is not automatically trusted. The application still authenticates users and authorizes actions; IAM independently controls what the workload may do in AWS.
+
+### Choosing an abstraction level
+
+| Choice | What the team manages | Typical reason |
+|---|---|---|
+| EC2 | Guest OS, patching, runtime, scaling and application | OS-level control or legacy software |
+| ECS/EKS | Container image and orchestration configuration; some platform operations | Consistent packaging and deployment |
+| Fargate | Task/pod configuration and application | Reduce host management |
+| Lambda | Function code, configuration, permissions and event behavior | Event-driven or short-lived execution |
+
+Higher abstraction reduces some operational work but changes controls, runtime constraints, pricing and debugging. Serverless means the provider manages more of the server fleet; it does not mean there are no servers, limits, failure modes or costs.
+
+### Reliability is end-to-end
+
+A multi-AZ database does not make an application highly available if every application instance runs in one AZ. Multiple application instances do not help if they all depend on one overloaded database connection pool or a single external API. Trace the full request path, identify shared dependencies and decide how each dependency behaves during failure.
+
+A design review should ask: What can fail? How is failure detected? What is the blast radius? Can the workload continue in degraded mode? How is state recovered? How will operators know recovery is complete?
+
+### Architecture decision record
+
+For a production workload, record the chosen Region and rationale, account/environment separation, public entry point, compute model, data stores, identity model, backup and recovery objectives, observability, traffic assumptions and cost assumptions. Record alternatives and rejected options too.
+
+## Additional practical exercise
+
+Draw a request-flow diagram for a web application on AWS. Label control-plane operations separately from runtime data-plane calls. For every connection, state the protocol, identity or network control that protects it, and the metric or log that would help troubleshoot it.
