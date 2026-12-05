@@ -204,8 +204,7 @@ Trace:
 
 ## 7. Interview Questions and Answers
 
-### Beginner
-
+### Foundational questions
 **1. What determines this in a regular function?**  
 Primarily the call-site invocation form, with special rules for new, explicit binding, and strictness.
 
@@ -221,8 +220,7 @@ It is captured lexically from the surrounding context.
 **5. Can an arrow function be used with new?**  
 No. Arrow functions are not constructors.
 
-### Intermediate
-
+### Applied understanding questions
 **6. What is the difference between call and apply?**  
 Call accepts arguments individually; apply accepts an array-like argument list.
 
@@ -238,8 +236,7 @@ When invoked with new, the function uses a newly created object as this, subject
 **10. Can call or apply override lexical this in an arrow?**  
 No. Arrow functions do not have their own this binding.
 
-### Advanced
-
+### Internals and debugging questions
 **11. Why are arrow callbacks useful inside methods?**  
 They preserve the surrounding method's this when invoked later.
 
@@ -255,8 +252,7 @@ No. It returns a new function.
 **15. What happens if a bound function is called with new?**  
 Construction semantics apply; the bound receiver is ignored and the new instance is used, while bound arguments remain relevant.
 
-### Expert
-
+### Engineering scenario questions
 **16. What is the most reliable way to reason about this?**  
 Inspect the actual invocation expression and classify it as arrow, plain, method, explicit, or constructor call.
 
