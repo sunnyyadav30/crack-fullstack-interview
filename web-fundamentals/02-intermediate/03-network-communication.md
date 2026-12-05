@@ -1339,11 +1339,3 @@ Reliable systems combine sound network design with observability and application
 ---
 
 [← Previous chapter](02-dns.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](04-web-transport-and-connection-security.md)
-
----
-
-[← Previous chapter](02-dns.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](04-web-transport-and-connection-security.md)
-
----
-
-[← Previous chapter](../02-dns.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../04-web-transport-and-connection-security.md)
