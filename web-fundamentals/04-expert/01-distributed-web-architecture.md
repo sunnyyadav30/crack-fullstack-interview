@@ -775,4 +775,6 @@ Key takeaways:
 - Traces, metrics, and logs must connect the full request and asynchronous workflow.
 - Architecture should evolve incrementally and remain as simple as requirements allow.
 
-**Next chapter:** Chapter 13 — Advanced Network and Web Protocol Engineering.
+---
+
+[← Previous chapter](../../03-advanced/04-web-performance-and-reliability.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-advanced-network-and-web-protocol-engineering.md)
