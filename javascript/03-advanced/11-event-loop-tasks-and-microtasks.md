@@ -4,13 +4,13 @@
 
 Explain how JavaScript coordinates synchronous execution with asynchronous callbacks, distinguish tasks from microtasks, predict common scheduling examples, and understand the boundary between ECMAScript jobs and host event loops.
 
-## 1. Beginner: Why an Event Loop?
+## 1. Why an Event Loop?
 
 JavaScript code in a typical browser main thread runs one job at a time. The host environment coordinates timers, user input, networking, rendering, and other work around JavaScript execution.
 
 The event loop helps the environment decide when runnable work can proceed.
 
-## 2. Intermediate: The Core Pieces
+## 2. The Core Pieces
 
 ### 2.1 Call stack
 
@@ -63,7 +63,7 @@ B
 
 Synchronous code completes first. Promise reactions and queueMicrotask callbacks run at the microtask checkpoint. The timer callback runs as a later task. Do not generalize exact ordering across every host API without checking its scheduling contract.
 
-## 3. Advanced: Scheduling Details
+## 3. Scheduling Details
 
 ### 3.1 Promise jobs
 
@@ -113,7 +113,7 @@ Node.js has its own event loop and phases, with timers, poll, check, and other r
 
 Do not apply browser timing rules mechanically to Node.js.
 
-## 4. Expert: Reasoning About Scheduling
+## 4. Reasoning About Scheduling
 
 ### 4.1 Output prediction method
 
