@@ -1340,4 +1340,4 @@ Production debugging requires correlating browser timings with infrastructure an
 
 ---
 
-[← Previous chapter](../../02-intermediate/04-web-transport-and-connection-security.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](../02-http-internals.md)
+[← Previous chapter](../02-intermediate/04-web-transport-and-connection-security.md) · [Web Fundamentals roadmap](../README.md) · [Next chapter →](02-http-internals.md)
