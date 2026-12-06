@@ -63,13 +63,16 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 Assume 2 million daily active users each perform 20 API actions per day: 40 million requests/day, or about 463 average RPS. If the measured peak-to-average factor is 6, plan around 2,778 peak RPS before adding explicit failover headroom. If 5% of requests create a 2 KB record, daily logical writes are 2 million × 20 × 5% = 2 million records, roughly 4 GB/day before indexes, replication and storage overhead. These are illustrative assumptions, not a sizing recommendation.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant U as Usage Model
+  participant C as Capacity Calculator
+  participant S as Sizing Sheet
+  participant T as Load Test
+  U->>C: DAU, actions, payload sizes
+  C->>S: Average / peak RPS and storage
+  S->>T: Proposed capacity and headroom
+  T-->>S: Measured saturation and latency
+  S-->>C: Update assumptions and estimates
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
