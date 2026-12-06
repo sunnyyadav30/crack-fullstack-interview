@@ -97,6 +97,65 @@ Restrict who can update templates and execute deployments. Protect artifacts and
 3. Define a pipeline with synthesis, security checks, change-set review and deployment approval.
 4. Explain how to handle a production resource that was changed manually.
 
+## Architecture diagrams: IaC synthesis and deployment lifecycle
+
+### CDK synthesis to CloudFormation deployment
+
+```mermaid
+flowchart LR
+  CODE[CDK application] --> SYNTH[CDK synthesis]
+  SYNTH --> TEMPLATE[CloudFormation template]
+  TEMPLATE --> REVIEW[Diff / change set review]
+  REVIEW --> DEPLOY[CloudFormation deployment]
+  DEPLOY --> RES[Provisioned AWS resources]
+  RES --> DRIFT[Drift detection]
+  DRIFT --> CODE
+```
+
+CDK is an abstraction and authoring layer. CloudFormation templates are the synthesized deployment representation. Review synthesized output and changes for destructive replacements, IAM broadening and unexpected resources.
+
+### CloudFormation stack update lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Prepared
+  Prepared --> ChangeSetCreated
+  ChangeSetCreated --> Reviewed
+  Reviewed --> Execute
+  Execute --> Complete
+  Execute --> Failed
+  Failed --> RollbackInProgress
+  RollbackInProgress --> RollbackComplete
+  Complete --> DriftCheck
+  RollbackComplete --> [*]
+  DriftCheck --> [*]
+```
+
+A failed update may trigger rollback, but rollback can itself fail or leave resources requiring operator action. Protect stateful resources and inspect replacement behavior before deployment.
+
+### Safe infrastructure change workflow
+
+```mermaid
+sequenceDiagram
+  participant DEV as Engineer
+  participant CI as CI pipeline
+  participant CFN as CloudFormation
+  participant AWS as AWS resources
+  DEV->>CI: Commit IaC change
+  CI->>CI: Lint, test and synthesize
+  CI->>CFN: Create change set
+  CFN-->>CI: Proposed resource changes
+  CI-->>DEV: Review diff and policy checks
+  DEV->>CI: Approve deployment
+  CI->>CFN: Execute change set
+  CFN->>AWS: Create / update resources
+  AWS-->>CFN: Resource status
+  CFN-->>CI: Deployment result
+```
+
+Use separate roles for plan and deploy where practical, enforce approvals for production, and retain deployment evidence.
+
+
 ## 9. Key takeaways
 - CloudFormation is the deployment engine for CDK-generated templates.
 - Change sets and drift detection support safer operations.
