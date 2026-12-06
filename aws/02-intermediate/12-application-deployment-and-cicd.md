@@ -105,6 +105,60 @@ flowchart LR
 3. Write an expand-and-contract plan for renaming a database column.
 4. Define OIDC trust restrictions and minimal deployment permissions for CI.
 
+## Architecture diagrams: progressive delivery and rollback
+
+### Pipeline promotion with immutable artifacts
+
+```mermaid
+flowchart LR
+  SRC[Source commit] --> BUILD[Build and tests]
+  BUILD --> SCAN[Security and quality checks]
+  SCAN --> ART[Immutable image / artifact digest]
+  ART --> DEV[Development]
+  DEV --> INT[Integration and smoke tests]
+  INT --> STAGE[Staging]
+  STAGE --> APPROVE[Production approval]
+  APPROVE --> PROD[Production]
+  PROD --> OBS[Health and business metrics]
+  OBS -->|Healthy| DONE[Release complete]
+  OBS -->|Unhealthy| STOP[Stop rollout / rollback]
+```
+
+Promote the same artifact digest across environments. Environment-specific configuration should be externalized; rebuilding separately for production weakens traceability.
+
+### Blue/green traffic shift
+
+```mermaid
+flowchart TD
+  CLIENT[Clients] --> ROUTER[ALB listener / routing layer]
+  ROUTER --> BLUE[Blue environment: current version]
+  ROUTER -. traffic shift after validation .-> GREEN[Green environment: candidate version]
+  GREEN --> CHECK[Smoke tests and production-like checks]
+  CHECK --> DEC{Healthy?}
+  DEC -->|Yes| ROUTER
+  DEC -->|No| BLUE
+```
+
+Blue/green rollback is fast only while the old environment remains viable and database changes remain backward compatible. Traffic routing alone cannot reverse irreversible data writes.
+
+### Database expand-and-contract sequence
+
+```mermaid
+sequenceDiagram
+  participant DB as Database
+  participant OLD as Old application
+  participant NEW as New application
+  OLD->>DB: Read/write old schema
+  DB->>DB: Add backward-compatible new column
+  NEW->>DB: Dual-read / compatible write
+  DB->>DB: Backfill and validate
+  NEW->>DB: Use new schema only
+  DB->>DB: Remove old column after old version retired
+```
+
+Plan schema migration, backfill, validation and contract steps independently from the application rollout. A rollback plan must account for data written by the new version.
+
+
 ## 10. Key takeaways
 - CodePipeline orchestrates; CodeBuild builds; CodeDeploy deploys supported workloads.
 - Promote immutable artifacts and use scoped identities.
