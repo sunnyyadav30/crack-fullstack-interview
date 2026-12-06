@@ -62,12 +62,19 @@ Use the diagram to explain ownership and the control/data path. For a production
 A SaaS application uses active-active stateless API capacity in two regions but assigns each tenant a home region for writes. Global routing sends users to a nearby API edge, which forwards tenant writes to the home region. Read replicas serve selected regional reads with freshness indicators. During failover, the system fences the former writer, promotes a validated replica and updates tenant routing metadata.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Client
+  participant Global as Global Router
+  participant A as Region A
+  participant B as Region B
+  participant Directory as Ownership Directory
+  Client->>Global: Request for tenant T
+  Global->>Directory: Resolve home region
+  Directory-->>Global: Region A
+  Global->>A: Route write to authoritative region
+  A-->>Client: Result
+  Note over A,B: Replication is monitored; failover fences old writer before promotion
+  Global->>B: Route only after controlled ownership change
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
