@@ -33,7 +33,7 @@ Chapter numbers are stable identifiers, not a strict indication of difficulty or
 8. [AWS Database Services: RDS, Aurora and DynamoDB](02-intermediate/08-aws-database-services-rds-aurora-dynamodb.md)
 9. [Serverless Computing: Lambda and API Gateway](02-intermediate/09-serverless-lambda-and-api-gateway.md)
 10. [Messaging and Event-Driven Services: SQS, SNS and EventBridge](02-intermediate/10-messaging-sqs-sns-and-eventbridge.md)
-11. [Containers and Orchestration: ECS, EKS and Fargate](02-intermediate/11-containers-ecs-and-fargate.md)
+11. [Containers and Orchestration: ECS, EKS and Fargate](02-intermediate/11-containers-ecs-eks-and-fargate.md)
 12. [Application Deployment and CI/CD on AWS](02-intermediate/12-application-deployment-and-cicd.md)
 25. [Amazon Cognito and Application Identity](02-intermediate/25-amazon-cognito-and-application-identity.md)
 26. [AWS Caching: ElastiCache, Redis and CloudFront](02-intermediate/26-aws-caching-elasticache-redis-and-cloudfront.md)
