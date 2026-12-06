@@ -60,13 +60,18 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 A web application publishes app.8f3a.js and styles.2ab1.css with long-lived immutable caching because content hashes change when files change. The HTML entry point uses a short TTL or revalidation so clients discover new asset names. Private invoices are delivered through authorization-aware signed URLs and must not be cached as public shared objects.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant Browser
+  participant Edge as CDN Edge
+  participant Shield as Origin Shield
+  participant Origin
+  Browser->>Edge: GET /assets/app.hash.js
+  Edge-->>Browser: Cache HIT (if present)
+  Edge->>Shield: Cache miss
+  Shield->>Origin: Fetch object
+  Origin-->>Shield: Immutable asset
+  Shield-->>Edge: Cache object
+  Edge-->>Browser: Serve response
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
