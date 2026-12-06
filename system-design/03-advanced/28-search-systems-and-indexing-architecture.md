@@ -62,12 +62,19 @@ Use the diagram to explain ownership and the control/data path. For a production
 A marketplace indexes product title, description, category, availability snapshot and popularity. Database changes are captured and transformed into versioned search documents. Search returns ranked product IDs and snippets; the application verifies current price and purchase eligibility from the authoritative catalog/inventory services before checkout. A new index version is built in parallel and activated through an alias after validation.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant DB as Source Database
+  participant CDC
+  participant Indexer
+  participant Index as Search Index
+  participant API as Search API
+  DB->>CDC: Commit source change
+  CDC->>Indexer: Deliver change record
+  Indexer->>Indexer: Transform and version document
+  Indexer->>Index: Upsert or delete document
+  API->>Index: Query shards
+  Index-->>API: Ranked document IDs
+  API->>DB: Verify current authorization / critical state
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
