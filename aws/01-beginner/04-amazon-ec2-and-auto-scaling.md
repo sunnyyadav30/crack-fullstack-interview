@@ -112,6 +112,62 @@ Use multiple AZs for resilient ASGs, load balancer health checks, immutable or v
 3. Compare On-Demand and Spot for a batch worker; include interruption and retry behavior.
 4. Create a scaling policy proposal using request count or queue depth rather than relying only on CPU.
 
+## Architecture diagrams: EC2 lifecycle and scaling behavior
+
+### EC2 instance lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pending: Launch
+  Pending --> Running: Instance initialized
+  Running --> Rebooting: Reboot
+  Rebooting --> Running: Reboot complete
+  Running --> Stopping: Stop request
+  Stopping --> Stopped: Stop complete
+  Stopped --> Pending: Start
+  Running --> ShuttingDown: Terminate
+  Stopped --> ShuttingDown: Terminate
+  ShuttingDown --> Terminated
+  Terminated --> [*]
+```
+
+Stopping and terminating are different. A stopped EBS-backed instance can generally be started again, while termination is final for the instance. Storage persistence depends on volume configuration and deletion settings; instance-store data is ephemeral.
+
+### Auto Scaling as a feedback-control loop
+
+```mermaid
+flowchart TD
+  METRIC[CloudWatch metric: CPU, requests or custom signal] --> POLICY[Scaling policy]
+  POLICY --> ASG[Auto Scaling group desired capacity]
+  ASG --> LAUNCH[Launch template and instance launch]
+  LAUNCH --> TARGET[Register healthy targets]
+  TARGET --> LOAD[Application serves traffic]
+  LOAD --> METRIC
+  HEALTH[Health checks] --> ASG
+  LIMIT[Min / max capacity and quotas] --> ASG
+```
+
+A scaling policy changes desired capacity; it does not guarantee that instances become healthy immediately. Account for launch time, warm-up, health checks, quotas, subnet IP capacity and downstream limits.
+
+### Safe scale-out and scale-in sequence
+
+```mermaid
+sequenceDiagram
+  participant CW as CloudWatch
+  participant ASG as Auto Scaling
+  participant EC2 as EC2
+  participant ALB as Load Balancer
+  CW->>ASG: Metric breaches target
+  ASG->>EC2: Launch instance from template
+  EC2-->>ASG: Instance running
+  ASG->>ALB: Register target
+  ALB-->>ASG: Target becomes healthy
+  Note over ASG,ALB: Scale-in uses draining and termination protection where configured
+```
+
+Use stateless application instances where possible. Persist important state in suitable data services, and make shutdown graceful so in-flight requests are not cut off.
+
+
 ## 10. Key takeaways
 - EC2 provides configurable virtual compute; customers manage guest OS and application layers.
 - AMIs and launch templates support repeatable provisioning.
