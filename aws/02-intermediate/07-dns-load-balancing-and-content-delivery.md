@@ -115,6 +115,73 @@ sequenceDiagram
 3. Define a CloudFront cache policy for versioned static assets and a separate no-cache policy for personalized API responses.
 4. Draw a deployment flow that drains old targets before terminating instances.
 
+## Architecture diagrams: DNS, load balancing and edge delivery
+
+### Browser request through DNS, CloudFront and origin
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant R as Route 53
+  participant C as CloudFront
+  participant O as ALB or S3 origin
+  participant A as Application
+  B->>R: Resolve app.example.com
+  R-->>B: Alias / DNS answer
+  B->>C: HTTPS request
+  alt Cache hit
+    C-->>B: Cached object
+  else Cache miss or dynamic behavior
+    C->>O: Origin request
+    opt ALB origin
+      O->>A: Forward to healthy target
+      A-->>O: Response
+    end
+    O-->>C: Origin response
+    C-->>B: Cached or forwarded response
+  end
+```
+
+DNS resolution selects an endpoint; it does not itself proxy every HTTP request. CloudFront then applies cache behavior, origin selection, TLS and request policies.
+
+### DNS routing policies are decision strategies
+
+```mermaid
+flowchart TD
+  Q[DNS query] --> Z[Route 53 hosted zone]
+  Z --> POLICY{Routing policy}
+  POLICY -->|Simple| S[Return configured record set]
+  POLICY -->|Weighted| W[Choose by configured weights]
+  POLICY -->|Latency| L[Choose lower-latency eligible Region]
+  POLICY -->|Failover| F[Primary or secondary based on health]
+  POLICY -->|Geolocation / geoproximity| G[Choose based on location rules]
+  S --> R[DNS answer]
+  W --> R
+  L --> R
+  F --> R
+  G --> R
+```
+
+DNS caching and TTLs mean a routing-policy change is not an instantaneous per-request traffic switch. Health checks, resolver caches and client behavior affect failover timing.
+
+### Load balancer target lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Initial
+  Initial --> Healthy: Health checks pass
+  Initial --> Unhealthy: Health checks fail
+  Healthy --> Draining: Deregistration / deployment
+  Draining --> Removed: Drain interval ends
+  Unhealthy --> Healthy: Recovery checks pass
+  Unhealthy --> Removed: Target removed
+  Removed --> [*]
+```
+
+A target can be healthy at the transport level while the application still has a business-level defect. Health checks should be meaningful, bounded and designed not to overload dependencies.
+
+
 ## 9. Key takeaways
 - Route 53 resolves names and can route DNS answers using policies.
 - ALB is Layer 7; NLB is Layer 4; GWLB supports network appliance insertion.
