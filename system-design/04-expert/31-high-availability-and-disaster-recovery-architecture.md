@@ -64,12 +64,19 @@ Use the diagram to explain ownership and the control/data path. For a production
 A payment reporting platform has a 4-hour RTO and 15-minute RPO. It maintains encrypted point-in-time backups in a separate account and a warm standby environment. A quarterly drill restores a backup to an isolated environment, verifies transaction counts and checksums, restores keys and configuration, then runs representative queries. The measured recovery time is compared with the objective; gaps create tracked remediation work.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Ops as Incident Commander
+  participant Monitor
+  participant Standby
+  participant Data as Replicated / Backup Data
+  participant Router
+  Monitor-->>Ops: Regional service objective breached
+  Ops->>Standby: Activate recovery environment
+  Standby->>Data: Promote or restore validated data
+  Data-->>Standby: Recovery point verified
+  Standby-->>Ops: Critical dependencies healthy
+  Ops->>Router: Switch traffic after validation
+  Router-->>Ops: Recovery checks pass
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
