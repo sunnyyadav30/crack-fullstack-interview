@@ -106,6 +106,62 @@ For asynchronous workflows, configure retry limits, failure destinations, DLQs, 
 3. Configure a queue-triggered worker conceptually, including visibility timeout, batch failure and DLQ behavior.
 4. Estimate concurrency from arrival rate and average duration, then identify database protection limits.
 
+## Architecture diagrams: Lambda invocation and concurrency
+
+### API Gateway to Lambda request path
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Client
+  participant APIG as API Gateway
+  participant AUTH as Authorizer
+  participant L as Lambda
+  participant DB as Database / downstream
+  C->>APIG: HTTPS request
+  APIG->>AUTH: Validate token or identity
+  AUTH-->>APIG: Authorization result
+  APIG->>L: Invoke function
+  L->>DB: Perform bounded operation
+  DB-->>L: Result
+  L-->>APIG: Function response
+  APIG-->>C: HTTP response
+```
+
+Authentication and authorization may be implemented using different API Gateway mechanisms. Validate identity at the boundary and enforce resource-level business authorization in the application as appropriate.
+
+### Lambda execution environment lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Init: New execution environment
+  Init --> Invoke: Initialization complete
+  Invoke --> Reuse: Invocation complete
+  Reuse --> Invoke: Warm reuse
+  Reuse --> Shutdown: Environment reclaimed
+  Invoke --> Shutdown: Failure / timeout / reclaim
+  Shutdown --> [*]
+```
+
+A warm environment may be reused, but reuse is not guaranteed. Keep initialization safe, avoid relying on in-memory state for correctness and make handlers idempotent when event delivery can be repeated.
+
+### Concurrency and downstream protection
+
+```mermaid
+flowchart TD
+  EVENTS[Incoming events / requests] --> SCALE[Lambda concurrency scales]
+  SCALE --> LIMIT[Reserved / account concurrency limits]
+  LIMIT --> FUNC[Concurrent function environments]
+  FUNC --> POOL[Connection and request pools]
+  POOL --> DB[(Database / downstream service)]
+  DB --> THROTTLE[Downstream capacity and throttling]
+  THROTTLE --> RETRY[Backoff, queueing or failure handling]
+  RETRY --> EVENTS
+```
+
+Lambda can scale faster than a database can accept connections. Use reserved concurrency, queues, batching, RDS Proxy or other workload-appropriate controls to protect downstream capacity. Provisioned concurrency addresses initialization latency; it is not a general throughput limit.
+
+
 ## 10. Key takeaways
 - Serverless shifts infrastructure management but not application responsibility.
 - Lambda invocation modes have different retry and error semantics.
