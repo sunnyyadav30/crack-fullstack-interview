@@ -64,18 +64,17 @@ Checkout reserves inventory, authorizes payment and confirms the order. If payme
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant Order
+  participant Outbox as Outbox Table
+  participant Relay
+  participant Broker
+  participant Consumer
+  Order->>Outbox: Commit order + event in one DB transaction
+  Outbox-->>Relay: Read unpublished event
+  Relay->>Broker: Publish event ID
+  Broker->>Consumer: Deliver (possibly more than once)
+  Consumer->>Consumer: Deduplicate and apply local transaction
+  Consumer-->>Broker: Acknowledge after commit
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
