@@ -60,11 +60,13 @@ For a news feed, store posts as authoritative content and maintain per-user time
 
 ~~~mermaid
 flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+  User[User action] --> API[Application API]
+  API --> State[Authoritative state transition]
+  State --> Event[Durable event / job]
+  Event --> Workers[Async fan-out and processing]
+  Workers --> Derived[Feed, search, notification or media view]
+  Derived --> Read[Read-optimized delivery]
+  Read --> Auth[Re-check current visibility and permissions]
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
