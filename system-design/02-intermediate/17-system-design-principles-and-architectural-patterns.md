@@ -61,19 +61,15 @@ Read the diagram from the initiating actor through the state-changing boundary. 
 A mobile application needs different response shapes from a shared domain API. A BFF can aggregate and tailor data for mobile while the underlying domain services retain ownership of business rules. If the BFF begins implementing pricing, inventory and payment rules, it becomes a second domain layer and creates inconsistent behavior; move those invariants back to their owning components.
 
 ~~~mermaid
-sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+flowchart TD
+  Caller[Client] --> Gateway[Gateway: routing and edge policy]
+  Gateway --> BFF[Mobile / Web BFF]
+  BFF --> Domain[Domain API]
+  Domain --> Core[Business invariants]
+  Core --> Adapter[Infrastructure adapter]
+  Adapter --> DB[(Database)]
+  Domain --> Resilience[Timeout / bulkhead / circuit breaker]
+  Resilience --> External[External dependency]
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
