@@ -91,6 +91,55 @@ Savings Plans and Reserved Instances can reduce eligible usage costs in exchange
 3. Compare On-Demand, Savings Plans and Spot for stable APIs and batch workers.
 4. Build a rightsizing proposal that includes reliability headroom and a rollback plan.
 
+## Architecture diagrams: performance and FinOps feedback loops
+
+### Decompose end-to-end request latency
+
+```mermaid
+flowchart LR
+  CLIENT[Client / network] --> EDGE[DNS / CDN / TLS]
+  EDGE --> LB[Load balancer / API gateway]
+  LB --> APP[Application queue and execution]
+  APP --> CACHE[Cache lookup]
+  CACHE --> DB[Database / downstream call]
+  DB --> APP
+  APP --> RESP[Serialization and response]
+  RESP --> CLIENT
+```
+
+Measure each segment and correlate traces before optimizing. Average latency can hide tail behavior; examine p50, p95 and p99 with throughput, errors and saturation.
+
+### Capacity and queueing feedback
+
+```mermaid
+flowchart TD
+  LOAD[Incoming request rate] --> QUEUE[Queue / in-flight work]
+  QUEUE --> SERVICE[Service capacity]
+  SERVICE --> DOWN[Downstream capacity]
+  DOWN --> LAT[Latency and saturation]
+  LAT --> SCALE[Autoscaling / admission control]
+  SCALE --> SERVICE
+  SCALE -->|If downstream is saturated| LIMIT[Backpressure / load shedding]
+  LIMIT --> LOAD
+```
+
+Scaling the front end without considering database or downstream capacity can move the bottleneck and amplify failure. Use concurrency limits, queue depth, connection pools and backpressure as coordinated controls.
+
+### FinOps optimization loop
+
+```mermaid
+flowchart TD
+  MEASURE[Measure spend and business usage] --> ALLOC[Allocate by product, team and environment]
+  ALLOC --> UNIT[Calculate unit cost]
+  UNIT --> DRIVER[Identify cost and performance drivers]
+  DRIVER --> OPT[Prioritize optimization]
+  OPT --> TEST[Validate reliability and performance]
+  TEST --> MEASURE
+```
+
+A useful metric is cost per business unit, such as cost per order, active user or processed GB. Cost reduction should not silently violate latency, durability, security or recovery objectives.
+
+
 ## 10. Key takeaways
 - Measure performance before optimizing.
 - Use unit economics, not only total monthly spend.
