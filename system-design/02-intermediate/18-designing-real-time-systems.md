@@ -62,18 +62,18 @@ A collaborative task board sends task updates to connected users. Each event inc
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant Client
+  participant Gateway as Connection Gateway
+  participant Node as Connection Node
+  participant Broker
+  participant Store as Durable Event Store
+  Client->>Gateway: Establish authenticated WebSocket
+  Gateway->>Node: Assign connection
+  Node->>Broker: Subscribe to authorized topic
+  Broker->>Node: Publish update with sequence
+  Node-->>Client: Push event
+  Client->>Gateway: Reconnect with last cursor
+  Gateway->>Store: Replay gap or request snapshot
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
