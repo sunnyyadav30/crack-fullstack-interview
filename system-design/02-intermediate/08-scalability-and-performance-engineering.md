@@ -63,13 +63,16 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 A read-heavy catalog API has low CPU but high database latency. Adding application instances increases concurrent database queries and makes the database slower. Query plans reveal an unindexed filter; adding the correct index reduces query time. A cache can then absorb repeated hot reads. The order matters: scale the actual bottleneck and avoid increasing pressure on a constrained dependency.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant LB as Load Balancer
+  participant A as App Fleet
+  participant DB as Database
+  LB->>A: Distribute requests
+  A->>DB: Execute query
+  DB-->>A: Rising queue / latency
+  A-->>LB: Slow responses
+  LB->>A: Continue routing (no capacity gain)
+  Note over A,DB: Fix the constrained tier before scaling callers
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
