@@ -92,6 +92,69 @@ Use rolling or blue/green deployments with health checks and rollback criteria. 
 3. Draw an EKS deployment flow from image build in ECR to Pod rollout.
 4. Create a container security checklist covering image, identity, network and runtime.
 
+## Architecture diagrams: container control planes and runtime
+
+### ECS service scheduling path
+
+```mermaid
+flowchart TD
+  DEPLOY[Task definition and service desired count] --> ECS[ECS scheduler]
+  ECS --> CAP[Capacity provider]
+  CAP --> EC2[EC2 capacity] 
+  CAP --> FARGATE[Fargate capacity]
+  ECS --> TASK1[Task / container set A]
+  ECS --> TASK2[Task / container set B]
+  ALB[Load balancer] --> TASK1
+  ALB --> TASK2
+  ECR[Amazon ECR image] --> TASK1
+  ECR --> TASK2
+  TASK1 --> LOGS[CloudWatch Logs]
+  TASK2 --> LOGS
+```
+
+ECS maintains service state and schedules tasks onto configured capacity. Fargate removes direct host management for supported tasks, but the customer still configures task resources, networking, roles and deployment behavior.
+
+### EKS control plane and data plane
+
+```mermaid
+flowchart TB
+  API[ Kubernetes API server / managed control plane ]
+  API --> SCHED[Scheduler and controllers]
+  SCHED --> NODE1[Worker node / Fargate pod capacity]
+  SCHED --> NODE2[Worker node]
+  NODE1 --> POD1[Pod: API]
+  NODE1 --> POD2[Pod: worker]
+  NODE2 --> POD3[Pod: API]
+  INGRESS[Ingress / load balancer] --> SVC[Kubernetes Service]
+  SVC --> POD1
+  SVC --> POD3
+  ECR[Amazon ECR] --> POD1
+  ECR --> POD2
+  ECR --> POD3
+```
+
+AWS manages the EKS control plane, but cluster networking, workload configuration, node or pod capacity, add-ons, RBAC and application operations remain important responsibilities.
+
+### Container image delivery and deployment
+
+```mermaid
+sequenceDiagram
+  participant CI as CI pipeline
+  participant ECR as Amazon ECR
+  participant ORCH as ECS / EKS
+  participant RUN as Runtime
+  CI->>CI: Build, test and scan image
+  CI->>ECR: Push immutable image
+  ORCH->>ECR: Pull image using execution identity
+  ECR-->>ORCH: Image layers
+  ORCH->>RUN: Start new task / pod
+  RUN-->>ORCH: Readiness and health status
+  ORCH->>RUN: Route traffic when healthy
+```
+
+Distinguish image-pull identity from application runtime identity. For ECS, execution role supports agent operations such as image pull and log delivery; task role is for application AWS API access.
+
+
 ## 10. Key takeaways
 - ECR stores images; ECS and EKS orchestrate containers; Fargate provides managed compute capacity.
 - ECS is AWS-native; EKS exposes Kubernetes.
