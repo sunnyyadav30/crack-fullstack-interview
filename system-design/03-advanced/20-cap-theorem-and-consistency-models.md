@@ -61,19 +61,15 @@ Read the diagram from the initiating actor through the state-changing boundary. 
 A shopping cart can often accept concurrent additions in multiple regions and merge them using item quantities or versioned operations. A bank account debit cannot safely allow two isolated regions to spend the same funds without coordination or preallocated rights. The correct choice depends on the invariant, not on a universal preference for CP or AP.
 
 ~~~mermaid
-sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+flowchart TD
+  Client[Client operation] --> Replicas[Replicated data nodes]
+  Replicas --> Network{Partition occurs?}
+  Network -->|No| Normal[Normal consistency / latency choice]
+  Network -->|Yes| Policy{Required guarantee}
+  Policy -->|Linearizable result| Reject[Wait or reject unavailable operations]
+  Policy -->|Availability prioritized| Serve[Serve allowed operations with possible staleness]
+  Reject --> Heal[Partition heals and reconcile]
+  Serve --> Heal
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
