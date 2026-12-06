@@ -100,6 +100,60 @@ Ordering is usually scoped to a queue, message group or partition, not globally.
 3. Draw an outbox architecture and identify its transaction boundary.
 4. Define event versioning and replay rules for an order event.
 
+## Architecture diagrams: reliable distributed workflows
+
+### Saga orchestration with compensating actions
+
+```mermaid
+flowchart TD
+  START[Order accepted] --> RES[Reserve inventory]
+  RES --> PAY[Authorize payment]
+  PAY --> SHIP[Arrange shipment]
+  SHIP --> DONE[Order confirmed]
+  RES -->|Failure| CANCEL[Cancel order]
+  PAY -->|Failure| REL[Release inventory]
+  REL --> CANCEL
+  SHIP -->|Failure| REFUND[Void / refund payment]
+  REFUND --> REL
+  REL --> CANCEL
+```
+
+A saga coordinates local transactions across services. Compensation is a business action, not a database rollback; it may fail and therefore needs retries, idempotency and reconciliation.
+
+### Transactional outbox event publication
+
+```mermaid
+flowchart LR
+  API[Application command] --> TX[Single database transaction]
+  TX --> ORDER[(Business state update)]
+  TX --> OUTBOX[(Outbox event row)]
+  RELAY[Outbox relay / CDC] --> OUTBOX
+  RELAY --> BUS[EventBridge / SNS / Kafka]
+  BUS --> CONSUMER[Consumer]
+  CONSUMER --> DEDUPE[Idempotency / inbox record]
+  DEDUPE --> STATE[(Consumer state)]
+```
+
+The outbox stores the business change and event record atomically in one database transaction. Publication can be repeated, so consumers still need deduplication and idempotent effects.
+
+### Event replay and poison-message handling
+
+```mermaid
+flowchart TD
+  EVENT[Event stream or queue] --> CONSUME[Consumer]
+  CONSUME --> VALID{Valid and processable?}
+  VALID -->|Yes| EFFECT[Apply idempotent effect]
+  VALID -->|No transient| RETRY[Bounded retry with backoff]
+  RETRY --> CONSUME
+  VALID -->|Permanent / poison| DLQ[DLQ or quarantine]
+  DLQ --> TRIAGE[Inspect, repair and approve]
+  TRIAGE --> REPLAY[Controlled replay]
+  REPLAY --> CONSUME
+```
+
+Replay must account for ordering, duplicate effects, schema compatibility, downstream capacity and whether the original business action is still valid.
+
+
 ## 10. Key takeaways
 - Event-driven design decouples producers and consumers but introduces asynchronous failure modes.
 - SQS, SNS, EventBridge and Step Functions serve distinct roles.
