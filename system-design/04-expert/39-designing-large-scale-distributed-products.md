@@ -63,12 +63,22 @@ Use the diagram to explain ownership and the control/data path. For a production
 A ticketing platform opens a high-demand event sale. Users enter a virtual waiting room; admission is rate-limited and fair. Inventory is represented as seat state with short-lived holds. Checkout uses an idempotent reservation and payment workflow; a hold expires if payment is not confirmed within its lease. The system uses a single authoritative write path per event or partition to avoid overselling, while read replicas and caches serve seat maps with explicit freshness indicators.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Client
+  participant Edge as Global Edge
+  participant Domain as Domain Workflow
+  participant State as Authoritative State
+  participant Events as Event Backbone
+  participant Worker as Async Worker
+  participant Partner as External Partner
+  Client->>Edge: User journey request
+  Edge->>Domain: Authenticate and route
+  Domain->>State: Commit invariant-preserving transition
+  Domain->>Events: Publish durable event
+  Events->>Worker: Deliver event
+  Worker->>Partner: External side effect with idempotency key
+  Partner-->>Worker: Result or ambiguous timeout
+  Worker->>State: Record outcome / reconcile
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
