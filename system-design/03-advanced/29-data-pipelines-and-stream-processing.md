@@ -61,12 +61,18 @@ Use the diagram to explain ownership and the control/data path. For a production
 A ride analytics pipeline computes completed trips per city in five-minute event-time windows. Events are partitioned by city or trip key, with a watermark and allowed-lateness policy. Checkpoints persist operator state and source offsets. Late events update correction outputs or a reconciliation table; downstream billing does not consume approximate analytics aggregates as authoritative charges.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Broker
+  participant Processor
+  participant State as Checkpointed State
+  participant Sink
+  Broker->>Processor: Events with event timestamps
+  Processor->>Processor: Assign windows and advance watermark
+  Processor->>State: Update keyed aggregate
+  Processor->>Sink: Emit window result
+  Sink-->>Processor: Durable / idempotent write
+  Processor->>State: Checkpoint offsets and operator state
+  Note over Processor,Sink: Late events follow explicit correction policy
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
