@@ -145,6 +145,59 @@ Use production telemetry, incidents, cost trends, security findings and develope
 4. Prepare an executive architecture recommendation with assumptions, options, risks and measurable outcomes.
 5. Create a quarterly architecture review cadence with owners and evidence.
 
+## Architecture diagrams: review and operating model
+
+### Well-Architected continuous improvement loop
+
+```mermaid
+flowchart TD
+  WORKLOAD[Define workload and business outcomes] --> REVIEW[Review six Well-Architected pillars]
+  REVIEW --> FIND[Identify risks and improvement items]
+  FIND --> PRIOR[Prioritize by risk, value and effort]
+  PRIOR --> PLAN[Fund and assign remediation]
+  PLAN --> IMPLEMENT[Implement architecture changes]
+  IMPLEMENT --> MEASURE[Measure outcomes and residual risk]
+  MEASURE --> WORKLOAD
+```
+
+A review is a repeatable improvement process, not a certification that a workload is secure or failure-proof. Findings need owners, due dates and evidence of closure.
+
+### Architecture decision record lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Proposed
+  Proposed --> Accepted: Decision approved
+  Proposed --> Rejected: Alternative selected
+  Accepted --> Superseded: Context or constraints change
+  Accepted --> Deprecated: Decision no longer applies
+  Rejected --> [*]
+  Superseded --> [*]
+  Deprecated --> [*]
+```
+
+An ADR captures context, decision, alternatives, consequences and review triggers. Supersede rather than silently rewrite a decision whose historical rationale matters.
+
+### Platform operating model
+
+```mermaid
+flowchart TB
+  DEV[Product engineering teams] --> PLATFORM[Internal developer platform]
+  PLATFORM --> GOLD[Golden paths and reusable templates]
+  PLATFORM --> PORTAL[Service catalog and self-service]
+  PLATFORM --> GUARD[Policy guardrails and paved roads]
+  PLATFORM --> OBS[Observability and operational standards]
+  PLATFORM --> COST[Cost and ownership feedback]
+  GOLD --> CLOUD[AWS accounts and shared infrastructure]
+  PORTAL --> CLOUD
+  GUARD --> CLOUD
+  OBS --> CLOUD
+  COST --> CLOUD
+```
+
+A platform team should reduce cognitive load while preserving team ownership. Measure adoption, lead time, reliability and developer experience; avoid turning governance into a ticket queue.
+
+
 ## 11. Key takeaways
 - Cloud strategy must be tied to measurable business outcomes.
 - The six Well-Architected pillars expose interconnected trade-offs.
