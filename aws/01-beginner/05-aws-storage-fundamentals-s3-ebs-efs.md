@@ -103,6 +103,57 @@ EFS is not a block device and is not interchangeable with S3 or EBS. Evaluate fi
 3. Define a backup and restore test for an EBS-backed workload.
 4. List the cost dimensions for an archival bucket, including retrieval and minimum-duration effects.
 
+## Architecture diagrams: storage interfaces and data paths
+
+### Object, block and file storage
+
+```mermaid
+flowchart TB
+  APP[Application workload]
+  APP --> OBJ[Object API]
+  APP --> BLK[Block device filesystem]
+  APP --> FILE[Shared file protocol]
+  OBJ --> S3[(Amazon S3 objects)]
+  BLK --> EBS[(Amazon EBS volume)]
+  FILE --> EFS[(Amazon EFS filesystem)]
+  S3 --> META[Object key, metadata and version]
+  EBS --> FS1[Filesystem mounted by attached instance]
+  EFS --> FS2[Shared filesystem mounted by multiple clients]
+```
+
+S3 is accessed through object APIs, EBS presents block storage to supported compute, and EFS exposes a shared network file system. Their semantics, latency, scaling, durability and access patterns differ.
+
+### S3 object request and lifecycle path
+
+```mermaid
+flowchart TD
+  CLIENT[Application or browser] --> AUTH[Identity / bucket policy evaluation]
+  AUTH --> API[S3 API request]
+  API --> OBJ[(Object key and version)]
+  OBJ --> VER[Versioning and delete markers]
+  VER --> LIFE[Lifecycle transition or expiration]
+  LIFE --> CLASS[Storage class / archival]
+  OBJ --> LOG[Access logging / CloudTrail data events when configured]
+```
+
+A presigned URL delegates time-limited access to an object operation; it does not make a bucket public. Versioning supports recovery from some accidental overwrites and deletes, while Object Lock and replication solve different retention and resilience requirements.
+
+### Choosing a storage path
+
+```mermaid
+flowchart TD
+  NEED[What does the workload need?] --> API{Object API and massive object scale?}
+  API -->|Yes| S3[Amazon S3]
+  API -->|No| SHARED{Shared filesystem across clients?}
+  SHARED -->|Yes| EFS[Amazon EFS]
+  SHARED -->|No| BLOCK{Low-level block device for a compute host?}
+  BLOCK -->|Yes| EBS[Amazon EBS]
+  BLOCK -->|No| OTHER[Evaluate database or specialized storage]
+```
+
+Do not choose storage by capacity alone. Evaluate access protocol, concurrent writers, consistency behavior, performance profile, backup/recovery, lifecycle and total cost.
+
+
 ## 9. Key takeaways
 - S3 is object storage, EBS is block storage and EFS is shared file storage.
 - S3 uses object keys and prefixes, not traditional directories.
