@@ -62,19 +62,16 @@ Read the diagram from the initiating actor through the state-changing boundary. 
 A multi-tenant analytics service initially partitions events by tenant and time. Most tenants remain on shared shards, while a very large tenant receives dedicated capacity. Queries include tenant and time range so routing prunes to a small subset. The design includes a migration state where reads consult old and new placements until backfill and validation complete.
 
 ~~~mermaid
-sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+flowchart TD
+  Request[Request includes shard key] --> Router[Shard directory / hash function]
+  Router --> ShardA[(Shard A)]
+  Router --> ShardB[(Shard B)]
+  Router --> ShardC[(Shard C)]
+  ShardA --> ReplicaA[Replica A]
+  ShardB --> ReplicaB[Replica B]
+  ShardC --> ReplicaC[Replica C]
+  Migration[Resharding job] --> Copy[Copy and validate ranges]
+  Copy --> Router
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
