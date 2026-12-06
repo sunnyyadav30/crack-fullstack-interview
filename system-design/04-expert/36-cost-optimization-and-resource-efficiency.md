@@ -61,11 +61,13 @@ A media platform sees storage and egress dominate spend. It separates hot origin
 
 ~~~mermaid
 flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+  Usage[Resource and workload usage] --> Allocation[Allocate cost to service / tenant]
+  Allocation --> Unit[Calculate cost per useful outcome]
+  Unit --> Driver[Find dominant cost driver]
+  Driver --> Change[Right-size, cache, tier or redesign]
+  Change --> Quality[Validate latency and reliability]
+  Quality -->|No regression| Adopt[Adopt and monitor savings]
+  Quality -->|Regression| Revert[Rollback or revise]
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
