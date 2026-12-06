@@ -110,6 +110,56 @@ Place databases in private network paths where appropriate. Use security groups,
 3. Model a DynamoDB table for customer orders with partition/sort keys and two query patterns.
 4. Create a backup restore-test plan with measurable RTO and RPO.
 
+## Architecture diagrams: relational and NoSQL data paths
+
+### RDS Multi-AZ deployment and failover
+
+```mermaid
+flowchart LR
+  APP[Application] --> ENDPOINT[RDS endpoint]
+  ENDPOINT --> PRIMARY[(Primary DB instance)]
+  PRIMARY -. synchronous replication .-> STANDBY[(Standby in another AZ)]
+  PRIMARY --> BACKUP[Automated backups / snapshots]
+  STANDBY -. failover promotion .-> ENDPOINT
+```
+
+A Multi-AZ DB instance deployment is primarily for availability and failover, not read scaling. Failover changes the endpoint's target; applications still need retry logic, connection recovery and bounded timeouts. Multi-AZ DB clusters have different topology and read behavior, so distinguish the deployment model being discussed.
+
+### Aurora storage and compute separation
+
+```mermaid
+flowchart TB
+  APP[Application] --> WRITER[Aurora writer endpoint]
+  APP --> READER[Aurora reader endpoint]
+  WRITER --> W[(Writer instance)]
+  READER --> R1[(Reader instance A)]
+  READER --> R2[(Reader instance B)]
+  W --> VOL[(Distributed cluster storage)]
+  R1 --> VOL
+  R2 --> VOL
+  VOL --> AZ1[Storage copies across AZs]
+```
+
+Aurora separates database compute instances from a distributed cluster storage volume. Reader endpoints can distribute eligible read traffic; consistency, failover and engine-specific behavior still need to be considered.
+
+### DynamoDB partitioned request path
+
+```mermaid
+flowchart LR
+  APP[Application] --> API[DynamoDB API]
+  API --> KEY[Partition key hash]
+  KEY --> P1[(Partition A)]
+  KEY --> P2[(Partition B)]
+  KEY --> P3[(Partition C)]
+  P1 --> GSI[Global secondary index]
+  P2 --> GSI
+  P3 --> GSI
+  GSI --> QUERY[Alternate access pattern]
+```
+
+A well-distributed partition key spreads load. A hot key can concentrate traffic and cause throttling even when the table has unused aggregate capacity. Design keys and indexes from access patterns, not from relational normalization instincts alone.
+
+
 ## 10. Key takeaways
 - RDS and Aurora serve relational workloads; DynamoDB is key-value/document and access-pattern driven.
 - Multi-AZ and read replicas solve different problems.
