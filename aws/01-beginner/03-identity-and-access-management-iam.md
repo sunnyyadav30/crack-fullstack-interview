@@ -133,6 +133,71 @@ Check:
 3. Troubleshoot a hypothetical AccessDenied error by checking principal, action, resource, explicit denies, boundaries and KMS.
 4. Review a broad policy and reduce its actions, resources and conditions.
 
+## Architecture diagrams: authorization, role assumption and federation
+
+### IAM policy evaluation mental model
+
+This diagram is a reasoning aid. AWS authorization includes policy types and service-specific rules; do not treat it as a complete implementation of every service's evaluation algorithm.
+
+```mermaid
+flowchart TD
+  REQ[API request] --> ID[Identify principal and session]
+  ID --> CTX[Build request context]
+  CTX --> DENY{Applicable explicit deny?}
+  DENY -->|Yes| REJECT[Reject request]
+  DENY -->|No| ALLOW{Applicable allow?}
+  ALLOW -->|No| REJECT
+  ALLOW -->|Yes| LIMIT[Evaluate boundaries, SCPs, session and resource controls]
+  LIMIT --> SERVICE[Service-specific authorization checks]
+  SERVICE -->|Pass| PERMIT[Permit operation]
+  SERVICE -->|Fail| REJECT
+```
+
+An explicit deny overrides an allow. A permissions boundary or SCP limits permissions but does not grant them. Some services also require resource policies or key policies.
+
+### STS role assumption
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant W as Workload or user
+  participant STS as AWS STS
+  participant IAM as IAM authorization
+  participant SVC as AWS service
+  W->>STS: AssumeRole / federation request
+  STS->>IAM: Validate trust policy and request context
+  IAM-->>STS: Trust decision
+  STS-->>W: Temporary access key, secret and session token
+  W->>SVC: Signed API request
+  SVC->>IAM: Authorize role session
+  IAM-->>SVC: Allow or deny
+  SVC-->>W: API result
+```
+
+Temporary credentials reduce reliance on long-lived keys. The role's trust policy controls who may assume it; the role's permissions and other applicable controls determine what the resulting session can do.
+
+### Cross-account access
+
+```mermaid
+flowchart LR
+  subgraph A[Account A: caller]
+    USER[User or workload role]
+    PERM[Identity policy allows sts:AssumeRole]
+    USER --> PERM
+  end
+  subgraph B[Account B: target]
+    TRUST[Target role trust policy trusts Account A principal]
+    ROLE[Target IAM role permissions]
+    DATA[(S3 bucket or service resource)]
+    TRUST --> ROLE --> DATA
+  end
+  PERM -->|AssumeRole| TRUST
+  USER -. receives temporary role session .-> ROLE
+```
+
+Cross-account access generally requires the caller to be allowed to call STS and the target role to trust that caller. The target role session must then have permission to access the resource, and resource-side policies or KMS key policies may add requirements.
+
+
 ## 10. Key takeaways
 - IAM separates identities, trust and permissions.
 - Roles and temporary credentials are preferred for workloads.
