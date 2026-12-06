@@ -66,13 +66,16 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 A product detail endpoint uses cache-aside. The key includes product ID, locale and price-list context. On a miss, the service reads the product database and stores a compact representation for a short TTL. Product updates publish invalidation events. If the cache is unavailable, the service applies a concurrency limit and controlled fallback to the database rather than allowing every request to fan out freely.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant App
+  participant Cache
+  participant DB
+  App->>Cache: GET product:42
+  Cache-->>App: MISS
+  App->>DB: SELECT product 42
+  DB-->>App: Product v7
+  App->>Cache: SET product:42 v7 TTL
+  Note over Cache,DB: Update path must invalidate or version stale entries
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
