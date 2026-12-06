@@ -62,18 +62,20 @@ A scheduler cluster uses a consensus-backed lease record to elect one active coo
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant N1 as Node 1
+  participant N2 as Node 2
+  participant N3 as Node 3
+  participant L as Candidate / Leader
+  L->>N1: Request vote for term 8
+  L->>N2: Request vote for term 8
+  N1-->>L: Grant vote
+  N2-->>L: Grant vote
+  Note over L,N3: Quorum elects leader
+  L->>N1: Append log entry
+  L->>N2: Append log entry
+  N1-->>L: Acknowledged
+  N2-->>L: Acknowledged
+  L->>L: Commit after quorum
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
