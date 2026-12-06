@@ -62,18 +62,19 @@ A global catalog service uses regional caches for product descriptions and a loc
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant App
+  participant Near as Local Cache
+  participant Regional as Regional Cache
+  participant DB as Source of Truth
+  App->>Near: Read key
+  Near-->>App: Miss
+  App->>Regional: Read key
+  Regional-->>App: Miss
+  App->>DB: Read authoritative value
+  DB-->>App: Version 12
+  App->>Regional: Store version 12
+  App->>Near: Store version 12
+  DB-->>Regional: Later invalidation / version 13
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
