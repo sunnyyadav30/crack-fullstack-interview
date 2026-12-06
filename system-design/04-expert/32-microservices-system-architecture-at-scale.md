@@ -66,12 +66,20 @@ Use the diagram to explain ownership and the control/data path. For a production
 An order workflow creates a pending order in the Order service and writes OrderCreated to its outbox. Inventory and Payment consume the event with idempotent handlers. Their outcomes produce InventoryReserved and PaymentAuthorized events. The order workflow advances when required outcomes arrive; compensation releases stock or voids authorization when the process cannot complete. A query model provides customer-facing status without cross-service database joins.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Order
+  participant Outbox
+  participant Broker
+  participant Inventory
+  participant Payment
+  participant Workflow as Order Workflow
+  Order->>Outbox: Persist order + OrderCreated
+  Outbox->>Broker: Publish event
+  Broker->>Inventory: Reserve stock
+  Broker->>Payment: Authorize payment
+  Inventory-->>Workflow: InventoryReserved / failed
+  Payment-->>Workflow: PaymentAuthorized / failed
+  Workflow->>Order: Advance or compensate workflow state
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
