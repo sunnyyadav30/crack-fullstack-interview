@@ -84,6 +84,57 @@ Define SLIs and SLOs around user experience. Use error budgets to balance delive
 3. Map CloudTrail, Config, CloudWatch and X-Ray to incident investigation questions.
 4. Write a short runbook for a database connection saturation incident.
 
+## Architecture diagrams: telemetry and incident operations
+
+### Observability signal pipeline
+
+```mermaid
+flowchart LR
+  APP[Application and AWS services] --> MET[Metrics]
+  APP --> LOG[Logs]
+  APP --> TRACE[Distributed traces]
+  MET --> CW[CloudWatch metrics and alarms]
+  LOG --> CWL[CloudWatch Logs]
+  TRACE --> XR[X-Ray / OpenTelemetry-compatible backend]
+  CW --> DASH[Dashboards and alerts]
+  CWL --> DASH
+  XR --> DASH
+  DASH --> ONCALL[On-call response]
+```
+
+Metrics indicate what is happening, logs provide event detail and traces show request paths across dependencies. Correlation IDs and trace context help connect these signals.
+
+### CloudTrail, Config and CloudWatch answer different questions
+
+```mermaid
+flowchart TD
+  CHANGE[Resource or API activity] --> CT[CloudTrail: who called which API?]
+  STATE[Resource configuration] --> CFG[AWS Config: what is configured and how did it change?]
+  RUNTIME[Workload runtime] --> CW[CloudWatch: how is it behaving?]
+  CT --> INVESTIGATE[Operational / security investigation]
+  CFG --> INVESTIGATE
+  CW --> INVESTIGATE
+```
+
+CloudTrail is API activity evidence, Config evaluates resource configuration history and compliance, and CloudWatch supports runtime metrics, logs and alarms. They are complementary, not interchangeable.
+
+### Incident response feedback loop
+
+```mermaid
+flowchart TD
+  ALERT[Actionable alert] --> ACK[On-call acknowledges]
+  ACK --> TRIAGE[Assess customer impact and scope]
+  TRIAGE --> MITIGATE[Mitigate / rollback / fail over]
+  MITIGATE --> VERIFY[Verify recovery against SLOs]
+  VERIFY --> COMM[Communicate status]
+  COMM --> REVIEW[Blameless post-incident review]
+  REVIEW --> ACTION[Track corrective actions]
+  ACTION --> ALERT
+```
+
+Alert on actionable symptoms and user impact rather than every low-level metric fluctuation. Define ownership, escalation and runbooks before production incidents.
+
+
 ## 10. Key takeaways
 - Metrics, logs, traces and audit events serve different purposes.
 - CloudWatch monitors; CloudTrail audits API activity; Config tracks configuration; X-Ray traces requests.
