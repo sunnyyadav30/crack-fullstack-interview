@@ -92,6 +92,61 @@ Encryption does not replace access control. A principal that can decrypt data or
 3. Create a data protection matrix for primary data, backups, logs and replicas.
 4. Design a safe key-disable and key-deletion approval process.
 
+## Architecture diagrams: encryption and secrets lifecycle
+
+### KMS envelope encryption
+
+```mermaid
+sequenceDiagram
+  participant APP as Application
+  participant KMS as AWS KMS
+  participant DATA as Data store
+  APP->>KMS: GenerateDataKey using KMS key
+  KMS-->>APP: Plaintext data key + encrypted data key
+  APP->>APP: Encrypt payload with plaintext data key
+  APP->>APP: Discard plaintext data key from memory
+  APP->>DATA: Store ciphertext + encrypted data key
+  DATA-->>APP: Retrieve ciphertext + encrypted data key
+  APP->>KMS: Decrypt encrypted data key
+  KMS-->>APP: Plaintext data key
+  APP->>APP: Decrypt payload, then discard key
+```
+
+The KMS key protects the data key; application-side cryptography encrypts the bulk payload. Protect plaintext data keys in memory and ensure key policies and grants permit only intended principals.
+
+### Application secret retrieval and rotation
+
+```mermaid
+sequenceDiagram
+  participant APP as Application workload
+  participant ROLE as IAM role credentials
+  participant SM as Secrets Manager
+  participant DB as Database
+  APP->>ROLE: Obtain temporary role credentials
+  APP->>SM: GetSecretValue
+  SM-->>APP: Secret value (authorized response)
+  APP->>DB: Authenticate using secret
+  Note over SM,DB: Rotation workflow updates credential and validates connectivity
+```
+
+Prefer role-based retrieval at runtime rather than embedding secrets in environment files or images. Rotation must coordinate with the target system and application connection pools; changing a secret alone does not guarantee existing connections are refreshed.
+
+### Layered data protection
+
+```mermaid
+flowchart TD
+  USER[Human or workload identity] --> IAM[Authentication and authorization]
+  IAM --> NET[Network boundary and private connectivity]
+  NET --> APP[Application validation]
+  APP --> ENC[Encryption with KMS / service-managed keys]
+  ENC --> DATA[(Database, object or backup data)]
+  DATA --> AUDIT[CloudTrail / access and configuration evidence]
+  AUDIT --> DETECT[Detection and response]
+```
+
+Encryption does not replace access control, data classification, backup protection or audit. A compromised but authorized application can still expose plaintext it is allowed to read.
+
+
 ## 9. Key takeaways
 - KMS key policies and IAM permissions work together.
 - Envelope encryption is a common pattern for protecting application data.
