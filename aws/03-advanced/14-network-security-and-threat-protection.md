@@ -94,6 +94,58 @@ Pre-plan cross-account incident access and evidence retention. A response role s
 3. Write a response checklist for a compromised IAM access key.
 4. Define a centralized log archive design for multiple workload accounts.
 
+## Architecture diagrams: network defense and incident response
+
+### Layered ingress protection
+
+```mermaid
+flowchart LR
+  CLIENT[Internet client] --> EDGE[CloudFront / edge]
+  EDGE --> WAF[AWS WAF rules]
+  WAF --> SHIELD[AWS Shield protections]
+  SHIELD --> ALB[Application Load Balancer]
+  ALB --> APP[Private application targets]
+  APP --> DATA[(Private data tier)]
+  APP --> EGRESS[Controlled egress / inspection]
+```
+
+WAF evaluates HTTP requests at supported integration points; Shield focuses on DDoS protection. Security groups, routing and application authorization remain necessary. Avoid assuming a WAF protects traffic paths that bypass its integration.
+
+### Centralized inspection VPC
+
+```mermaid
+flowchart TB
+  subgraph SPOKES[Workload VPCs]
+    V1[Production VPC]
+    V2[Development VPC]
+    V3[Shared services VPC]
+  end
+  V1 --> TGW[Transit Gateway]
+  V2 --> TGW
+  V3 --> TGW
+  TGW --> INSPECT[Inspection VPC]
+  INSPECT --> FW[AWS Network Firewall / appliances]
+  FW --> DEST[Internet / on-premises / other VPC]
+  LOG[Central security logging] <-- FW
+```
+
+Central inspection requires symmetric routing, correct route tables, capacity planning and failure-mode analysis. A firewall inserted into a path can become a bottleneck or single point of failure if its topology is not resilient.
+
+### Security finding response workflow
+
+```mermaid
+flowchart TD
+  FIND[GuardDuty / Inspector / Config finding] --> TRIAGE[Validate severity and scope]
+  TRIAGE --> CONTAIN[Contain identity, instance or network path]
+  CONTAIN --> PRESERVE[Preserve logs and forensic evidence]
+  PRESERVE --> ERADICATE[Remove persistence and rotate exposed credentials]
+  ERADICATE --> RECOVER[Restore trusted workload]
+  RECOVER --> REVIEW[Root cause and preventive controls]
+```
+
+Containment should be proportionate and preserve evidence. Define who can isolate resources and how production recovery is authorized before an incident.
+
+
 ## 10. Key takeaways
 - Network security requires segmentation, identity and application authorization.
 - WAF, Shield and Network Firewall protect different layers.
