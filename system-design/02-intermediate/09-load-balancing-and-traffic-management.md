@@ -63,13 +63,17 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 For an API fleet, use an L7 balancer to route /api/catalog to catalog instances and /api/checkout to checkout instances. Readiness checks verify dependencies required to serve requests. During a rolling deployment, mark an instance draining, stop new requests, allow short in-flight operations to finish, and terminate after a bounded grace period. WebSocket connections need an explicit reconnect strategy.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant LB as Load Balancer
+  participant A as Instance A
+  participant B as Instance B
+  LB->>A: Health probe
+  A-->>LB: Ready
+  LB->>B: Health probe
+  B-->>LB: Not ready
+  LB->>A: Route new requests
+  LB->>B: Stop new requests
+  Note over B: Drain bounded in-flight work
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
