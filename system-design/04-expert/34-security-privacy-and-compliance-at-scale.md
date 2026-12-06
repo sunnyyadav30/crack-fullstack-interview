@@ -63,11 +63,13 @@ A healthcare scheduling platform classifies patient identifiers and appointment 
 
 ~~~mermaid
 flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+  Data[Sensitive data enters system] --> Classify[Classify purpose and sensitivity]
+  Classify --> Access[Authenticate and authorize access]
+  Access --> Protect[Encrypt, minimize and mask]
+  Protect --> Process[Process within approved boundary]
+  Process --> Audit[Record protected audit evidence]
+  Process --> Retain[Apply retention and deletion policy]
+  Retain --> Verify[Verify derived copies and backups]
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
