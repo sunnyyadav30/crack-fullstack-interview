@@ -110,6 +110,64 @@ flowchart LR
 3. Choose queue type and message-group key for ordered account transactions.
 4. Create an operational runbook for a growing DLQ.
 
+## Architecture diagrams: messaging delivery and routing
+
+### SQS visibility timeout and retry lifecycle
+
+```mermaid
+sequenceDiagram
+  participant P as Producer
+  participant Q as SQS queue
+  participant W as Worker
+  participant DLQ as Dead-letter queue
+  P->>Q: Send message
+  W->>Q: Receive message
+  Note over Q: Message becomes temporarily invisible
+  W->>W: Process idempotently
+  alt Processing succeeds
+    W->>Q: Delete message
+  else Processing fails or times out
+    Note over Q: Visibility timeout expires
+    Q-->>W: Message can be received again
+    opt Redrive threshold exceeded
+      Q->>DLQ: Move message to DLQ
+    end
+  end
+```
+
+Visibility timeout is not a lock that guarantees exactly-once processing. A worker can complete a side effect and fail before deleting the message; idempotency is required.
+
+### SNS fan-out to independent queues
+
+```mermaid
+flowchart LR
+  PUB[Publisher] --> SNS[ SNS topic ]
+  SNS --> Q1[SQS queue: email]
+  SNS --> Q2[SQS queue: analytics]
+  SNS --> Q3[SQS queue: fulfillment]
+  Q1 --> W1[Email worker]
+  Q2 --> W2[Analytics worker]
+  Q3 --> W3[Fulfillment worker]
+```
+
+Separate queues isolate consumer speed and retry behavior. Configure queue policies, subscription filtering, DLQs and retention deliberately.
+
+### EventBridge rule-based routing
+
+```mermaid
+flowchart TD
+  SRC[Application or AWS event source] --> BUS[EventBridge event bus]
+  BUS --> RULE1{Rule: order created}
+  BUS --> RULE2{Rule: payment failed}
+  BUS --> RULE3{Rule: shipment updated}
+  RULE1 --> T1[Step Functions / SQS]
+  RULE2 --> T2[Alerting / remediation]
+  RULE3 --> T3[Notification service]
+```
+
+EventBridge routes events based on event patterns and targets. It is not a replacement for a work queue when a consumer needs explicit queue depth, visibility timeout and long-lived backlog control.
+
+
 ## 10. Key takeaways
 - SQS buffers work; SNS broadcasts; EventBridge routes events.
 - At-least-once delivery means consumers should be idempotent.
