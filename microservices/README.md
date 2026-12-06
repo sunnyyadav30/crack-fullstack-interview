@@ -1,111 +1,119 @@
 # Microservices — Learning Roadmap
 
-A comprehensive, interview-oriented guide to designing, building, securing, testing and operating microservices-based applications. The track progresses from architectural foundations to distributed data consistency, resilience, platform operations and enterprise-scale architecture.
+A comprehensive, interview-oriented guide to designing, building, securing, testing and operating microservices-based applications. The curriculum progresses from architectural foundations to distributed systems, data consistency, messaging, production operations and enterprise-scale architecture.
 
-The curriculum contains **24 focused chapters** organized into four difficulty levels. Each chapter owns a distinct subject; topics are cross-referenced rather than repeatedly re-explained in multiple chapters.
+The curriculum contains **42 chapters** organized into four learning levels. Each chapter has a distinct scope; related concepts are cross-referenced to avoid repeated explanations. The emphasis is on understanding internal behavior, practical design decisions and production trade-offs—not memorizing definitions.
 
 ## Learning path
 
 | Level | Focus | Chapters |
 |---|---|---:|
-| Beginner | Architecture foundations, decomposition, service boundaries and communication | 5 |
-| Intermediate | API design, messaging, data ownership, transactions and service integration | 7 |
-| Advanced | Resilience, security, observability, testing, deployment and operations | 7 |
-| Expert | Architecture evolution, scale, governance, migration and system design | 5 |
-| **Total** | | **24** |
+| Beginner | Architecture foundations, domain modeling and service boundaries | 7 |
+| Intermediate | APIs, communication, messaging and integration | 13 |
+| Advanced | Distributed data, consistency, security, resilience and testing | 13 |
+| Expert | Kubernetes, platform operations, reliability and architecture leadership | 9 |
+| **Total** | | **42** |
 
 ## Table of contents
 
-### 01 — Beginner
+### 01 — Beginner: Microservices foundations
 
 1. [Introduction to Microservices Architecture](01-beginner/01-introduction-to-microservices-architecture.md)
-2. [Monolithic, Modular Monolith and Microservices Architecture](01-beginner/02-monolith-modular-monolith-and-microservices.md)
-3. [Microservice Decomposition and Domain-Driven Design Fundamentals](01-beginner/03-service-decomposition-and-domain-driven-design.md)
-4. [Service Boundaries, Bounded Contexts and Database Ownership](01-beginner/04-service-boundaries-bounded-contexts-and-data-ownership.md)
-5. [Microservices Communication Fundamentals](01-beginner/05-microservices-communication-fundamentals.md)
+2. [Monolith, Modular Monolith and Microservices](01-beginner/02-monolith-modular-monolith-and-microservices.md)
+3. [Microservices Principles and Design Trade-offs](01-beginner/03-microservices-principles-and-design-tradeoffs.md)
+4. [Domain-Driven Design: Strategic Design](01-beginner/04-domain-driven-design-strategic-design.md)
+5. [Domain-Driven Design: Tactical Design](01-beginner/05-domain-driven-design-tactical-design.md)
+6. [Service Decomposition and Context Mapping](01-beginner/06-service-decomposition-and-context-mapping.md)
+7. [Service Boundaries, Autonomy and Ownership](01-beginner/07-service-boundaries-autonomy-and-ownership.md)
 
-### 02 — Intermediate
+### 02 — Intermediate: Communication and integration
 
-6. [Synchronous Communication: REST, HTTP, gRPC and GraphQL](02-intermediate/06-synchronous-communication-rest-grpc-and-graphql.md)
-7. [API Gateway, Backend for Frontend and Edge Responsibilities](02-intermediate/07-api-gateway-and-backend-for-frontend.md)
-8. [Service Discovery, Load Balancing and Traffic Management](02-intermediate/08-service-discovery-load-balancing-and-traffic-management.md)
-9. [Asynchronous Messaging and Event-Driven Microservices](02-intermediate/09-asynchronous-messaging-and-event-driven-microservices.md)
-10. [Data Management, Database per Service and Polyglot Persistence](02-intermediate/10-data-management-and-database-per-service.md)
-11. [Distributed Transactions, Saga and Transactional Outbox](02-intermediate/11-distributed-transactions-saga-and-outbox.md)
-12. [Event Contracts, Schema Evolution and Inter-Service Integration](02-intermediate/12-event-contracts-schema-evolution-and-integration.md)
+8. [Microservices Communication Fundamentals](02-intermediate/08-microservices-communication-fundamentals.md)
+9. [REST and HTTP API Design](02-intermediate/09-rest-and-http-api-design.md)
+10. [API Versioning and Lifecycle Management](02-intermediate/10-api-versioning-and-lifecycle-management.md)
+11. [gRPC and Protocol Buffers](02-intermediate/11-grpc-and-protocol-buffers.md)
+12. [GraphQL and Federation](02-intermediate/12-graphql-and-federation.md)
+13. [API Gateway and Backend for Frontend](02-intermediate/13-api-gateway-and-backend-for-frontend.md)
+14. [Service Discovery and Load Balancing](02-intermediate/14-service-discovery-and-load-balancing.md)
+15. [Event-Driven Architecture Fundamentals](02-intermediate/15-event-driven-architecture-fundamentals.md)
+16. [Apache Kafka Architecture and Internals](02-intermediate/16-apache-kafka-architecture-and-internals.md)
+17. [Kafka Producers, Consumers and Processing](02-intermediate/17-kafka-producers-consumers-and-processing.md)
+18. [RabbitMQ Architecture and Internals](02-intermediate/18-rabbitmq-architecture-and-internals.md)
+19. [Reliable Messaging and Event Contracts](02-intermediate/19-reliable-messaging-and-event-contracts.md)
+20. [Integration Patterns and Real-Time Communication](02-intermediate/20-integration-patterns-and-real-time-communication.md)
 
-### 03 — Advanced
+### 03 — Advanced: Data, distributed systems and security
 
-13. [Microservice Resilience: Timeouts, Retries, Circuit Breakers and Bulkheads](03-advanced/13-microservice-resilience-patterns.md)
-14. [Distributed Security: Identity, Authentication, Authorization and Zero Trust](03-advanced/14-distributed-security-and-zero-trust.md)
-15. [Observability: Centralized Logging, Metrics and Distributed Tracing](03-advanced/15-observability-logging-metrics-and-tracing.md)
-16. [Microservices Testing: Unit, Integration, Contract and End-to-End](03-advanced/16-microservices-testing-and-contract-testing.md)
-17. [Deployment and Runtime Architecture: Containers, Orchestration and Release Strategies](03-advanced/17-deployment-containers-orchestration-and-release-strategies.md)
-18. [Performance, Scalability, Caching and Rate Limiting](03-advanced/18-performance-scalability-caching-and-rate-limiting.md)
-19. [Microservices Reliability Engineering: SLOs, Failure Handling and Disaster Recovery](03-advanced/19-reliability-engineering-and-disaster-recovery.md)
+21. [Data Management and Database per Service](03-advanced/21-data-management-and-database-per-service.md)
+22. [Distributed Data Architecture](03-advanced/22-distributed-data-architecture.md)
+23. [Distributed Systems Fundamentals](03-advanced/23-distributed-systems-fundamentals.md)
+24. [Distributed Coordination and Consensus](03-advanced/24-distributed-coordination-and-consensus.md)
+25. [Distributed Transactions and Consistency Patterns](03-advanced/25-distributed-transactions-and-consistency-patterns.md)
+26. [CQRS and Event Sourcing](03-advanced/26-cqrs-and-event-sourcing.md)
+27. [Schema Evolution, CDC and Data Migration](03-advanced/27-schema-evolution-cdc-and-data-migration.md)
+28. [Distributed Identity and Authentication](03-advanced/28-distributed-identity-and-authentication.md)
+29. [Service-to-Service Security and Zero Trust](03-advanced/29-service-to-service-security-and-zero-trust.md)
+30. [Distributed Configuration and Feature Management](03-advanced/30-distributed-configuration-and-feature-management.md)
+31. [Microservices Resilience Patterns](03-advanced/31-microservices-resilience-patterns.md)
+32. [Observability and OpenTelemetry](03-advanced/32-observability-and-opentelemetry.md)
+33. [Microservices Testing Strategies](03-advanced/33-microservices-testing-strategies.md)
 
-### 04 — Expert
+### 04 — Expert: Production, scale and architecture leadership
 
-20. [Microservices Architecture Patterns: CQRS, Event Sourcing and Materialized Views](04-expert/20-cqrs-event-sourcing-and-materialized-views.md)
-21. [Enterprise Microservices Architecture: Multi-Tenancy, Governance and Platform Engineering](04-expert/21-enterprise-architecture-multitenancy-and-governance.md)
-22. [Microservices Migration, Strangler Fig and Legacy Modernization](04-expert/22-microservices-migration-and-strangler-fig.md)
-23. [Microservices System Design and Architecture Interviews](04-expert/23-microservices-system-design-and-architecture-interviews.md)
-24. [Microservices at Scale: Trade-offs, Architecture Evolution and Technical Leadership](04-expert/24-microservices-at-scale-and-technical-leadership.md)
+34. [Containers and Kubernetes Architecture](04-expert/34-containers-and-kubernetes-architecture.md)
+35. [Kubernetes for Microservices](04-expert/35-kubernetes-for-microservices.md)
+36. [Service Mesh Architecture](04-expert/36-service-mesh-architecture.md)
+37. [Deployment and Release Strategies](04-expert/37-deployment-and-release-strategies.md)
+38. [Performance and Scalability Engineering](04-expert/38-performance-and-scalability-engineering.md)
+39. [Reliability Engineering and Disaster Recovery](04-expert/39-reliability-engineering-and-disaster-recovery.md)
+40. [Enterprise Architecture and Platform Engineering](04-expert/40-enterprise-architecture-and-platform-engineering.md)
+41. [Microservices Migration and Modernization](04-expert/41-microservices-migration-and-modernization.md)
+42. [Microservices System Design and Architecture Interviews](04-expert/42-microservices-system-design-and-architecture-interviews.md)
 
 ## Curriculum coverage
 
-The 24 chapters deliberately cover the full lifecycle of service-oriented application engineering:
-
-- **Architecture foundations:** monoliths, modular monoliths, microservices, service granularity, decomposition, domain-driven design, bounded contexts and service ownership.
-- **Communication:** synchronous request/response, REST, HTTP, gRPC, GraphQL, API Gateway, BFF, service discovery, load balancing and traffic routing.
-- **Asynchronous systems:** queues, publish/subscribe, event-driven architecture, delivery guarantees, ordering, idempotency, dead-letter queues and replay.
-- **Data consistency:** database per service, polyglot persistence, data ownership, cross-service queries, distributed transactions, Saga, outbox and inbox patterns.
-- **Contracts and integration:** API and event contracts, schema/version evolution, consumer-driven contract testing and compatibility.
-- **Resilience:** deadlines, timeouts, retries with backoff and jitter, circuit breakers, bulkheads, rate limits, backpressure, fallbacks and graceful degradation.
-- **Security:** service identity, workload authentication, OAuth 2.0/OIDC concepts, JWT validation, mTLS, authorization propagation, secrets, least privilege and zero-trust principles.
-- **Operations:** logs, metrics, traces, correlation and trace context, SLI/SLO, alerting, incident response and reliability engineering.
-- **Quality engineering:** unit, component, integration, contract, end-to-end, performance, chaos and failure testing.
-- **Delivery and runtime:** containers, orchestration concepts, service configuration, health checks, rolling, blue/green and canary deployments, rollbacks and backward-compatible database changes.
-- **Performance and scale:** horizontal scaling, capacity, caching, connection pools, fan-out, request amplification, rate limiting and cost/complexity trade-offs.
-- **Advanced data and architecture:** CQRS, event sourcing, materialized views, multi-tenancy, governance, platform engineering and architecture evolution.
-- **Real-world engineering:** strangler migrations, system design cases, production failure analysis, architecture decision records and technical leadership.
+- **Architecture and domain modeling:** architecture styles, microservice principles, strategic and tactical DDD, bounded contexts, context mapping, decomposition and service ownership.
+- **Communication and APIs:** synchronous and asynchronous communication, REST, HTTP API design, versioning, gRPC, Protocol Buffers, GraphQL Federation, gateways, discovery and load balancing.
+- **Messaging and integration:** event-driven architecture, Kafka, RabbitMQ, delivery semantics, ordering, retries, dead-letter handling, event contracts, webhooks and real-time communication.
+- **Data and consistency:** database-per-service, polyglot persistence, sharding, partitioning, replication, CAP/PACELC, consistency models, coordination, consensus, Saga, 2PC, outbox, inbox, CQRS, event sourcing and CDC.
+- **Security and configuration:** OAuth 2.0, OpenID Connect, JWT, token exchange, workload identity, mTLS, authorization, secrets, zero trust, dynamic configuration and feature flags.
+- **Production engineering:** resilience, backpressure, load shedding, observability, OpenTelemetry, testing, Kubernetes, service mesh, release strategies, performance, SLOs, chaos engineering and disaster recovery.
+- **Enterprise architecture:** multi-tenancy, platform engineering, governance, FinOps, migration, modernization and architecture interviews.
 
 ## Chapter learning standard
 
-Every chapter must provide meaningful learning material rather than a list of definitions. Depending on the subject, chapters include:
+Every chapter must provide meaningful learning material, not a glossary of definitions. Depending on the subject, chapters should include:
 
-1. **Learning objectives and prerequisites** with clear expected outcomes.
-2. **Conceptual explanations** covering what the concept is, why it exists and when it is useful.
-3. **Internal workings** explaining request lifecycles, data flow, state transitions or protocol behavior step by step.
-4. **Architecture diagrams** using Mermaid where they materially improve understanding.
-5. **Practical examples** with language-neutral examples and Node.js/TypeScript examples where useful.
-6. **Real-world scenarios** showing how services interact and what happens during normal and failure paths.
-7. **Trade-offs and alternatives** including when not to use a pattern.
-8. **Security and production considerations** appropriate to the topic.
-9. **Common mistakes and troubleshooting** with root causes and corrective approaches.
-10. **Interview questions and answers** with explanations, reasoning, alternatives and failure cases.
-11. **Practical exercises** with concrete tasks and validation criteria.
-12. **Key takeaways and authoritative references.**
+1. Learning objectives and prerequisites.
+2. Beginner-to-advanced explanations appropriate to the chapter's level.
+3. Internal workings and step-by-step lifecycle or data flow.
+4. Mermaid architecture, sequence or state diagrams where useful.
+5. Practical examples and code/configuration where relevant.
+6. Real-world scenarios, including normal and failure paths.
+7. Advantages, disadvantages, alternatives and design trade-offs.
+8. Security, reliability and operational considerations.
+9. Best practices, common mistakes and troubleshooting.
+10. Chapter-specific interview questions with explanatory answers.
+11. Practical exercises with clear validation criteria.
+12. Key takeaways and authoritative references.
 
-Each chapter will have a dedicated, substantial interview Q&A section. Questions must be specific to the chapter and answers must explain reasoning, alternatives and failure cases. Avoid duplicate questions across chapters.
-
-Depth increases by folder: Beginner explains fundamentals; Intermediate applies patterns; Advanced examines production behavior and trade-offs; Expert handles large-scale architecture and organizational decisions. Chapters do not repeat all four levels internally.
+Depth increases by level: Beginner establishes concepts; Intermediate applies communication and integration patterns; Advanced explains distributed behavior and production constraints; Expert focuses on platform operation, scale and organization-wide decisions. Do not repeat an entire topic in multiple chapters—explain it fully once and cross-reference it elsewhere.
 
 ## Scope boundaries and cross-references
 
-This subject focuses on **microservices architecture and engineering practices**. Related repository tracks retain ownership of their deeper material:
+This track focuses on **microservices architecture and engineering practices**. Related repository tracks retain ownership of their deeper material:
 
-- [Node.js](../nodejs/README.md): Node runtime, event loop, streams, worker threads and framework-specific implementation. This track may use Node.js/TypeScript examples without re-teaching runtime internals.
+- [Node.js](../nodejs/README.md): Node runtime, event loop, streams, worker threads and framework internals. Microservices chapters may use Node.js/TypeScript examples without re-teaching runtime internals.
 - [PostgreSQL & SQL](../postgresql-sql/README.md): SQL syntax, PostgreSQL storage, indexes, MVCC and database internals. This track focuses on service-level data ownership and distributed consistency.
-- [Cloud Computing](../cloud-computing/README.md): provider-neutral infrastructure abstractions, virtualization and cloud foundations.
-- [Amazon Web Services](../aws/README.md): AWS-specific services, configuration and implementation. This track uses provider-neutral patterns and may show AWS as a clearly labelled example.
-- [Web Security](../web-security/README.md): browser and application vulnerabilities. This track focuses on service-to-service identity, trust boundaries and distributed authorization.
-- [Web Fundamentals](../web-fundamentals/README.md): HTTP, DNS, TCP and TLS fundamentals. This track explains their role in service communication without duplicating protocol foundations.
-- [System Design](../README.md#15-system-design): general large-scale system design concepts. This track focuses on decomposition and interactions among independently deployable services.
+- [Cloud Computing](../cloud-computing/README.md): provider-neutral infrastructure abstractions and cloud foundations.
+- [Amazon Web Services](../aws/README.md): AWS-specific services and implementation. This track uses provider-neutral patterns and may show AWS as a clearly labelled example.
+- [Web Security](../web-security/README.md): browser and application vulnerabilities. This track focuses on service identity, trust boundaries and distributed authorization.
+- [Web Fundamentals](../web-fundamentals/README.md): HTTP, DNS, TCP and TLS foundations. This track explains their role in service communication without duplicating protocol fundamentals.
+- [System Design](../README.md#15-system-design): general large-scale system design. This track focuses on boundaries and interactions among independently deployable services.
 
 ## Recommended learning order
 
-Follow **Beginner → Intermediate → Advanced → Expert**. Understand service boundaries and data ownership before selecting communication or deployment patterns. Learn failure semantics before designing retries and distributed workflows. Apply the patterns through exercises before moving to architecture-level discussions.
+Follow **Beginner → Intermediate → Advanced → Expert**. Understand domain boundaries and data ownership before selecting communication or deployment patterns. Learn delivery semantics and distributed failure before designing workflows and retries. Apply the concepts through exercises before moving to architecture-level case studies.
 
 ## Official and authoritative references
 
@@ -116,9 +124,12 @@ Follow **Beginner → Intermediate → Advanced → Expert**. Understand service
 - [Microservices.io — Pattern Language](https://microservices.io/patterns/index.html)
 - [OpenAPI Specification](https://spec.openapis.org/oas/latest.html)
 - [gRPC Documentation](https://grpc.io/docs/)
+- [Apache Kafka Documentation](https://kafka.apache.org/documentation/)
+- [RabbitMQ Documentation](https://www.rabbitmq.com/docs)
 - [CloudEvents Specification](https://cloudevents.io/)
 - [OpenTelemetry Documentation](https://opentelemetry.io/docs/)
 - [OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700)
+- [Kubernetes Documentation](https://kubernetes.io/docs/)
 - [Google Site Reliability Engineering](https://sre.google/sre-book/table-of-contents/)
 
 ---
