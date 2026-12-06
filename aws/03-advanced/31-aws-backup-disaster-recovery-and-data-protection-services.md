@@ -175,6 +175,42 @@ Define:
 4. Restore a backup into an isolated environment and record the full recovery time.
 5. Write a runbook for a regional outage, including failover, write fencing and failback.
 
+## Additional diagrams: immutability and recovery objectives
+
+### Backup protection layers
+
+```mermaid
+flowchart TD
+  PROD[Production workload account] --> PLAN[Central backup plan]
+  PLAN --> VAULT[Recovery points in backup vault]
+  VAULT --> COPY[Cross-account copy]
+  COPY --> LOCK[Vault Lock / deletion protection]
+  LOCK --> KEY[KMS key and recovery role protection]
+  KEY --> TEST[Scheduled restore tests]
+  TEST --> EVIDENCE[Recovery evidence and compliance]
+```
+
+The vault, KMS key, backup role and restore environment are all part of the recovery system. Protecting only the backup objects leaves other critical deletion or access paths exposed.
+
+### Map workload requirements to recovery strategy
+
+```mermaid
+flowchart TD
+  REQ[Define RPO and RTO] --> DATA{How much data loss is acceptable?}
+  DATA -->|Hours or more| BACKUP[Frequent backup and restore]
+  DATA -->|Minutes| COPY[Frequent snapshots / cross-Region copies]
+  DATA -->|Near-zero target| REPL[Replication with consistency controls]
+  BACKUP --> TIME[Measure restore and validation time]
+  COPY --> TIME
+  REPL --> TIME
+  TIME --> TEST[Run recovery exercise]
+  TEST -->|Miss target| DESIGN[Improve frequency, capacity or automation]
+  DESIGN --> REQ
+```
+
+A near-zero RPO target usually requires replication or another continuously synchronized design, but replication alone is not a backup. Preserve independent recovery points for logical corruption and destructive events.
+
+
 ## 13. Key takeaways
 - Backups, replication and DR solve different problems.
 - Separate backup administration from workload administration.
