@@ -63,12 +63,18 @@ Use the diagram to explain ownership and the control/data path. For a production
 A SaaS analytics product starts with shared tenant partitions. Each request carries a verified tenant context; all database queries, cache keys and object paths include tenant scope. A high-volume customer is moved to a dedicated cell through snapshot plus change-data capture, followed by validation and routing cutover. The placement directory records the tenant's region and cell.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Client
+  participant Auth
+  participant Router as Tenant Placement Router
+  participant Cell as Tenant Cell
+  participant Meter as Usage Meter
+  Client->>Auth: Authenticate
+  Auth-->>Client: Verified subject and tenant claims
+  Client->>Router: Request with verified identity
+  Router->>Cell: Route to assigned shared or dedicated cell
+  Cell->>Meter: Record tenant-scoped resource usage
+  Cell-->>Client: Tenant-authorized response
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
