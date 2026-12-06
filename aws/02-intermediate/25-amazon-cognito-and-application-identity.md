@@ -170,6 +170,45 @@ A backend authenticates the user, authorizes the target object and issues a narr
 4. Compare direct-to-S3 presigned uploads with backend-proxied uploads.
 5. Design user lifecycle flows for sign-up, MFA, recovery, disablement and account deletion.
 
+## Additional identity architecture diagrams
+
+### User Pool and Identity Pool responsibilities
+
+```mermaid
+flowchart TB
+  USER[Application user] --> AUTH[Cognito User Pool]
+  AUTH --> TOK[OIDC ID and access tokens]
+  TOK --> API[Backend API]
+  TOK --> FED[Optional identity federation path]
+  FED --> IDP[Cognito Identity Pool]
+  IDP --> STS[AWS STS]
+  STS --> CREDS[Temporary AWS credentials]
+  CREDS --> RES[Scoped AWS resource access]
+  API --> ROLE[Backend workload IAM role]
+  ROLE --> DATA[(Application data and AWS services)]
+```
+
+The common backend pattern uses the backend's IAM role for AWS access. An Identity Pool is an optional design when the client itself needs temporary AWS credentials for specifically authorized resources.
+
+### Authorization code with PKCE
+
+```mermaid
+sequenceDiagram
+  participant APP as Public client
+  participant AUTH as Cognito authorization endpoint
+  participant TOKEN as Cognito token endpoint
+  APP->>APP: Generate code verifier and challenge
+  APP->>AUTH: Authorization request + challenge
+  AUTH-->>APP: Redirect with authorization code
+  APP->>TOKEN: Code + verifier
+  TOKEN->>TOKEN: Verify PKCE challenge
+  TOKEN-->>APP: Tokens
+  APP->>APP: Validate token context before use
+```
+
+PKCE protects the authorization-code exchange; it does not replace token validation, redirect URI protection or application authorization.
+
+
 ## 11. Key takeaways
 - Cognito User Pools authenticate application users; IAM authorizes AWS API actions.
 - ID, access and refresh tokens have different purposes.
