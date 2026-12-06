@@ -64,18 +64,20 @@ A public API applies a per-tenant token bucket with a burst capacity and sustain
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant Client
+  participant Gateway
+  participant Counter as Atomic Quota Store
+  participant API
+  Client->>Gateway: Request + authenticated identity
+  Gateway->>Counter: Consume token / increment window
+  alt Limit available
+    Counter-->>Gateway: Allow
+    Gateway->>API: Forward within concurrency budget
+    API-->>Client: Response
+  else Limit exceeded
+    Counter-->>Gateway: Deny
+    Gateway-->>Client: 429 + retry guidance
+  end
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
