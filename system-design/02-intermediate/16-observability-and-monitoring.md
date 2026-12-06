@@ -65,18 +65,17 @@ For checkout, instrument request rate, payment authorization errors, P95/P99 dur
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant Client
+  participant API
+  participant DB
+  participant Queue
+  participant Worker
+  Client->>API: Request with trace context
+  API->>DB: Query (child span)
+  API->>Queue: Publish event (trace context)
+  Queue->>Worker: Deliver event
+  Worker->>DB: Apply state transition
+  Note over API,Worker: Metrics, logs and spans share correlation context
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
