@@ -119,6 +119,79 @@ Keep databases private and allow only required application-to-database traffic. 
 3. Compare VPC peering, Transit Gateway and PrivateLink for three connectivity scenarios.
 4. Troubleshoot a hypothetical connection failure using routes, security groups, NACLs and flow logs.
 
+## Architecture diagrams: VPC routing and security paths
+
+### Public and private subnet topology across Availability Zones
+
+```mermaid
+flowchart TB
+  INTERNET((Internet)) --> IGW[Internet Gateway]
+  subgraph VPC[VPC CIDR]
+    subgraph AZA[Availability Zone A]
+      PA[Public subnet A: ALB / NAT]
+      PRA[Private app subnet A]
+      DBA[Isolated data subnet A]
+    end
+    subgraph AZB[Availability Zone B]
+      PB[Public subnet B: ALB / NAT]
+      PRB[Private app subnet B]
+      DBB[Isolated data subnet B]
+    end
+    PA --> PRA
+    PB --> PRB
+    PRA --> DBA
+    PRB --> DBB
+  end
+  IGW --> PA
+  IGW --> PB
+  PRA --> NA[NAT Gateway A]
+  PRB --> NB[NAT Gateway B]
+  NA --> IGW
+  NB --> IGW
+```
+
+A subnet is public when its route table has a route to an Internet Gateway and the workload has the required public addressing and security configuration. A private subnet may use a NAT Gateway for outbound IPv4 internet access; the NAT Gateway does not permit unsolicited inbound internet connections.
+
+### Packet path and security evaluation
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant IGW as Internet Gateway
+  participant ALB as ALB
+  participant APP as Application target
+  participant DB as Database
+  C->>IGW: HTTPS request
+  IGW->>ALB: Route to public subnet
+  Note over ALB: Subnet NACL and ALB security group
+  ALB->>APP: Forward to target port
+  Note over APP: App subnet route, NACL and target security group
+  APP->>DB: Database connection
+  Note over DB: DB security group permits app security group
+  DB-->>APP: Query response
+  APP-->>ALB: HTTP response
+  ALB-->>C: HTTPS response
+```
+
+Security groups are stateful and attached to network interfaces; NACLs are stateless subnet-level filters. Return traffic and ephemeral ports therefore need different consideration for NACLs.
+
+### VPC connectivity decision flow
+
+```mermaid
+flowchart TD
+  A[Need connectivity to AWS service or another network?] --> B{AWS service access?}
+  B -->|Yes| C{S3 or DynamoDB gateway endpoint?}
+  C -->|Yes| G[Gateway VPC endpoint]
+  C -->|No| I[Interface endpoint / PrivateLink]
+  B -->|No| D{Another VPC or many networks?}
+  D -->|Single simple VPC pair| P[VPC peering]
+  D -->|Many VPCs / transitive routing| T[Transit Gateway]
+  D -->|On-premises| H[Site-to-Site VPN or Direct Connect]
+```
+
+Choose connectivity based on routing scale, transitivity, address overlap, availability and cost. Peering is not transitive; Transit Gateway is designed for hub-and-spoke connectivity.
+
+
 ## 11. Key takeaways
 - A VPC is regional; each subnet belongs to one AZ.
 - Public/private subnet classification depends on routes and addressing.
