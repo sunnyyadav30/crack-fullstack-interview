@@ -69,18 +69,16 @@ In a multi-tenant invoice API, a valid access token identifies the subject and t
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant User
+  participant IdP as Identity Provider
+  participant API
+  participant Policy as Resource Policy
+  User->>IdP: Authenticate with PKCE
+  IdP-->>User: Short-lived access token
+  User->>API: Request with bearer token
+  API->>API: Verify issuer, audience, signature and expiry
+  API->>Policy: Check action, tenant and resource ownership
+  Policy-->>API: Allow or deny
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
