@@ -24,10 +24,10 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 12 | [Cloud Computing](cloud-computing/README.md) | Cloud Models, Scalability, Availability, Fault Tolerance |
 | 13 | [Amazon Web Services (AWS)](#13-amazon-web-services-aws) | IAM, EC2, S3, Lambda, VPC, RDS, CloudFront |
 | 14 | [Microservices](#14-microservices) | Service Communication, API Gateway, Saga, Resilience |
-| 15 | [System Design](#15-system-design) | Scalability, Distributed Systems, Caching, Sharding, Architecture |
+| 15 | [System Design](system-design/README.md) | 40 chapters: Requirements, Architecture, Scalability, Distributed Systems, Reliability, Global Systems and Real-World Design |
 | 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
 
-> **Repository status:** Ten subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, and PostgreSQL & SQL. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. The remaining six topics are part of the learning roadmap.
+> **Repository status:** Ten subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, and PostgreSQL & SQL. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. System Design has an approved 40-chapter roadmap, with Chapter 01 and its table of contents published. The remaining five topics are part of the learning roadmap.
 
 ### Learning Levels
 
@@ -190,18 +190,12 @@ Each developed subject organizes its chapters into four difficulty-based folders
 - Expert architecture: CQRS, event sourcing, multi-tenancy, platform governance, strangler migrations and system design.
 
 ### 15. System Design
-- System Design Fundamentals
-- Functional and Non-Functional Requirements
-- Scalability and Availability
-- Load Balancing
-- Caching
-- Database Sharding and Replication
-- Message Queues
-- Distributed Systems
-- CAP Theorem
-- Consistent Hashing
-- Rate Limiting
-- Designing Real-World Systems
+- [System Design learning roadmap](system-design/README.md) — 40 chapters across Beginner, Intermediate, Advanced and Expert levels.
+- Foundations: requirements engineering, capacity estimation, networking, APIs and application architecture.
+- Core components: scalability, load balancing, caching, CDNs, databases, messaging, object storage and real-time systems.
+- Distributed systems: CAP, consistency, consensus, sharding, replication, transactions, event-driven architecture and stream processing.
+- Production architecture: security, observability, resilience, disaster recovery, multi-region design, multi-tenancy and cost optimization.
+- Interview preparation: design methodology, real-world application architectures and staff-level architecture leadership.
 
 ### 16. Data Structures & Algorithms (DSA)
 - Time and Space Complexity
