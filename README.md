@@ -27,7 +27,7 @@ Navigate through the subjects currently developed in this repository. Each subje
 | 15 | [System Design](system-design/README.md) | 40 chapters: Requirements, Architecture, Scalability, Distributed Systems, Reliability, Global Systems and Real-World Design |
 | 16 | [Data Structures & Algorithms](#16-data-structures--algorithms-dsa) | Arrays, Trees, Graphs, Sorting, Searching, Dynamic Programming |
 
-> **Repository status:** Ten subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, and PostgreSQL & SQL. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. System Design has an approved 40-chapter roadmap, with Chapter 01 and its table of contents published. The remaining five topics are part of the learning roadmap.
+> **Repository status:** Ten subjects have completed chapter roadmaps and learning tracks: Web Fundamentals, HTML & CSS, JavaScript, TypeScript, React, Next.js, Node.js, Web Optimization, Web Security, and PostgreSQL & SQL. Web Accessibility has an approved eight-chapter roadmap, with chapter content being developed incrementally. System Design has a completed 40-chapter learning track. Web Accessibility is being developed incrementally, and the remaining five topics are part of the learning roadmap.
 
 ### Learning Levels
 
