@@ -64,18 +64,19 @@ A product page depends on catalog, recommendations and reviews. Catalog is criti
 
 ~~~mermaid
 sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+  participant API
+  participant Pool as Isolated Dependency Pool
+  participant Service as Downstream Service
+  API->>Pool: Acquire bounded slot
+  Pool->>Service: Call with deadline
+  alt Healthy response
+    Service-->>API: Success
+  else Timeout / repeated failure
+    Service--xAPI: No timely response
+    API->>API: Open circuit breaker
+    API->>API: Safe fallback or reject
+  end
+  Note over API,Pool: Retry only within budget and when operation is safe
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
