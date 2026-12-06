@@ -62,12 +62,14 @@ An order system may store orders and line items in a relational database because
 
 ~~~mermaid
 flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+  App[Application] --> SQL[(Relational DB)]
+  App --> KV[(Key-Value Store)]
+  App --> Obj[(Object Storage)]
+  App --> Search[(Search Index)]
+  SQL -->|CDC / events| Search
+  SQL -->|Metadata reference| Obj
+  KV -->|Derived hot values| App
+  Search -->|Candidate IDs| App
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
