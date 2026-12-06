@@ -62,12 +62,16 @@ Use the diagram to explain ownership and the control/data path. For a production
 For a URL shortener, first clarify create/redirect, custom aliases, expiry, analytics and abuse controls. Estimate redirects dominate writes. Define POST /urls and GET /{code}, an idempotent creation contract if needed, and a mapping model. HLD includes API, key generation, database and cache. Deep-dive into key collisions, hot links, cache invalidation, abuse prevention and regional redirect latency. Avoid designing a global multi-region write system unless the requirements justify it.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Candidate
+  participant Interviewer
+  Candidate->>Interviewer: Restate problem and clarify scope
+  Interviewer-->>Candidate: Confirm users and constraints
+  Candidate->>Interviewer: State NFRs and capacity assumptions
+  Candidate->>Interviewer: Propose APIs, data model and HLD
+  Interviewer-->>Candidate: Add scale or failure constraint
+  Candidate->>Interviewer: Adapt design and explain trade-offs
+  Candidate-->>Interviewer: Summarize risks and open questions
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
