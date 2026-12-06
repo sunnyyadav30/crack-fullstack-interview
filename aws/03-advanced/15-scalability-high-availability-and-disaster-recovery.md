@@ -85,6 +85,61 @@ Run restore tests, AZ game days and regional recovery exercises. Measure achieve
 3. Build a restore-test checklist for RDS and S3 data.
 4. Map hidden dependencies that could prevent regional recovery.
 
+## Architecture diagrams: availability and disaster recovery
+
+### Multi-AZ application availability
+
+```mermaid
+flowchart TB
+  USER[Users] --> DNS[Route 53]
+  DNS --> ALB[Regional load balancer]
+  ALB --> A1[Application targets AZ A]
+  ALB --> A2[Application targets AZ B]
+  A1 --> DB[(Multi-AZ database)]
+  A2 --> DB
+  A1 --> CACHE[Shared / replicated cache as designed]
+  A2 --> CACHE
+  A1 --> OBJ[(S3 regional object storage)]
+  A2 --> OBJ
+```
+
+High availability requires the application, data, network and dependencies to tolerate the intended failure. A Multi-AZ database alone does not make a single-AZ application highly available.
+
+### Disaster recovery strategy spectrum
+
+```mermaid
+flowchart LR
+  B[Backup and restore] --> P[Pilot light]
+  P --> W[Warm standby]
+  W --> A[Multi-site active / active]
+  B -. lower standby cost, slower recovery .-> RTO1[Longer RTO]
+  A -. higher complexity and cost .-> RTO2[Shorter potential RTO]
+```
+
+This is a conceptual spectrum, not a guarantee of recovery times. Actual RTO/RPO depend on data replication, automation, capacity, DNS/client behavior, dependencies and tested runbooks.
+
+### Regional failover as an operational workflow
+
+```mermaid
+sequenceDiagram
+  participant MON as Monitoring
+  participant OPS as Incident commander
+  participant DR as Recovery Region
+  participant DNS as Traffic routing
+  participant USERS as Clients
+  MON->>OPS: Detect regional impact
+  OPS->>OPS: Assess failover criteria and data state
+  OPS->>DR: Promote / activate recovery services
+  DR-->>OPS: Validate application and dependencies
+  OPS->>DNS: Shift traffic when approved
+  DNS-->>USERS: New DNS routing answer
+  USERS->>DR: Reconnect and resume workload
+  Note over OPS,DR: Reconcile writes and plan failback
+```
+
+Failover is not just changing DNS. It includes data consistency decisions, write fencing, capacity validation, dependency activation, communication and a controlled failback plan.
+
+
 ## 10. Key takeaways
 - Availability requires end-to-end dependency design.
 - RTO and RPO are business objectives that need technical validation.
