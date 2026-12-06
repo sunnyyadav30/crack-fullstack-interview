@@ -68,13 +68,19 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 Suppose an API has a 300 ms P95 objective. DNS and connection setup may be amortized by connection reuse, leaving an application budget for authentication, database access and downstream calls. If two downstream calls are sequential and each consumes 120 ms at P95, the API can exceed its budget before local processing. Parallelizing independent calls may reduce elapsed time, but increases concurrent load and makes tail behavior depend on the slowest dependency.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant Client
+  participant DNS
+  participant Edge as Edge / TLS
+  participant API
+  participant DB as Database
+  Client->>DNS: Resolve hostname
+  DNS-->>Client: Address
+  Client->>Edge: Establish secure connection
+  Edge->>API: Forward HTTP request
+  API->>DB: Query with bounded deadline
+  DB-->>API: Result
+  API-->>Client: Response
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
