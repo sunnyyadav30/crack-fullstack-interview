@@ -96,6 +96,57 @@ A readiness review should cover:
 3. Write a FIS game-day hypothesis with blast-radius limits and abort criteria.
 4. Create a production-readiness checklist for a customer-facing API.
 
+## Architecture diagrams: retry safety and graceful degradation
+
+### Exponential backoff with jitter
+
+```mermaid
+sequenceDiagram
+  participant C as Client / worker
+  participant S as AWS service
+  C->>S: Request attempt 1
+  S-->>C: Throttling / transient failure
+  Note over C: Wait with exponential backoff + jitter
+  C->>S: Request attempt 2
+  S-->>C: Transient failure
+  Note over C: Longer bounded delay
+  C->>S: Request attempt 3
+  S-->>C: Success or terminal failure
+```
+
+Retries should be bounded, jittered and limited to retryable failures. Respect service retry guidance and avoid retrying non-idempotent operations without an idempotency strategy.
+
+### Circuit breaker and bulkhead isolation
+
+```mermaid
+stateDiagram-v2
+  [*] --> Closed
+  Closed --> Open: Failure threshold exceeded
+  Open --> HalfOpen: Recovery timeout
+  HalfOpen --> Closed: Probe succeeds
+  HalfOpen --> Open: Probe fails
+```
+
+A circuit breaker stops repeatedly calling an unhealthy dependency. Bulkheads isolate resource pools so one slow dependency cannot consume every thread, connection or concurrency slot.
+
+### Backpressure and graceful degradation
+
+```mermaid
+flowchart TD
+  IN[Incoming requests / events] --> LIMIT[Admission control]
+  LIMIT --> Q[Bounded queue]
+  Q --> WORKER[Worker pool]
+  WORKER --> DEP[Dependency]
+  DEP -->|Healthy| OK[Normal response]
+  DEP -->|Slow / failing| CB[Circuit breaker]
+  CB --> FALLBACK[Cached / reduced response]
+  CB --> REJECT[Reject or defer work]
+  REJECT --> RETRY[Bounded retry / DLQ]
+```
+
+A bounded queue prevents unbounded memory growth. Load shedding and degraded responses protect critical functionality when full service is impossible.
+
+
 ## 9. Key takeaways
 - Quotas are architecture constraints and must be planned early.
 - Retries require deadlines, backoff, jitter and idempotency.
