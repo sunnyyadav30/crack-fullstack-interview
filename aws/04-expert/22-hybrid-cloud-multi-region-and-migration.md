@@ -108,6 +108,58 @@ Rollback becomes harder after new writes occur on the target. Reverse replicatio
 3. Build a database migration cutover checklist with lag, validation and rollback.
 4. Classify five sample workloads using the 7R strategies.
 
+## Architecture diagrams: hybrid connectivity and migration
+
+### Hybrid network connectivity
+
+```mermaid
+flowchart LR
+  ONPREM[On-premises data center] --> CPE[Customer gateway]
+  CPE --> VPN[Site-to-Site VPN]
+  CPE --> DX[Direct Connect]
+  VPN --> TGW[Transit Gateway / Direct Connect gateway]
+  DX --> TGW
+  TGW --> VPC1[Workload VPC A]
+  TGW --> VPC2[Workload VPC B]
+  TGW --> SHARED[Shared services VPC]
+  DNS[Hybrid DNS resolver endpoints] <--> SHARED
+```
+
+VPN and Direct Connect provide different connectivity characteristics and resiliency models. Plan redundant links, routing, BGP, address management, DNS forwarding and failure behavior; a single circuit is not a resilient hybrid design.
+
+### Multi-Region active-passive architecture
+
+```mermaid
+flowchart TB
+  USERS[Users] --> ROUTE[Global traffic routing]
+  ROUTE --> PRIMARY[Primary Region]
+  ROUTE -. failover .-> SECONDARY[Recovery Region]
+  PRIMARY --> DB1[(Primary data store)]
+  DB1 -. replication / backup .-> DB2[(Recovery data store)]
+  PRIMARY --> APP1[Application fleet]
+  SECONDARY --> APP2[Warm standby / scaled recovery fleet]
+  OBS[Health and replication monitoring] --> ROUTE
+```
+
+The diagram hides the most important design questions: write ownership, replication lag, split-brain prevention, recovery capacity and failback. State the consistency and data-loss assumptions explicitly.
+
+### Migration wave and cutover
+
+```mermaid
+flowchart TD
+  DISC[Discover applications and dependencies] --> ASSESS[Assess 7R strategy and readiness]
+  ASSESS --> PILOT[Pilot migration wave]
+  PILOT --> VALID[Validate performance, security and data]
+  VALID --> CUT[Cut over production traffic]
+  CUT --> MON[Hypercare and monitoring]
+  MON --> DEC{Acceptance criteria met?}
+  DEC -->|Yes| OPT[Optimize and decommission source]
+  DEC -->|No| ROLLBACK[Execute rollback / recovery plan]
+```
+
+Cutover is a controlled state transition. Define data synchronization, write freeze or dual-write policy, DNS/client caching, validation, rollback authority and the point after which rollback is no longer safe.
+
+
 ## 9. Key takeaways
 - Hybrid connectivity requires routing, DNS, identity and security design.
 - Multi-Region adds consistency and operational complexity.
