@@ -102,6 +102,59 @@ Tag resources consistently, for example `Application`, `Environment`, `Owner`, `
 3. Build a monthly cost-control plan using Cost Explorer, Budgets and an owner notification process.
 4. Explain why an SCP deny cannot be overridden by an IAM allow in a member account.
 
+## Architecture diagrams: account governance and cost mechanics
+
+### Organization and account policy inheritance
+
+An AWS Organization establishes account groupings and organization-level guardrails. Policies attached higher in the hierarchy can affect accounts below them. SCPs constrain the maximum permissions available to principals in member accounts; they do not grant permissions.
+
+```mermaid
+flowchart TD
+  ORG[AWS Organization] --> ROOT[Organization root]
+  ROOT --> PROD[Production OU]
+  ROOT --> NONPROD[Non-production OU]
+  PROD --> P1[Production account A]
+  PROD --> P2[Production account B]
+  NONPROD --> DEV[Development account]
+  NONPROD --> SANDBOX[Sandbox account]
+  SCP1[SCP guardrails] -. attached at root / OU / account .-> ROOT
+  SCP2[Production-specific SCP] -.-> PROD
+  SCP3[Sandbox restrictions] -.-> SANDBOX
+```
+
+An SCP is a permission ceiling, not an allow-list by itself. Effective access also depends on IAM policies, resource policies, session controls and service-specific authorization.
+
+### Consolidated billing and cost allocation
+
+```mermaid
+flowchart LR
+  A1[Production account usage] --> BILL[Organizations consolidated billing]
+  A2[Development account usage] --> BILL
+  A3[Shared services account usage] --> BILL
+  BILL --> CUR[Cost and Usage data]
+  CUR --> TAG[Tags and cost categories]
+  TAG --> VIEW[Team / product cost views]
+  VIEW --> EXP[Cost Explorer and reports]
+  VIEW --> BUD[AWS Budgets and alerts]
+```
+
+Consolidated billing combines eligible charges for payment and analysis; it does not merge account resource boundaries. Shared charges and untagged usage may need explicit allocation rules.
+
+### Cost investigation as a feedback loop
+
+```mermaid
+flowchart TD
+  ALERT[Budget or anomaly alert] --> SCOPE[Identify account, service and time window]
+  SCOPE --> DIM[Break down by Region, usage type and resource]
+  DIM --> DRIVER[Find technical driver]
+  DRIVER --> CHANGE[Rightsize, optimize or remove waste]
+  CHANGE --> VERIFY[Verify health and subsequent spend]
+  VERIFY --> SCOPE
+```
+
+**Read the diagrams together:** the organization hierarchy defines ownership and guardrails; billing aggregates usage; cost investigation converts the bill into an engineering action. A budget notification is a signal, not a universal hard spending limit.
+
+
 ## 9. Key takeaways
 - Accounts provide important isolation and billing boundaries.
 - Organizations and OUs help scale governance across accounts.
