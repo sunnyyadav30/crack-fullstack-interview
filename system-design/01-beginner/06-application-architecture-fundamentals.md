@@ -60,13 +60,14 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 In a booking application, keep availability rules and reservation state transitions in a domain module. HTTP controllers translate requests into application commands. A repository interface hides persistence details. A payment adapter implements an outbound port. The application can initially deploy as one process while modules have explicit ownership and tests prevent cross-module table access.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+flowchart TD
+  HTTP[HTTP Controller] --> UseCase[Application Use Case]
+  UseCase --> Domain[Domain Rules]
+  UseCase --> Port[Repository Interface]
+  Adapter[SQL Repository Adapter] --> Port
+  Domain --> Tests[Domain Unit Tests]
+  Adapter --> DB[(Database)]
+  UseCase --> Integration[Integration Tests]
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
