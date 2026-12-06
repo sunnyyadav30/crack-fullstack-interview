@@ -152,6 +152,70 @@ Design controls for object size, content type, checksum, ownership, encryption, 
 3. Design a notification platform using API Gateway, EventBridge, SQS and Lambda.
 4. Review one architecture against scale, reliability, security, operations and cost.
 
+## Architecture diagrams: worked system-design flows
+
+### URL shortener reference architecture
+
+```mermaid
+flowchart LR
+  USER[Browser / client] --> CF[CloudFront / WAF]
+  CF --> API[API Gateway or ALB]
+  API --> WRITE[Create-short-link service]
+  WRITE --> DB[(DynamoDB: key to destination)]
+  USER --> RESOLVE[Short URL request]
+  RESOLVE --> CF
+  CF --> API
+  API --> READ[Redirect service]
+  READ --> CACHE[(ElastiCache)]
+  CACHE --> DB
+  READ --> REDIRECT[HTTP redirect]
+  WRITE --> EVENT[EventBridge / SQS]
+  EVENT --> ANALYTICS[Click analytics workers]
+  ANALYTICS --> LAKE[(S3 analytics data)]
+```
+
+Discuss key generation, collision handling, hot keys, cache invalidation, abuse prevention, redirect latency, analytics decoupling and data retention. Do not add analytics writes to the synchronous redirect path unless requirements justify it.
+
+### Secure file upload architecture
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant API as Backend API
+  participant S3 as S3 private bucket
+  participant EVT as Event notification / queue
+  participant W as Scan and processing worker
+  participant DB as Metadata database
+  U->>API: Request upload authorization
+  API->>API: Authenticate and authorize object ownership
+  API-->>U: Short-lived presigned upload URL
+  U->>S3: Upload object directly
+  S3->>EVT: Object-created event
+  EVT->>W: Queue processing job
+  W->>S3: Read and scan object
+  W->>DB: Update status and metadata
+  DB-->>API: File ready state
+  API-->>U: Authorized download URL / status
+```
+
+Use quarantine or pending states until validation completes. Presigned URLs are bearer capabilities; constrain object key, method, expiry and upload conditions, and do not expose an object as trusted merely because it exists.
+
+### Architecture decision and failure walkthrough
+
+```mermaid
+flowchart TD
+  REQ[Functional and non-functional requirements] --> EST[Capacity and data estimates]
+  EST --> ARCH[Draw request and data paths]
+  ARCH --> SEC[Identity, network and data protection]
+  SEC --> FAIL[Walk through AZ, dependency and Region failures]
+  FAIL --> COST[Compare cost and operational complexity]
+  COST --> ADR[Record decision, alternatives and assumptions]
+  ADR --> TEST[Define validation and operational tests]
+```
+
+An interview-quality design explains not only the happy path but also bottlenecks, failure detection, recovery, security boundaries, cost drivers and what would change at ten times the scale.
+
+
 ## 10. Key takeaways
 - System design starts with requirements and measurable constraints.
 - Service selection should follow workload and data access patterns.
