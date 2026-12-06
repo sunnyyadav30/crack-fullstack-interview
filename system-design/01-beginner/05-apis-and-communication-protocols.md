@@ -60,13 +60,17 @@ The diagram is a reasoning model, not a prescription for a particular vendor. In
 A checkout API can accept POST /orders with an Idempotency-Key and return 202 Accepted plus an order identifier when payment and fulfillment continue asynchronously. A GET /orders/{id} endpoint exposes the evolving state. The event OrderPlaced should carry a stable event ID, order ID, schema version and occurred-at timestamp; consumers record processed IDs or use idempotent state transitions.
 
 ~~~mermaid
-flowchart LR
-  Input[Client or producer] --> Boundary[Validated boundary]
-  Boundary --> Core[Core component / policy]
-  Core --> State[(Authoritative state)]
-  Core --> Async[Async or downstream work]
-  Async --> Outcome[Observable outcome]
-  State --> Outcome
+sequenceDiagram
+  participant Client
+  participant API as API Provider
+  participant Store as Durable Store
+  participant Broker
+  Client->>API: POST /orders + idempotency key
+  API->>Store: Persist order and operation result
+  Store-->>API: Commit
+  API->>Broker: Publish via outbox relay
+  API-->>Client: 202 Accepted + order ID
+  Broker-->>API: Delivery acknowledgement
 ~~~
 
 For this example, keep the authoritative state distinct from derived state. Identify what the caller is promised at each step, what can be retried, and how an operator can diagnose a stuck or failed operation.
