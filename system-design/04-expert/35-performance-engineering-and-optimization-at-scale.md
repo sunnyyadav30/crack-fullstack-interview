@@ -62,12 +62,18 @@ Use the diagram to explain ownership and the control/data path. For a production
 A search API's P99 latency rises under load while CPU remains low. Traces show long waits for a database connection, and pool metrics show saturation. Increasing pool size worsens database contention. Query analysis reveals a slow query holding connections too long; a covering index and bounded request concurrency reduce service time and wait. The change is validated with a spike test and a production canary.
 
 ~~~mermaid
-flowchart TD
-  Requirements[Product and quality requirements] --> Architecture[Architecture and ownership boundaries]
-  Architecture --> State[Authoritative state and contracts]
-  State --> Operations[Scaling, failure handling and operations]
-  Operations --> Evidence[Metrics, tests and recovery evidence]
-  Evidence --> Decisions[Revisit assumptions and decisions]
+sequenceDiagram
+  participant Load as Load Generator
+  participant API
+  participant DB
+  participant Metrics
+  Load->>API: Representative traffic profile
+  API->>DB: Execute workload
+  DB-->>API: Query and wait time
+  API-->>Load: Latency distribution
+  API->>Metrics: Emit saturation and queue metrics
+  Metrics-->>Load: P95/P99 and bottleneck evidence
+  Note over Load,Metrics: Change one variable and repeat benchmark
 ~~~
 
 This is an iterative engineering loop. A production architecture should be validated through workload tests, failure exercises, security review and operational evidence—not only design-time reasoning.
