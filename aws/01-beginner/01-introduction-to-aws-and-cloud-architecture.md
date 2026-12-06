@@ -290,6 +290,59 @@ flowchart TB
 
 Choosing a managed service can reduce operational responsibility, but it does not transfer accountability for customer data, access decisions or application behavior.
 
+### 3.7 Resource scope: organization, account, Region and Availability Zone
+
+AWS resource placement is easier to reason about when the hierarchy and scope are explicit. An organization can contain multiple accounts; an account can use multiple Regions; a Region contains Availability Zones; and zonal resources are placed in a particular AZ. Not every service follows this exact hierarchy: some services expose global resources, while others are regional or zonal.
+
+```mermaid
+flowchart TD
+    ORG[AWS Organization]
+    ORG --> A1[Production account]
+    ORG --> A2[Development account]
+    A1 --> R1[Region: ap-south-1]
+    A1 --> R2[Region: eu-west-1]
+    R1 --> AZ1[Availability Zone A]
+    R1 --> AZ2[Availability Zone B]
+    AZ1 --> ZR[Zonal resources]
+    AZ2 --> ZR2[Zonal resources]
+    A1 --> REG[Regional resources]
+    ORG -. organization-level policies .-> A1
+    ORG -. organization-level policies .-> A2
+    G[Global service resources] -. separate global scope .-> A1
+```
+
+Use the hierarchy as a reasoning aid, not as a universal resource tree. For example, an S3 bucket is not an AZ-scoped resource, while an EC2 instance is placed in a subnet in one AZ. IAM has a global service endpoint model, but policies and resource behavior still need to be understood in their applicable account and service context.
+
+| Scope | Typical examples | Design question |
+|---|---|---|
+| Organization | Organizational units and organization policies | Which accounts are governed together? |
+| Account | IAM principals, account settings and account-level quotas | Which security and billing boundary owns it? |
+| Global service/resource | Certain IAM resources, Route 53 hosted zones, CloudFront distributions | What global behavior and replication model does the service provide? |
+| Regional | VPCs, regional API endpoints, many databases | Which Region hosts the workload and data? |
+| Zonal | EC2 instances, subnets and some capacity resources | Which AZ failure domain contains the resource? |
+
+### 3.8 A practical Region-selection decision flow
+
+Region selection is a constrained architecture decision, not simply a geographic-distance lookup. First eliminate Regions that do not meet legal, data-residency or service requirements. Then compare latency, resilience, connectivity, cost and operational readiness.
+
+```mermaid
+flowchart TD
+    START[Define workload and data requirements] --> RES{Residency or regulatory constraint?}
+    RES -->|Yes| ELIG[Identify compliant Regions]
+    RES -->|No| CAND[Identify candidate Regions]
+    ELIG --> SVC{Required services and features available?}
+    CAND --> SVC
+    SVC -->|No| ALT[Remove candidate or change design]
+    ALT --> SVC
+    SVC -->|Yes| LAT[Measure user and dependency latency]
+    LAT --> DR[Evaluate AZ and cross-Region recovery]
+    DR --> COST[Compare compute, storage and transfer cost]
+    COST --> OPS[Validate quotas, support and operational readiness]
+    OPS --> DEC[Record decision, assumptions and review triggers]
+```
+
+A production decision should record why the selected Region meets requirements, which alternatives were rejected and what conditions would trigger reassessment. Validate current service availability, quotas and pricing using AWS documentation and workload measurements.
+
 ## 6. A basic AWS application architecture
 
 Consider a simple web application with a public frontend, backend API and relational database.
@@ -317,6 +370,53 @@ flowchart LR
 ```
 
 This diagram shows possible building blocks, not a mandatory architecture. For example, a server-rendered application might not need CloudFront in front of every route, and a serverless API may use API Gateway without an Application Load Balancer.
+
+### Request sequence: what happens when a user opens the application
+
+The architecture diagram shows the components, while this sequence diagram emphasizes the order of interactions. Real deployments vary: CloudFront may serve a cache hit without contacting the origin, and an API Gateway-based serverless design may not use an Application Load Balancer.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant DNS as Route 53
+    participant CDN as CloudFront
+    participant ENTRY as ALB or API Gateway
+    participant APP as Application
+    participant IAM as AWS credential provider
+    participant DB as Database
+    B->>DNS: Resolve app.example.com
+    DNS-->>B: DNS answer
+    B->>CDN: HTTPS request
+    alt Cache hit
+        CDN-->>B: Cached response
+    else Cache miss or dynamic request
+        CDN->>ENTRY: Forward request to origin
+        ENTRY->>APP: Route to healthy target
+        APP->>IAM: Obtain/use workload credentials when needed
+        IAM-->>APP: Temporary credentials
+        APP->>DB: Read or write application data
+        DB-->>APP: Query result
+        APP-->>ENTRY: Application response
+        ENTRY-->>CDN: Origin response
+        CDN-->>B: HTTP response
+    end
+```
+
+The credential-provider interaction is shown conceptually; an application does not need to request fresh credentials for every database query or every AWS API call. SDK credential providers cache and refresh temporary credentials according to their provider behavior. Database authentication is also separate from IAM credentials unless a database-specific IAM authentication feature is deliberately used.
+
+### Trace a request across responsibility boundaries
+
+For each arrow in an architecture, ask four questions:
+
+1. **Network:** Which protocol, route and network control permit the connection?
+2. **Identity:** Which principal is acting, and how is it authenticated?
+3. **Authorization:** Which policy or application rule permits the operation?
+4. **Observability:** Which metric, log or trace helps diagnose a failure?
+
+For example, a private-subnet application calling S3 may use an S3 VPC endpoint. The route and endpoint policy affect network reachability and endpoint access, while the application's IAM role and bucket policy participate in authorization. A private route does not replace IAM authorization.
+
+
 
 ### 6.1 Why service selection matters
 
