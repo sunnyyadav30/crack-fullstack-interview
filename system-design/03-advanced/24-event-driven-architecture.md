@@ -61,19 +61,16 @@ Read the diagram from the initiating actor through the state-changing boundary. 
 When an order is placed, the Order service publishes OrderPlaced with an event ID, order ID, customer reference, item summary, schema version and timestamp. Inventory reserves stock; billing starts payment capture; notifications send a confirmation. Each consumer owns its local state and records processed event IDs. A failed consumer can resume from its offset without blocking unrelated subscribers.
 
 ~~~mermaid
-sequenceDiagram
-  participant Caller
-  participant Boundary as API / Coordinator
-  participant Core as Owning Component
-  participant State as Durable State
-  participant Dependency as Downstream Dependency
-  Caller->>Boundary: Request with identity and operation ID
-  Boundary->>Core: Validate and authorize
-  Core->>State: Read or persist state transition
-  State-->>Core: Durable result
-  Core->>Dependency: Bounded downstream operation
-  Dependency-->>Core: Result or failure
-  Core-->>Caller: Explicit outcome or pending state
+flowchart LR
+  Producer[Domain producer] --> Event[Immutable business event]
+  Event --> Broker[Topic / partitioned log]
+  Broker --> C1[Consumer group: billing]
+  Broker --> C2[Consumer group: inventory]
+  Broker --> C3[Consumer group: notifications]
+  C1 --> DB1[(Billing projection)]
+  C2 --> DB2[(Inventory state)]
+  C3 --> Delivery[External delivery]
+  Broker --> Replay[Replay retained events]
 ~~~
 
 The sequence is intentionally explicit about the durable state boundary. A timeout or lost response after a commit creates an unknown outcome; the design must use an operation ID, idempotency or reconciliation rather than assuming nothing happened.
