@@ -91,6 +91,61 @@ Provide secure defaults, account vending, approved modules, self-service identit
 3. Draw centralized logging and security finding flows across workload accounts.
 4. Design an account vending checklist with owner, budget, baseline and decommissioning.
 
+## Architecture diagrams: landing zones and organization guardrails
+
+### Landing zone account architecture
+
+```mermaid
+flowchart TB
+  ORG[AWS Organization] --> ROOT[Organization root]
+  ROOT --> SEC[Security OU]
+  ROOT --> INFRA[Infrastructure OU]
+  ROOT --> PROD[Production OU]
+  ROOT --> SDLC[SDLC OU]
+  SEC --> LOG[Log archive account]
+  SEC --> AUDIT[Security tooling account]
+  INFRA --> NET[Network / shared services account]
+  PROD --> APP1[Production workload account]
+  PROD --> APP2[Production workload account]
+  SDLC --> DEV[Development account]
+  SDLC --> TEST[Test account]
+  CT[AWS Control Tower landing zone] -. establishes baseline and guardrails .-> ORG
+```
+
+A landing zone establishes a governed multi-account environment. Separate security and log archive accounts reduce the risk that a compromised workload account can alter centralized audit evidence.
+
+### Preventive, detective and responsive guardrails
+
+```mermaid
+flowchart LR
+  CHANGE[Account or resource change] --> PRE[Preventive: SCP / policy guardrails]
+  PRE --> DET[Detective: Config / Security Hub findings]
+  DET --> RESP[Responsive: automation / incident workflow]
+  RESP --> FIX[Remediate and record evidence]
+  FIX --> CHANGE
+```
+
+Preventive controls constrain actions, detective controls identify deviations and responsive controls coordinate remediation. No single control replaces the others.
+
+### Account vending lifecycle
+
+```mermaid
+sequenceDiagram
+  participant TEAM as Workload team
+  participant PORTAL as Account vending workflow
+  participant ORG as Organizations / Control Tower
+  participant BASE as Baseline automation
+  TEAM->>PORTAL: Request account with owner and purpose
+  PORTAL->>ORG: Create or enroll account
+  ORG-->>PORTAL: Account and OU placement
+  PORTAL->>BASE: Apply identity, logging, network and budget baseline
+  BASE-->>PORTAL: Baseline validation
+  PORTAL-->>TEAM: Account ready with ownership and guardrails
+```
+
+Account vending should be repeatable, auditable and idempotent. Include lifecycle, exception and decommission workflows, not just account creation.
+
+
 ## 10. Key takeaways
 - Multi-account architecture improves isolation and governance when boundaries are intentional.
 - Control Tower and landing zones standardize account foundations.
