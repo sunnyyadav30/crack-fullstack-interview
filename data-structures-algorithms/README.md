@@ -15,6 +15,13 @@ The track is organized into four difficulty levels. Chapters will be added incre
 | [03. Advanced](03-advanced/) | Trees, heaps, graphs, advanced design concepts, and more involved problem-solving techniques |
 | [04. Expert](04-expert/) | Deeper architectural trade-offs and advanced algorithmic concepts |
 
+## Beginner Chapters
+
+| Chapter | Primary Node.js document | Supplementary UI document |
+|---|---|---|
+| 01 | [Creational Design Patterns](01-beginner/01-creational-design-patterns.md) | — |
+| 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) | [UI Applications](01-beginner/02-arrays-strings-and-hashing-ui.md) |
+
 ## Scope
 
 The learning track contains **39 topics** across three areas.
