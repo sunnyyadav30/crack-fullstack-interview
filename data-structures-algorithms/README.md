@@ -15,28 +15,34 @@ The track is organized into four difficulty levels. Chapters will be added incre
 | [03. Advanced](03-advanced/) | Trees, heaps, graphs, advanced design concepts, and more involved problem-solving techniques |
 | [04. Expert](04-expert/) | Deeper architectural trade-offs and advanced algorithmic concepts |
 
-## Beginner Chapters
+## Table of Contents
 
-| Chapter | Node.js document |
-|---|---|
-| 01 | [Creational Design Patterns](01-beginner/01-creational-design-patterns.md) |
-| 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) |
-| 03 | [Basic Problem-Solving Patterns](01-beginner/03-basic-problem-solving-patterns.md) |
+### Beginner
 
-## Intermediate Chapters
+| Chapter | Topics | Node.js document |
+|---|---|---|
+| 01 | Creational Design Patterns — Singleton, Builder, Factory Method | [01-creational-design-patterns.md](01-beginner/01-creational-design-patterns.md) |
+| 02 | Arrays, Strings and Hashing — Arrays, Strings, Hash Maps, Hash Sets | [02-arrays-strings-and-hashing.md](01-beginner/02-arrays-strings-and-hashing.md) |
+| 03 | Basic Problem-Solving Patterns — Hash Map, Two Pointers, Sliding Window | [03-basic-problem-solving-patterns.md](01-beginner/03-basic-problem-solving-patterns.md) |
 
-| Chapter | Node.js document |
-|---|---|
-| 01 | [Structural and Behavioral Design Patterns](02-intermediate/01-structural-and-behavioral-design-patterns.md) |\n| 02 | [Linked List, Stack and Queue](02-intermediate/02-linked-list-stack-and-queue.md) |\n| 03 | [Binary Search Tree (BST)](02-intermediate/03-binary-search-tree.md) |
+### Intermediate
 
-## Advanced Chapters
+| Chapter | Topics | Node.js document |
+|---|---|---|
+| 01 | Structural and Behavioral Design Patterns — Adapter, Facade, Decorator, Composite, Strategy, Observer | [01-structural-and-behavioral-design-patterns.md](02-intermediate/01-structural-and-behavioral-design-patterns.md) |
+| 02 | Linked List, Stack and Queue | [02-linked-list-stack-and-queue.md](02-intermediate/02-linked-list-stack-and-queue.md) |
+| 03 | Binary Search Tree (BST) — Search, Insert, Delete, Traversals and BST problems | [03-binary-search-tree.md](02-intermediate/03-binary-search-tree.md) |
 
-| Chapter | Node.js document |
-|---|---|
-| 01 | [Binary Tree, DFS and BFS](03-advanced/01-binary-tree-dfs-bfs.md) |
-| 02 | [Heap and Priority Queue](03-advanced/02-heaps-and-priority-queues.md) |\n| 03 | [Trie (Prefix Tree)](03-advanced/03-trie-prefix-tree.md) |\n| 04 | [Graphs — BFS, DFS and Core Algorithms](03-advanced/04-graphs-bfs-dfs-and-algorithms.md) |
-| 05 | [Backtracking and Intervals](03-advanced/05-backtracking-and-intervals.md) |
-| 06 | [Dynamic Programming](03-advanced/06-dynamic-programming.md) |
+### Advanced
+
+| Chapter | Topics | Node.js document |
+|---|---|---|
+| 01 | Binary Tree, DFS and BFS — Traversals, Depth, Diameter, Balance, Path and LCA problems | [01-binary-tree-dfs-bfs.md](03-advanced/01-binary-tree-dfs-bfs.md) |
+| 02 | Heap and Priority Queue — Min Heap, Max Heap, Heapify and Top-K patterns | [02-heaps-and-priority-queues.md](03-advanced/02-heaps-and-priority-queues.md) |
+| 03 | Trie (Prefix Tree) — Insert, Search, Delete, Prefix Search and Autocomplete | [03-trie-prefix-tree.md](03-advanced/03-trie-prefix-tree.md) |
+| 04 | Graphs — BFS, DFS, Connected Components, Cycle Detection, Topological Sort and Shortest Paths | [04-graphs-bfs-dfs-and-algorithms.md](03-advanced/04-graphs-bfs-dfs-and-algorithms.md) |
+| 05 | Backtracking and Intervals — Subsets, Combinations, Permutations, N-Queens, Interval Merging and Scheduling | [05-backtracking-and-intervals.md](03-advanced/05-backtracking-and-intervals.md) |
+| 06 | Dynamic Programming — Memoization, Tabulation, Knapsack, Grid DP and LIS | [06-dynamic-programming.md](03-advanced/06-dynamic-programming.md) |
 
 ## Scope
 
