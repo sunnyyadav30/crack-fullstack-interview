@@ -35,6 +35,8 @@ The track is organized into four difficulty levels. Chapters will be added incre
 |---|---|
 | 01 | [Binary Tree, DFS and BFS](03-advanced/01-binary-tree-dfs-bfs.md) |
 | 02 | [Heap and Priority Queue](03-advanced/02-heaps-and-priority-queues.md) |\n| 03 | [Trie (Prefix Tree)](03-advanced/03-trie-prefix-tree.md) |\n| 04 | [Graphs — BFS, DFS and Core Algorithms](03-advanced/04-graphs-bfs-dfs-and-algorithms.md) |
+| 05 | [Backtracking and Intervals](03-advanced/05-backtracking-and-intervals.md) |
+| 06 | [Dynamic Programming](03-advanced/06-dynamic-programming.md) |
 
 ## Scope
 
@@ -105,6 +107,7 @@ The learning track contains **39 topics** across three areas.
 - Graph
 - Backtracking
 - Intervals
+- Dynamic Programming (Climbing Stairs, House Robber, Coin Change, Knapsack, Grid DP, LIS)
 
 #### Expert
 - Basic Dynamic Programming (Climbing Stairs)
@@ -138,7 +141,7 @@ Depending on the topic, a chapter may include:
 |---|---:|---:|
 | Design Patterns | 15 | 9 across Chapters 01 and Intermediate 01 |
 | Data Structures | 12 | 8 across Intermediate and Advanced chapters |
-| Problem-Solving Patterns | 12 | 3 in Beginner Chapter 03, tree, heap and graph patterns |
-| **Total** | **39** | **20 topics introduced** |
+| Problem-Solving Patterns | 13 | Beginner patterns, trees, heaps, graphs, backtracking, intervals and dynamic programming |
+| **Total** | **40** | **All planned chapters in the current track added** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
