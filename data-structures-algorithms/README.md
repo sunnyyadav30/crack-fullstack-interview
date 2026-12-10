@@ -29,6 +29,13 @@ The track is organized into four difficulty levels. Chapters will be added incre
 |---|---|
 | 01 | [Structural and Behavioral Design Patterns](02-intermediate/01-structural-and-behavioral-design-patterns.md) |\n| 02 | [Linked List, Stack and Queue](02-intermediate/02-linked-list-stack-and-queue.md) |\n| 03 | [Binary Search Tree (BST)](02-intermediate/03-binary-search-tree.md) |
 
+## Advanced Chapters
+
+| Chapter | Node.js document |
+|---|---|
+| 01 | [Binary Tree, DFS and BFS](03-advanced/01-binary-tree-dfs-bfs.md) |
+| 02 | [Heap and Priority Queue](03-advanced/02-heaps-and-priority-queues.md) |
+
 ## Scope
 
 The learning track contains **39 topics** across three areas.
@@ -130,8 +137,8 @@ Depending on the topic, a chapter may include:
 | Area | Planned | Added |
 |---|---:|---:|
 | Design Patterns | 15 | 9 across Chapters 01 and Intermediate 01 |
-| Data Structures | 12 | 5 across Intermediate and Advanced chapters |
-| Problem-Solving Patterns | 12 | 3 in Beginner Chapter 03 and advanced tree patterns |
-| **Total** | **39** | **17 topics introduced** |
+| Data Structures | 12 | 6 across Intermediate and Advanced chapters |
+| Problem-Solving Patterns | 12 | 3 in Beginner Chapter 03, tree and heap patterns |
+| **Total** | **39** | **18 topics introduced** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
