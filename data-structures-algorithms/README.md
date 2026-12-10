@@ -34,7 +34,7 @@ The track is organized into four difficulty levels. Chapters will be added incre
 | Chapter | Node.js document |
 |---|---|
 | 01 | [Binary Tree, DFS and BFS](03-advanced/01-binary-tree-dfs-bfs.md) |
-| 02 | [Heap and Priority Queue](03-advanced/02-heaps-and-priority-queues.md) |
+| 02 | [Heap and Priority Queue](03-advanced/02-heaps-and-priority-queues.md) |\n| 03 | [Trie (Prefix Tree)](03-advanced/03-trie-prefix-tree.md) |
 
 ## Scope
 
@@ -137,8 +137,8 @@ Depending on the topic, a chapter may include:
 | Area | Planned | Added |
 |---|---:|---:|
 | Design Patterns | 15 | 9 across Chapters 01 and Intermediate 01 |
-| Data Structures | 12 | 6 across Intermediate and Advanced chapters |
+| Data Structures | 12 | 7 across Intermediate and Advanced chapters |
 | Problem-Solving Patterns | 12 | 3 in Beginner Chapter 03, tree and heap patterns |
-| **Total** | **39** | **18 topics introduced** |
+| **Total** | **39** | **19 topics introduced** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
