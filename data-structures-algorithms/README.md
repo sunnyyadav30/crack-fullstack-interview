@@ -21,6 +21,7 @@ The track is organized into four difficulty levels. Chapters will be added incre
 |---|---|
 | 01 | [Creational Design Patterns](01-beginner/01-creational-design-patterns.md) |
 | 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) |
+| 03 | [Basic Problem-Solving Patterns](01-beginner/03-basic-problem-solving-patterns.md) |
 
 ## Scope
 
@@ -124,7 +125,7 @@ Depending on the topic, a chapter may include:
 |---|---:|---:|
 | Design Patterns | 15 | 3 in the initial chapter |
 | Data Structures | 12 | 0 |
-| Problem-Solving Patterns | 12 | 0 |
-| **Total** | **39** | **3 pattern topics introduced** |
+| Problem-Solving Patterns | 12 | 3 in Chapter 03 |
+| **Total** | **39** | **6 topics introduced** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
