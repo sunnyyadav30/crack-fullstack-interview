@@ -23,6 +23,12 @@ The track is organized into four difficulty levels. Chapters will be added incre
 | 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) |
 | 03 | [Basic Problem-Solving Patterns](01-beginner/03-basic-problem-solving-patterns.md) |
 
+## Intermediate Chapters
+
+| Chapter | Node.js document |
+|---|---|
+| 01 | [Structural and Behavioral Design Patterns](02-intermediate/01-structural-and-behavioral-design-patterns.md) |
+
 ## Scope
 
 The learning track contains **39 topics** across three areas.
@@ -123,9 +129,9 @@ Depending on the topic, a chapter may include:
 
 | Area | Planned | Added |
 |---|---:|---:|
-| Design Patterns | 15 | 3 in the initial chapter |
+| Design Patterns | 15 | 9 across Chapters 01 and Intermediate 01 |
 | Data Structures | 12 | 0 |
 | Problem-Solving Patterns | 12 | 3 in Chapter 03 |
-| **Total** | **39** | **6 topics introduced** |
+| **Total** | **39** | **12 topics introduced** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
