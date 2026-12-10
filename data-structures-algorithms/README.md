@@ -130,8 +130,8 @@ Depending on the topic, a chapter may include:
 | Area | Planned | Added |
 |---|---:|---:|
 | Design Patterns | 15 | 9 across Chapters 01 and Intermediate 01 |
-| Data Structures | 12 | 4 in Intermediate Chapters 02 and 03 |
-| Problem-Solving Patterns | 12 | 3 in Chapter 03 |
-| **Total** | **39** | **16 topics introduced** |
+| Data Structures | 12 | 5 across Intermediate and Advanced chapters |
+| Problem-Solving Patterns | 12 | 3 in Beginner Chapter 03 and advanced tree patterns |
+| **Total** | **39** | **17 topics introduced** |
 
 This roadmap is developed incrementally. The chapter links and detailed material will be added as each file is reviewed and approved.
