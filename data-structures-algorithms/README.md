@@ -2,7 +2,7 @@
 
 A Node.js-first, interview-focused learning track covering Data Structures, Design Patterns, and Problem-Solving Patterns for software engineers preparing for product-based company interviews.
 
-The primary implementation environment is **JavaScript running on Node.js**. Examples will use Node.js runtime capabilities and practical backend scenarios where relevant. When a concept has a meaningful frontend application, its UI perspective will be documented in a separate supplementary file rather than mixed into the Node.js chapter.
+The primary and only implementation environment for this track is **JavaScript running on Node.js**. Examples use Node.js runtime capabilities and practical backend scenarios where relevant. UI-specific chapters will not be created.
 
 ## Learning Path
 
@@ -17,10 +17,10 @@ The track is organized into four difficulty levels. Chapters will be added incre
 
 ## Beginner Chapters
 
-| Chapter | Primary Node.js document | Supplementary UI document |
-|---|---|---|
-| 01 | [Creational Design Patterns](01-beginner/01-creational-design-patterns.md) | — |
-| 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) | [UI Applications](01-beginner/02-arrays-strings-and-hashing-ui.md) |
+| Chapter | Node.js document |
+|---|---|
+| 01 | [Creational Design Patterns](01-beginner/01-creational-design-patterns.md) |
+| 02 | [Arrays, Strings and Hashing](01-beginner/02-arrays-strings-and-hashing.md) |
 
 ## Scope
 
@@ -97,13 +97,12 @@ The learning track contains **39 topics** across three areas.
 
 ## Implementation Principles
 
-- **Node.js first:** All primary explanations and code examples target JavaScript in a Node.js environment.
+- **Node.js only:** All explanations and code examples target JavaScript in a Node.js environment.
 - **Practical context:** Prefer realistic backend, API, service, runtime, and application scenarios over contrived examples.
 - **Interview relevance:** Prioritize commonly asked questions and concepts expected in product-company interviews.
 - **Complexity:** Explain time and space complexity for data structures and algorithms wherever applicable.
 - **Trade-offs:** Discuss when to use a technique, alternatives, limitations, and common mistakes.
-- **UI as a separate supplement:** Add a separate UI-focused document only when a topic has a meaningful frontend use case. UI material is optional and must not replace or dilute the Node.js coverage.
-- **No forced coverage:** Do not add UI examples merely to create a frontend connection where one is not useful.
+- **No UI chapters:** Keep the repository focused on Node.js implementations; do not create supplementary UI documents.
 
 ## Chapter Format
 
